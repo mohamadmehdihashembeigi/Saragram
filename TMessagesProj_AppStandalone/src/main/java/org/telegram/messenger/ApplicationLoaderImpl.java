@@ -34,6 +34,33 @@ import org.telegram.ui.SMSSubscribeSheet;
 import java.io.File;
 
 public class ApplicationLoaderImpl extends ApplicationLoader {
+    private static final PushListenerController.IPushListenerServiceProvider DIRECT_PUSH_PROVIDER =
+            new PushListenerController.IPushListenerServiceProvider() {
+                @Override
+                public boolean hasServices() {
+                    return false;
+                }
+
+                @Override
+                public String getLogTitle() {
+                    return "Saragram Direct Push";
+                }
+
+                @Override
+                public void onRequestPushToken() {
+                }
+
+                @Override
+                public int getPushType() {
+                    return PushListenerController.PUSH_TYPE_FIREBASE;
+                }
+            };
+
+    @Override
+    protected PushListenerController.IPushListenerServiceProvider onCreatePushProvider() {
+        return DIRECT_PUSH_PROVIDER;
+    }
+
     @Override
     protected String onGetApplicationId() {
         return BuildConfig.APPLICATION_ID;

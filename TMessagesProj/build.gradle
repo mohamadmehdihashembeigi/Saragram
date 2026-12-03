@@ -155,6 +155,17 @@ android {
     defaultConfig {
         minSdk 23
 
+        buildConfigField "int", "SARAGRAM_APP_ID", (System.getenv("TELEGRAM_APP_ID") ?: "0")
+        buildConfigField "String", "SARAGRAM_APP_HASH", "\"" + (System.getenv("TELEGRAM_APP_HASH") ?: "") + "\""
+        buildConfigField "String", "SARAGRAM_VERSION", "\"1.0.0\""
+
+        if (project.hasProperty("saragramAbi")) {
+            ndk {
+                def requestedAbis = project.property("saragramAbi").toString().split(",").collect { it.trim() }.findAll { !it.isEmpty() }
+                abiFilters.addAll(requestedAbis)
+            }
+        }
+
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
         multiDexEnabled true
