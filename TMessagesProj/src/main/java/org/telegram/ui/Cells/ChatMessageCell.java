@@ -798,6 +798,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return false;
         }
 
+        default void saragramReplyMessage(ChatMessageCell cell) {
+        }
+
+        default void saragramCopyMessage(ChatMessageCell cell) {
+        }
+
+        default void saragramForwardNoQuote(ChatMessageCell cell) {
+        }
+
         default void videoTimerReached() {
         }
 
@@ -1241,6 +1250,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     CharSequence accessibilityText;
     boolean accessibilityTextUnread, accessibilityTextContentUnread;
     long accessibilityTextFileSize;
+    int accessibilityTextSaragramVersion;
+    boolean accessibilityTextAudioActive, accessibilityTextAudioPaused;
     boolean wasTranscriptionOpen;
     private boolean wasVoiceTranscriptionFinal;
     private int transcriptionMaxWidth;
@@ -23607,6 +23618,38 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     }
                 }
             }
+        } else if (action == R.id.acc_action_saragram_copy) {
+            if (delegate != null) {
+                delegate.saragramCopyMessage(this);
+            } else {
+                CharSequence copyText = org.telegram.saragram.SaragramAccessibility.extractCopyableText(currentMessageObject);
+                if (!TextUtils.isEmpty(copyText)) {
+                    AndroidUtilities.addToClipboard(copyText);
+                    org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.get("acc_copied_announcement"));
+                }
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_reply) {
+            if (delegate != null) {
+                delegate.saragramReplyMessage(this);
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_forward_no_quote) {
+            if (delegate != null) {
+                delegate.saragramForwardNoQuote(this);
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_voice_back) {
+            org.telegram.saragram.SaragramVoiceControls.seekRelative(currentMessageObject, -org.telegram.saragram.SaragramConfig.getVoiceSkipSeconds());
+            return true;
+        } else if (action == R.id.acc_action_saragram_voice_forward) {
+            org.telegram.saragram.SaragramVoiceControls.seekRelative(currentMessageObject, org.telegram.saragram.SaragramConfig.getVoiceSkipSeconds());
+            return true;
+        } else if (action == R.id.acc_action_saragram_voice_speed) {
+            if (currentMessageObject != null) {
+                org.telegram.saragram.SaragramVoiceControls.cyclePlaybackSpeed(currentMessageObject.isMusic());
+            }
+            return true;
         }
         if (currentMessageObject.isVoice() || currentMessageObject.isRoundVideo() || currentMessageObject.isMusic() && MediaController.getInstance().isPlayingMessage(currentMessageObject)) {
             if (seekBarAccessibilityDelegate.performAccessibilityActionInternal(action, arguments)) {

@@ -33,6 +33,12 @@
     <item name="acc_action_summarize" type="id"/>
     <item name="acc_action_speech_update" type="id"/>
     <item name="acc_action_speech_variants" type="id"/>
+    <item name="acc_action_saragram_copy" type="id"/>
+    <item name="acc_action_saragram_reply" type="id"/>
+    <item name="acc_action_saragram_forward_no_quote" type="id"/>
+    <item name="acc_action_saragram_voice_back" type="id"/>
+    <item name="acc_action_saragram_voice_forward" type="id"/>
+    <item name="acc_action_saragram_voice_speed" type="id"/>
     <item name="shake_animation" type="id"/>
 
     <item name="timeout_callback" type="id"/>

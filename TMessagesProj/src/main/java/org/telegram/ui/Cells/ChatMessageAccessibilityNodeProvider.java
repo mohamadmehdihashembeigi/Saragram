@@ -128,7 +128,19 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             final boolean unread = cell.currentMessageObject != null && cell.currentMessageObject.isOut() && !cell.currentMessageObject.scheduled && cell.currentMessageObject.isUnread();
             final boolean contentUnread = cell.currentMessageObject != null && cell.currentMessageObject.isContentUnread();
             final long fileSize = cell.currentMessageObject != null ? cell.currentMessageObject.loadedFileSize : 0;
-            if (cell.accessibilityText == null || cell.accessibilityTextUnread != unread || cell.accessibilityTextContentUnread != contentUnread || cell.accessibilityTextFileSize != fileSize) {
+            final int saragramVersion = org.telegram.saragram.SaragramConfig.getAccessibilityVersion();
+            final boolean isActiveAudio = cell.currentMessageObject != null
+                    && (cell.currentMessageObject.isVoice() || cell.currentMessageObject.isRoundVideo() || cell.currentMessageObject.isMusic())
+                    && MediaController.getInstance().isPlayingMessage(cell.currentMessageObject);
+            final boolean isAudioPaused = isActiveAudio && MediaController.getInstance().isMessagePaused();
+            if (cell.accessibilityText == null
+                    || cell.accessibilityTextUnread != unread
+                    || cell.accessibilityTextContentUnread != contentUnread
+                    || cell.accessibilityTextFileSize != fileSize
+                    || cell.accessibilityTextSaragramVersion != saragramVersion
+                    || cell.accessibilityTextAudioActive != isActiveAudio
+                    || cell.accessibilityTextAudioPaused != isAudioPaused
+                    || isActiveAudio) {
                 SpannableStringBuilder sb = new SpannableStringBuilder();
                 if (cell.isChat && cell.currentUser != null && !cell.currentMessageObject.isOut()) {
                     sb.append(UserObject.getUserName(cell.currentUser));
@@ -231,6 +243,11 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         sb.append(getString("AccDescrMsgPlayed", R.string.AccDescrMsgPlayed));
                     }
                 }
+                final String activeVoiceStatus = org.telegram.saragram.SaragramAccessibility.formatActiveVoiceStatus(cell.currentMessageObject);
+                if (!TextUtils.isEmpty(activeVoiceStatus)) {
+                    sb.append(", ");
+                    sb.append(activeVoiceStatus);
+                }
                 if (cell.lastPoll != null) {
                     sb.append(", ");
                     sb.append(cell.lastPoll.question.text);
@@ -278,9 +295,14 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         if (cell.currentMessageObject.scheduled) {
                             sb.append(formatString("AccDescrScheduledDate", R.string.AccDescrScheduledDate, cell.currentTimeString));
                         } else {
-                            sb.append(formatString("AccDescrSentDate", R.string.AccDescrSentDate, getString("TodayAt", R.string.TodayAt) + " " + cell.currentTimeString));
-                            sb.append(", ");
-                            sb.append(cell.currentMessageObject.isUnread() ? getString("AccDescrMsgUnread", R.string.AccDescrMsgUnread) : getString("AccDescrMsgRead", R.string.AccDescrMsgRead));
+                            sb.append(org.telegram.saragram.SaragramAccessibility.formatMessageTimestamp(cell.currentMessageObject, cell.currentTimeString, true));
+                            if (cell.currentMessageObject.isUnread()) {
+                                sb.append(", ");
+                                sb.append(getString("AccDescrMsgUnread", R.string.AccDescrMsgUnread));
+                            } else if (!org.telegram.saragram.SaragramConfig.isHideReadStatusInMessages()) {
+                                sb.append(", ");
+                                sb.append(getString("AccDescrMsgRead", R.string.AccDescrMsgRead));
+                            }
                         }
                     } else if (cell.currentMessageObject.isSending()) {
                         sb.append("\n");
@@ -295,13 +317,13 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     }
                 } else {
                     sb.append("\n");
-                    sb.append(formatString("AccDescrReceivedDate", R.string.AccDescrReceivedDate, getString("TodayAt", R.string.TodayAt) + " " + cell.currentTimeString));
+                    sb.append(org.telegram.saragram.SaragramAccessibility.formatMessageTimestamp(cell.currentMessageObject, cell.currentTimeString, false));
                 }
                 if (cell.getRepliesCount() > 0 && !cell.hasCommentLayout()) {
                     sb.append("\n");
                     sb.append(formatPluralString("AccDescrNumberOfReplies", cell.getRepliesCount()));
                 }
-                if (cell.currentMessageObject.messageOwner.reactions != null && cell.currentMessageObject.messageOwner.reactions.results != null) {
+                if (!org.telegram.saragram.SaragramConfig.isHideReactionsInMessages() && cell.currentMessageObject.messageOwner.reactions != null && cell.currentMessageObject.messageOwner.reactions.results != null) {
                     if (cell.currentMessageObject.messageOwner.reactions.results.size() == 1) {
                         TLRPC.ReactionCount reaction = cell.currentMessageObject.messageOwner.reactions.results.get(0);
                         String emoticon = reaction.reaction instanceof TLRPC.TL_reactionEmoji ? ((TLRPC.TL_reactionEmoji) reaction.reaction).emoticon : "";
@@ -344,7 +366,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         sb.append("\n");
                     }
                 }
-                if ((cell.currentMessageObject.messageOwner.flags & TLRPC.MESSAGE_FLAG_HAS_VIEWS) != 0) {
+                if (!org.telegram.saragram.SaragramConfig.isHideViewsInMessages() && (cell.currentMessageObject.messageOwner.flags & TLRPC.MESSAGE_FLAG_HAS_VIEWS) != 0) {
                     sb.append("\n");
                     sb.append(formatPluralString("AccDescrNumberOfViews", cell.currentMessageObject.messageOwner.views));
                 }
@@ -373,6 +395,9 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 cell.accessibilityTextUnread = unread;
                 cell.accessibilityTextContentUnread = contentUnread;
                 cell.accessibilityTextFileSize = fileSize;
+                cell.accessibilityTextSaragramVersion = saragramVersion;
+                cell.accessibilityTextAudioActive = isActiveAudio;
+                cell.accessibilityTextAudioPaused = isAudioPaused;
             }
 
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
@@ -427,6 +452,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     }
                 }
             }
+
+            final boolean saragramCanReply = cell.delegate != null && cell.delegate.canPerformReply();
+            final boolean saragramCanForward = cell.delegate != null && cell.delegate.canPerformActions();
+            org.telegram.saragram.SaragramAccessibility.addMessageQuickActions(info, cell.currentMessageObject, saragramCanReply, saragramCanForward);
 
             if ((cell.currentMessageObject.isVoice() || cell.currentMessageObject.isRoundVideo() || cell.currentMessageObject.isMusic()) && MediaController.getInstance().isPlayingMessage(cell.currentMessageObject)) {
                 cell.seekBarAccessibilityDelegate.onInitializeAccessibilityNodeInfoInternal(info);

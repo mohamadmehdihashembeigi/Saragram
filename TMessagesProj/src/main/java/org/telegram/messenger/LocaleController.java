@@ -2108,12 +2108,36 @@ public class LocaleController {
         checkLocalizationInternal();
     }
 
+    private static String formatDayMonthSmart(long dateMillis) {
+        if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+            return org.telegram.saragram.JalaliCalendar.formatDayMonth(dateMillis);
+        }
+        return getInstance().getFormatterDayMonth().format(new Date(dateMillis));
+    }
+
+    private static String formatYearSmart(long dateMillis) {
+        if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+            return org.telegram.saragram.JalaliCalendar.formatFullDate(dateMillis);
+        }
+        return getInstance().getFormatterYear().format(new Date(dateMillis));
+    }
+
+    private static String formatShortYearSmart(long dateMillis) {
+        if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+            return org.telegram.saragram.JalaliCalendar.formatShortNumeric(dateMillis);
+        }
+        return getInstance().getFormatterYear().format(new Date(dateMillis));
+    }
+
     public static String formatDateChat(long date) {
         return formatDateChat(date, false);
     }
 
     public static String formatDateChat(long date, boolean checkYear) {
         try {
+            if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                return org.telegram.saragram.JalaliCalendar.formatDateChat(date * 1000L, checkYear);
+            }
             Calendar calendar = Calendar.getInstance();
             calendar.setTimeInMillis(System.currentTimeMillis());
             int currentYear = calendar.get(Calendar.YEAR);
@@ -2135,6 +2159,13 @@ public class LocaleController {
     }
     public static String formatSmallDateChat(long date, boolean full) {
         try {
+            if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                long millis = date * 1000L;
+                if (!full && org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), millis)) {
+                    return org.telegram.saragram.JalaliCalendar.formatDayMonth(millis);
+                }
+                return org.telegram.saragram.JalaliCalendar.formatFullDate(millis);
+            }
             Calendar calendar = Calendar.getInstance();
             calendar.setTimeInMillis(System.currentTimeMillis());
             int currentYear = calendar.get(Calendar.YEAR);
@@ -2171,10 +2202,10 @@ public class LocaleController {
                 return getInstance().getFormatterDay().format(new Date(date));
             } else if (dateDay + 1 == day && year == dateYear) {
                 return getString("Yesterday", R.string.Yesterday);
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                return getInstance().getFormatterDayMonth().format(new Date(date));
+            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L && (!org.telegram.saragram.SaragramConfig.isJalaliEnabled() || org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), date))) {
+                return formatDayMonthSmart(date);
             } else {
-                return getInstance().getFormatterYear().format(new Date(date));
+                return formatShortYearSmart(date);
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -2200,10 +2231,10 @@ public class LocaleController {
                 }
             } else if (dateDay + 1 == day && year == dateYear) {
                 return LocaleController.formatString(R.string.YesterdayAtFormatted, getInstance().getFormatterDay().format(new Date(date)));
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getFormatterDayMonth().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L && (!org.telegram.saragram.SaragramConfig.isJalaliEnabled() || org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), date))) {
+                return LocaleController.formatString(R.string.formatDateAtTime, formatDayMonthSmart(date), getInstance().getFormatterDay().format(new Date(date)));
             } else {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getFormatterYear().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                return LocaleController.formatString(R.string.formatDateAtTime, formatYearSmart(date), getInstance().getFormatterDay().format(new Date(date)));
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -2225,10 +2256,10 @@ public class LocaleController {
                 return LocaleController.formatString(R.string.TodayAtFormattedWithToday, getInstance().getFormatterDay().format(new Date(date)));
             } else if (dateDay + 1 == day && year == dateYear) {
                 return LocaleController.formatString(R.string.YesterdayAtFormatted, getInstance().getFormatterDay().format(new Date(date)));
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getFormatterDayMonth().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L && (!org.telegram.saragram.SaragramConfig.isJalaliEnabled() || org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), date))) {
+                return LocaleController.formatString(R.string.formatDateAtTime, formatDayMonthSmart(date), getInstance().getFormatterDay().format(new Date(date)));
             } else {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getFormatterYear().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                return LocaleController.formatString(R.string.formatDateAtTime, formatYearSmart(date), getInstance().getFormatterDay().format(new Date(date)));
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -2250,10 +2281,10 @@ public class LocaleController {
                 return LocaleController.formatString(R.string.PmReadTodayAt, getInstance().getFormatterDay().format(new Date(date)));
             } else if (dateDay + 1 == day && year == dateYear) {
                 return LocaleController.formatString(R.string.PmReadYesterdayAt, getInstance().getFormatterDay().format(new Date(date)));
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                return LocaleController.formatString(R.string.PmReadDateTimeAt, getInstance().getFormatterDayMonth().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L && (!org.telegram.saragram.SaragramConfig.isJalaliEnabled() || org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), date))) {
+                return LocaleController.formatString(R.string.PmReadDateTimeAt, formatDayMonthSmart(date), getInstance().getFormatterDay().format(new Date(date)));
             } else {
-                return LocaleController.formatString(R.string.PmReadDateTimeAt, getInstance().getFormatterYear().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                return LocaleController.formatString(R.string.PmReadDateTimeAt, formatYearSmart(date), getInstance().getFormatterDay().format(new Date(date)));
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -2509,10 +2540,10 @@ public class LocaleController {
                 return getInstance().getFormatterDay().format(new Date(date));
             } else if (dateDay + 1 == day && year == dateYear) {
                 return LocaleController.formatString(R.string.YesterdayAtFormatted, getInstance().getFormatterDay().format(new Date(date)));
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getChatDateShort().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L && (!org.telegram.saragram.SaragramConfig.isJalaliEnabled() || org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), date))) {
+                return LocaleController.formatString(R.string.formatDateAtTime, org.telegram.saragram.SaragramConfig.isJalaliEnabled() ? org.telegram.saragram.JalaliCalendar.formatDayMonth(date) : getInstance().getChatDateShort().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
             } else {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getChatFullDate().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                return LocaleController.formatString(R.string.formatDateAtTime, org.telegram.saragram.SaragramConfig.isJalaliEnabled() ? org.telegram.saragram.JalaliCalendar.formatFullDate(date) : getInstance().getChatFullDate().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -2557,10 +2588,10 @@ public class LocaleController {
                 return LocaleController.formatString(R.string.TodayAtFormattedWithToday, getInstance().getFormatterDay().format(new Date(date)));
             } else if (dateDay + 1 == day && year == dateYear && useToday) {
                 return LocaleController.formatString(R.string.YesterdayAtFormatted, getInstance().getFormatterDay().format(new Date(date)));
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getChatDate().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L && (!org.telegram.saragram.SaragramConfig.isJalaliEnabled() || org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), date))) {
+                return LocaleController.formatString(R.string.formatDateAtTime, org.telegram.saragram.SaragramConfig.isJalaliEnabled() ? org.telegram.saragram.JalaliCalendar.formatDayMonth(date) : getInstance().getChatDate().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
             } else {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getChatFullDate().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                return LocaleController.formatString(R.string.formatDateAtTime, org.telegram.saragram.SaragramConfig.isJalaliEnabled() ? org.telegram.saragram.JalaliCalendar.formatFullDate(date) : getInstance().getChatFullDate().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -2663,11 +2694,11 @@ public class LocaleController {
                 } else {
                     return LocaleController.formatString(R.string.LastSeenFormatted, LocaleController.formatString("YesterdayAtFormatted", R.string.YesterdayAtFormatted, getInstance().getFormatterDay().format(new Date(date))));
                 }
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, getInstance().getFormatterDayMonth().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L && (!org.telegram.saragram.SaragramConfig.isJalaliEnabled() || org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), date))) {
+                String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, formatDayMonthSmart(date), getInstance().getFormatterDay().format(new Date(date)));
                 return LocaleController.formatString("LastSeenDateFormatted", R.string.LastSeenDateFormatted, format);
             } else {
-                String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, getInstance().getFormatterYear().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, formatYearSmart(date), getInstance().getFormatterDay().format(new Date(date)));
                 return LocaleController.formatString("LastSeenDateFormatted", R.string.LastSeenDateFormatted, format);
             }
         } catch (Exception e) {
@@ -2777,6 +2808,13 @@ public class LocaleController {
 
     public static String formatYearMonthDay(long date, boolean alwaysShowYear) {
         try {
+            if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                long millis = date * 1000L;
+                if (!alwaysShowYear && org.telegram.saragram.JalaliCalendar.isSameJalaliYear(System.currentTimeMillis(), millis)) {
+                    return org.telegram.saragram.JalaliCalendar.formatDayMonth(millis);
+                }
+                return org.telegram.saragram.JalaliCalendar.formatFullDate(millis);
+            }
             date *= 1000;
             Calendar rightNow = Calendar.getInstance();
             int year = rightNow.get(Calendar.YEAR);
@@ -2812,6 +2850,9 @@ public class LocaleController {
 
     public static String formatYearMont(long date, boolean alwaysShowYear) {
         try {
+            if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                return org.telegram.saragram.JalaliCalendar.formatMonthYear(date * 1000L, alwaysShowYear);
+            }
             date *= 1000;
             Calendar rightNow = Calendar.getInstance();
             int year = rightNow.get(Calendar.YEAR);

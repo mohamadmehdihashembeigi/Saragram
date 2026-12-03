@@ -734,18 +734,26 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         playerLayout.addView(playbackSpeedButton, LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.RIGHT, 0, 86, 20, 0));
         playbackSpeedButton.setOnClickListener(v -> {
             float currentPlaybackSpeed = MediaController.getInstance().getPlaybackSpeed(true);
+            float[] activeToggleSpeeds = org.telegram.saragram.SaragramVoiceControls.getToggleSpeeds();
             int index = -1;
-            for (int i = 0; i < toggleSpeeds.length; ++i) {
-                if (currentPlaybackSpeed - 0.1F <= toggleSpeeds[i]) {
+            for (int i = 0; i < activeToggleSpeeds.length; ++i) {
+                if (currentPlaybackSpeed - 0.1F <= activeToggleSpeeds[i]) {
                     index = i;
                     break;
                 }
             }
             index++;
-            if (index >= toggleSpeeds.length) {
+            if (index >= activeToggleSpeeds.length) {
                 index = 0;
             }
-            MediaController.getInstance().setPlaybackSpeed(true, toggleSpeeds[index]);
+            float nextSpeed = activeToggleSpeeds[index];
+            MediaController.getInstance().setPlaybackSpeed(true, nextSpeed);
+            if (org.telegram.saragram.SaragramConfig.isAnnouncePlaybackChangesEnabled()) {
+                org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.format(
+                        "acc_speed_changed_fmt",
+                        org.telegram.saragram.SaragramVoiceControls.formatSpeedNumber(nextSpeed)
+                ));
+            }
 
             checkSpeedHint();
         });
@@ -1660,6 +1668,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         float currentPlaybackSpeed = MediaController.getInstance().getPlaybackSpeed(true);
         speedIcon.setValue(currentPlaybackSpeed, animated);
         speedSlider.setSpeed(currentPlaybackSpeed, animated);
+        playbackSpeedButton.setContentDescription(org.telegram.saragram.SaragramStrings.format(
+                "acc_player_speed_fmt",
+                org.telegram.saragram.SaragramVoiceControls.formatSpeedLabel(currentPlaybackSpeed)
+        ));
         updateColors();
 
         boolean isFinal = !slidingSpeed;

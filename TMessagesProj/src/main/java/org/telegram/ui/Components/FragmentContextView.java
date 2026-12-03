@@ -410,6 +410,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
         playButton = new ImageView(context);
         playButton.setScaleType(ImageView.ScaleType.CENTER);
+        playButton.setContentDescription(getString(R.string.AccActionPlay));
         ThemeBind.colorFilter(playButton, Theme.key_inappPlayerPlayPause, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         playButton.setImageDrawable(playPauseDrawable = new PlayPauseDrawable(16));
         playButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_inappPlayerPlayPause) & 0x19ffffff, 1, dp(14)));
@@ -697,6 +698,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
         closeButton = new ImageView(context);
         closeButton.setImageResource(R.drawable.miniplayer_close);
+        closeButton.setContentDescription(getString(R.string.AccDescrClosePlayer));
         ThemeBind.colorFilter(closeButton, Theme.key_inappPlayerClose, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         closeButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_inappPlayerClose) & 0x19ffffff, 1, dp(14)));
         closeButton.setScaleType(ImageView.ScaleType.CENTER);
@@ -895,19 +897,20 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         addView(playbackSpeedButton, LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.RIGHT, 0, 0, 36, 0));
         playbackSpeedButton.setOnClickListener(v -> {
             float currentPlaybackSpeed = MediaController.getInstance().getPlaybackSpeed(isMusic);
+            float[] activeToggleSpeeds = org.telegram.saragram.SaragramVoiceControls.getToggleSpeeds();
             float newSpeed;
             int index = -1;
-            for (int i = 0; i < toggleSpeeds.length; ++i) {
-                if (currentPlaybackSpeed - 0.1F <= toggleSpeeds[i]) {
+            for (int i = 0; i < activeToggleSpeeds.length; ++i) {
+                if (currentPlaybackSpeed - 0.1F <= activeToggleSpeeds[i]) {
                     index = i;
                     break;
                 }
             }
             index++;
-            if (index >= toggleSpeeds.length) {
+            if (index >= activeToggleSpeeds.length) {
                 index = 0;
             }
-            newSpeed = toggleSpeeds[index];
+            newSpeed = activeToggleSpeeds[index];
             MediaController.getInstance().setPlaybackSpeed(isMusic, newSpeed);
             playbackSpeedChanged(true, currentPlaybackSpeed, newSpeed);
 
@@ -986,6 +989,12 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         }
         float currentPlaybackSpeed = MediaController.getInstance().getPlaybackSpeed(isMusic);
         speedIcon.setValue(currentPlaybackSpeed, animated);
+        if (playbackSpeedButton != null) {
+            playbackSpeedButton.setContentDescription(org.telegram.saragram.SaragramStrings.format(
+                    "acc_player_speed_fmt",
+                    org.telegram.saragram.SaragramVoiceControls.formatSpeedLabel(currentPlaybackSpeed)
+            ));
+        }
         updateColors();
 
         boolean isFinal = !slidingSpeed;
@@ -1162,6 +1171,49 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         }
         Bulletin bulletin = BulletinFactory.of(fragment).createSimpleBulletin(resId, text);
         bulletin.show();
+        if (org.telegram.saragram.SaragramConfig.isAnnouncePlaybackChangesEnabled()) {
+            org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.format(
+                    "acc_speed_changed_fmt",
+                    org.telegram.saragram.SaragramVoiceControls.formatSpeedNumber(newValue)
+            ));
+        }
+    }
+
+    @Override
+    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        if (currentStyle == STYLE_AUDIO_PLAYER && org.telegram.saragram.SaragramConfig.isQuickMessageActionsEnabled()) {
+            int step = org.telegram.saragram.SaragramConfig.getVoiceSkipSeconds();
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.acc_action_saragram_voice_back,
+                    org.telegram.saragram.SaragramStrings.format("acc_voice_back_fmt", step)
+            ));
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.acc_action_saragram_voice_forward,
+                    org.telegram.saragram.SaragramStrings.format("acc_voice_forward_fmt", step)
+            ));
+            float speed = MediaController.getInstance().getPlaybackSpeed(isMusic);
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.acc_action_saragram_voice_speed,
+                    org.telegram.saragram.SaragramStrings.format("acc_voice_speed_fmt", org.telegram.saragram.SaragramVoiceControls.formatSpeedLabel(speed))
+            ));
+        }
+    }
+
+    @Override
+    public boolean performAccessibilityAction(int action, Bundle arguments) {
+        if (currentStyle == STYLE_AUDIO_PLAYER) {
+            if (action == R.id.acc_action_saragram_voice_back) {
+                return org.telegram.saragram.SaragramVoiceControls.seekRelative(null, -org.telegram.saragram.SaragramConfig.getVoiceSkipSeconds());
+            } else if (action == R.id.acc_action_saragram_voice_forward) {
+                return org.telegram.saragram.SaragramVoiceControls.seekRelative(null, org.telegram.saragram.SaragramConfig.getVoiceSkipSeconds());
+            } else if (action == R.id.acc_action_saragram_voice_speed) {
+                org.telegram.saragram.SaragramVoiceControls.cyclePlaybackSpeed(isMusic);
+                updatePlaybackButton(true);
+                return true;
+            }
+        }
+        return super.performAccessibilityAction(action, arguments);
     }
 
     private void updateSilent() {

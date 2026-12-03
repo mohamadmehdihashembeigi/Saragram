@@ -5655,17 +5655,24 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 sb.append(". ");
             }
         }
-        if (drawVerified) {
-            sb.append(getString(R.string.AccDescrVerified));
+        if (org.telegram.saragram.SaragramConfig.isAnnouncePinnedChatsEnabled() && getIsPinned()) {
+            sb.append(org.telegram.saragram.SaragramStrings.get("acc_pinned_chat"));
             sb.append(". ");
         }
-        if (dialogMuted) {
-            sb.append(getString(R.string.AccDescrNotificationsMuted));
-            sb.append(". ");
-        }
-        if (isOnline()) {
-            sb.append(getString(R.string.AccDescrUserOnline));
-            sb.append(". ");
+        final boolean compactReading = org.telegram.saragram.SaragramConfig.isCompactChatListReading();
+        if (!compactReading) {
+            if (drawVerified) {
+                sb.append(getString(R.string.AccDescrVerified));
+                sb.append(". ");
+            }
+            if (dialogMuted) {
+                sb.append(getString(R.string.AccDescrNotificationsMuted));
+                sb.append(". ");
+            }
+            if (isOnline()) {
+                sb.append(getString(R.string.AccDescrUserOnline));
+                sb.append(". ");
+            }
         }
         if (unreadCount > 0) {
             sb.append(LocaleController.formatPluralString("NewMessages", unreadCount));
@@ -5689,12 +5696,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             lastDate = message.messageOwner.date;
         }
         String date = LocaleController.formatDateAudio(lastDate, true);
-        if (message.isOut()) {
-            sb.append(LocaleController.formatString("AccDescrSentDate", R.string.AccDescrSentDate, date));
-        } else {
-            sb.append(LocaleController.formatString("AccDescrReceivedDate", R.string.AccDescrReceivedDate, date));
+        String dateSegment = message.isOut()
+                ? LocaleController.formatString("AccDescrSentDate", R.string.AccDescrSentDate, date)
+                : LocaleController.formatString("AccDescrReceivedDate", R.string.AccDescrReceivedDate, date);
+        if (!compactReading) {
+            sb.append(dateSegment);
+            sb.append(". ");
         }
-        sb.append(". ");
         if (chat != null && !message.isOut() && message.isFromUser() && message.messageOwner.action == null) {
             TLRPC.User fromUser = MessagesController.getInstance(currentAccount).getUser(message.messageOwner.from_id.user_id);
             if (fromUser != null) {
@@ -5727,6 +5735,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             } else {
                 sb.append(messageString);
             }
+        }
+        if (compactReading) {
+            sb.append(". ");
+            sb.append(dateSegment);
         }
         event.setContentDescription(sb);
         setContentDescription(sb);

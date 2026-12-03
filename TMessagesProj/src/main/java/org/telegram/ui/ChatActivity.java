@@ -1301,6 +1301,16 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+    public final static int OPTION_SARAGRAM_FORWARD_NO_QUOTE = 201;
+
+    private boolean saragramForwardNoQuote;
+    private boolean saragramPendingForwardNoQuote;
+    private boolean saragramPendingForwardHideCaption;
+
+    public void setSaragramPendingForwardOptions(boolean noQuote, boolean hideCaption) {
+        saragramPendingForwardNoQuote = noQuote;
+        saragramPendingForwardHideCaption = hideCaption;
+    }
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -16000,6 +16010,14 @@ public class ChatActivity extends BaseFragment implements
                     messagePreviewParams.attach(forwardingPreviewView);
                 }
                 messagePreviewParams.updateForward(messageObjectsToForward, dialog_id);
+                if (saragramPendingForwardNoQuote || org.telegram.saragram.SaragramConfig.isForwardNoQuoteDefault()) {
+                    messagePreviewParams.hideForwardSendersName = true;
+                }
+                if ((saragramPendingForwardHideCaption || org.telegram.saragram.SaragramConfig.isForwardHideCaptionDefault()) && messagePreviewParams.hasCaption) {
+                    messagePreviewParams.hideCaption = true;
+                }
+                saragramPendingForwardNoQuote = false;
+                saragramPendingForwardHideCaption = false;
                 if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
                     messagePreviewParams = null;
                 }
@@ -34982,6 +35000,7 @@ public class ChatActivity extends BaseFragment implements
                 createDeleteMessagesAlert(selectedObject, selectedObjectGroup, true);
                 break;
             }
+            case OPTION_SARAGRAM_FORWARD_NO_QUOTE:
             case OPTION_FORWARD: {
                 if (getMessagesController().isFrozen()) {
                     AccountFrozenAlert.show(currentAccount);
@@ -34990,6 +35009,7 @@ public class ChatActivity extends BaseFragment implements
                     selectedObjectGroup = null;
                     return;
                 }
+                saragramForwardNoQuote = (option == OPTION_SARAGRAM_FORWARD_NO_QUOTE) || org.telegram.saragram.SaragramConfig.isForwardNoQuoteDefault();
                 forwardingMessage = selectedObject;
                 forwardingMessageGroup = selectedObjectGroup;
                 Bundle args = new Bundle();
@@ -36104,6 +36124,10 @@ public class ChatActivity extends BaseFragment implements
                     updateVisibleRows();
                 }
 
+                final boolean saragramNoQuote = saragramForwardNoQuote || org.telegram.saragram.SaragramConfig.isForwardNoQuoteDefault();
+                final boolean saragramHideCaption = org.telegram.saragram.SaragramConfig.isForwardHideCaptionDefault();
+                saragramForwardNoQuote = false;
+
                 messagePreviewParams = null;
                 hideFieldPanel(false);
                 for (int a = 0; a < dids.size(); a++) {
@@ -36117,7 +36141,7 @@ public class ChatActivity extends BaseFragment implements
                         params.suggestionParams = messageSuggestionParams;
                         getSendMessagesHelper().sendMessage(params);
                     }
-                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+                    getSendMessagesHelper().sendMessage(fmessages, did, saragramNoQuote, saragramHideCaption, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                 }
                 fragment.finishFragment();
                 createUndoView();
@@ -36132,6 +36156,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             });
         } else {
+            final boolean saragramNoQuote = saragramForwardNoQuote || org.telegram.saragram.SaragramConfig.isForwardNoQuoteDefault();
+            final boolean saragramHideCaption = org.telegram.saragram.SaragramConfig.isForwardHideCaptionDefault();
+            saragramForwardNoQuote = false;
             if (forwardingMessage != null) {
                 forwardingMessage = null;
                 forwardingMessageGroup = null;
@@ -36204,6 +36231,7 @@ public class ChatActivity extends BaseFragment implements
                         };
                         chatActivity.showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                     } else {
+                        chatActivity.setSaragramPendingForwardOptions(saragramNoQuote, saragramHideCaption);
                         chatActivity.showFieldPanelForForward(true, fmessages);
                     }
                     if (chatActivity.getDialogId() == getDialogId() && !AndroidUtilities.isTablet()) {
@@ -36232,6 +36260,7 @@ public class ChatActivity extends BaseFragment implements
                 if (fragment.isQuote && replyingMessageObject != null) {
                     showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                 } else {
+                    setSaragramPendingForwardOptions(saragramNoQuote, saragramHideCaption);
                     showFieldPanelForForward(true, fmessages);
                 }
                 if (AndroidUtilities.isTablet()) {
@@ -43853,6 +43882,52 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+        public void saragramReplyMessage(ChatMessageCell cell) {
+            if (cell == null || cell.getMessageObject() == null || !canPerformReply()) {
+                return;
+            }
+            showFieldPanelForReply(cell.getMessageObject());
+            if (chatActivityEnterView != null) {
+                chatActivityEnterView.openKeyboard();
+            }
+            org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.get("acc_replying_announcement"));
+        }
+
+        @Override
+        public void saragramCopyMessage(ChatMessageCell cell) {
+            if (cell == null || cell.getMessageObject() == null) {
+                return;
+            }
+            MessageObject msg = cell.getMessageObject();
+            if (isPeerNoForwards() || (msg.messageOwner != null && msg.messageOwner.noforwards)) {
+                return;
+            }
+            CharSequence copyText = org.telegram.saragram.SaragramAccessibility.extractCopyableText(msg);
+            if (!TextUtils.isEmpty(copyText)) {
+                AndroidUtilities.addToClipboard(copyText);
+                createUndoView();
+                if (undoView != null) {
+                    undoView.showWithAction(0, UndoView.ACTION_MESSAGE_COPIED, null);
+                }
+                org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.get("acc_copied_announcement"));
+            }
+        }
+
+        @Override
+        public void saragramForwardNoQuote(ChatMessageCell cell) {
+            if (cell == null || cell.getMessageObject() == null || !canPerformActions()) {
+                return;
+            }
+            MessageObject msg = cell.getMessageObject();
+            if (isPeerNoForwards() || (msg.messageOwner != null && msg.messageOwner.noforwards)) {
+                return;
+            }
+            selectedObject = msg;
+            selectedObjectGroup = cell.getCurrentMessagesGroup();
+            processSelectedOption(OPTION_SARAGRAM_FORWARD_NO_QUOTE);
+        }
+
+        @Override
         public boolean doNotShowLoadingReply(MessageObject msg) {
             if (msg != null && newsReplyMessageId != 0 && msg.getId() == newsReplyMessageId && msg.getDialogId() == dialog_id && chatMode == MODE_DEFAULT) {
                 return true;
@@ -47665,6 +47740,11 @@ public class ChatActivity extends BaseFragment implements
                     items.add(LocaleController.getString(R.string.Forward));
                     options.add(OPTION_FORWARD);
                     icons.add(R.drawable.msg_forward);
+                    if (org.telegram.saragram.SaragramConfig.showForwardNoQuoteInMenu()) {
+                        items.add(org.telegram.saragram.SaragramStrings.get("forward_no_quote"));
+                        options.add(OPTION_SARAGRAM_FORWARD_NO_QUOTE);
+                        icons.add(R.drawable.msg_forward);
+                    }
                 }
                 if (allowUnpin) {
                     items.add(LocaleController.getString(R.string.UnpinMessage));
