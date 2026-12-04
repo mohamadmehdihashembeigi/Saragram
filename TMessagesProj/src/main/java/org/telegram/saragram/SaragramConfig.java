@@ -81,6 +81,20 @@ public final class SaragramConfig {
     private static final String KEY_DISABLE_STICKER_EMOJI_AUTOPLAY = "disable_sticker_emoji_autoplay";
     private static final String KEY_DOWNLOAD_SPEED_BOOST = "download_speed_boost";
 
+    // Phase 4 power features (all default OFF)
+    private static final String KEY_MENU_SAVE_CLOUD = "menu_save_cloud";
+    private static final String KEY_MENU_REPEAT_MSG = "menu_repeat_msg";
+    private static final String KEY_MENU_MSG_DETAILS = "menu_msg_details";
+    private static final String KEY_SHOW_DC_PROFILE = "show_dc_profile";
+    private static final String KEY_CONFIRM_EXIT_APP = "confirm_exit_app";
+    private static final String KEY_DISABLE_FOLDER_SWIPE = "disable_folder_swipe";
+    private static final String KEY_HIDE_CHANNEL_BOTTOM_BAR = "hide_channel_bottom_bar";
+    private static final String KEY_OPEN_LINKS_EXTERNAL = "open_links_external";
+    private static final String KEY_CLEAN_TRACKING_LINKS = "clean_tracking_links";
+    private static final String KEY_REAR_CAMERA_ROUND_VIDEO = "rear_camera_round_video";
+    private static final String KEY_DONT_PAUSE_MUSIC_VIDEO = "dont_pause_music_video";
+    private static final String KEY_HIDE_CHAT_GIFT_BUTTON = "hide_chat_gift_button";
+
     private static volatile SharedPreferences prefs;
 
     // Incremented when TalkBack formatting toggles change so cached message accessibility text invalidates immediately.
@@ -680,6 +694,152 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putString(KEY_SKIPPED_UPDATE_TAG, tag == null ? "" : tag).apply();
+        }
+    }
+
+    // --- Phase 4 Power Features (all default OFF) ---
+
+    public static boolean isShowMenuSaveCloud() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_MENU_SAVE_CLOUD, false);
+    }
+
+    public static void setShowMenuSaveCloud(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_MENU_SAVE_CLOUD, value).apply();
+        }
+    }
+
+    public static boolean isShowMenuRepeatMsg() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_MENU_REPEAT_MSG, false);
+    }
+
+    public static void setShowMenuRepeatMsg(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_MENU_REPEAT_MSG, value).apply();
+        }
+    }
+
+    public static boolean isShowMenuMsgDetails() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_MENU_MSG_DETAILS, false);
+    }
+
+    public static void setShowMenuMsgDetails(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_MENU_MSG_DETAILS, value).apply();
+        }
+    }
+
+    public static boolean isShowDcInProfile() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_DC_PROFILE, false);
+    }
+
+    public static void setShowDcInProfile(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_DC_PROFILE, value).apply();
+        }
+    }
+
+    public static boolean isConfirmExitApp() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_CONFIRM_EXIT_APP, false);
+    }
+
+    public static void setConfirmExitApp(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CONFIRM_EXIT_APP, value).apply();
+        }
+    }
+
+    public static boolean isDisableFolderSwipe() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_FOLDER_SWIPE, false);
+    }
+
+    public static void setDisableFolderSwipe(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_FOLDER_SWIPE, value).apply();
+        }
+    }
+
+    public static boolean isHideChannelBottomBar() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_CHANNEL_BOTTOM_BAR, false);
+    }
+
+    public static void setHideChannelBottomBar(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_CHANNEL_BOTTOM_BAR, value).apply();
+        }
+    }
+
+    public static boolean isOpenLinksExternal() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_OPEN_LINKS_EXTERNAL, false);
+    }
+
+    public static void setOpenLinksExternal(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_OPEN_LINKS_EXTERNAL, value).apply();
+        }
+    }
+
+    public static boolean isCleanTrackingLinks() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_CLEAN_TRACKING_LINKS, false);
+    }
+
+    public static void setCleanTrackingLinks(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CLEAN_TRACKING_LINKS, value).apply();
+        }
+    }
+
+    public static boolean isRearCameraRoundVideo() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_REAR_CAMERA_ROUND_VIDEO, false);
+    }
+
+    public static void setRearCameraRoundVideo(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_REAR_CAMERA_ROUND_VIDEO, value).apply();
+        }
+    }
+
+    public static boolean isDontPauseMusicOnVideo() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DONT_PAUSE_MUSIC_VIDEO, false);
+    }
+
+    public static void setDontPauseMusicOnVideo(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DONT_PAUSE_MUSIC_VIDEO, value).apply();
+        }
+    }
+
+    public static boolean isHideChatGiftButton() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_CHAT_GIFT_BUTTON, false);
+    }
+
+    public static void setHideChatGiftButton(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_CHAT_GIFT_BUTTON, value).apply();
         }
     }
 }

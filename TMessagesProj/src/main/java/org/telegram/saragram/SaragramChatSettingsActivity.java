@@ -23,18 +23,25 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_DOUBLE_TAP_ACTION = 10;
     private static final int ID_SHOW_JUMP_FIRST_MSG = 11;
     private static final int ID_SHOW_FWD_NO_QUOTE = 12;
-    private static final int ID_FWD_NO_QUOTE_DEFAULT = 13;
-    private static final int ID_FWD_HIDE_CAPTION_DEFAULT = 14;
+    private static final int ID_MENU_SAVE_CLOUD = 13;
+    private static final int ID_MENU_REPEAT_MSG = 14;
+    private static final int ID_MENU_MSG_DETAILS = 15;
+    private static final int ID_FWD_NO_QUOTE_DEFAULT = 16;
+    private static final int ID_FWD_HIDE_CAPTION_DEFAULT = 17;
 
     private static final int ID_VOICE_SKIP_STEP = 20;
     private static final int ID_EXTENDED_VOICE_SPEEDS = 21;
     private static final int ID_DISABLE_PROXIMITY = 22;
     private static final int ID_DISABLE_NEXT_VOICE_AUTOPLAY = 23;
+    private static final int ID_REAR_CAMERA_ROUND_VIDEO = 24;
+    private static final int ID_DONT_PAUSE_MUSIC_VIDEO = 25;
 
-    private static final int ID_CONFIRM_CALL = 30;
-    private static final int ID_CONFIRM_STICKER_GIF = 31;
-    private static final int ID_CONFIRM_VOICE_VIDEO_MSG = 32;
-    private static final int ID_DISABLE_NEXT_CHANNEL = 33;
+    private static final int ID_HIDE_CHANNEL_BOTTOM_BAR = 30;
+    private static final int ID_HIDE_CHAT_GIFT_BUTTON = 31;
+    private static final int ID_CONFIRM_CALL = 32;
+    private static final int ID_CONFIRM_STICKER_GIF = 33;
+    private static final int ID_CONFIRM_VOICE_VIDEO_MSG = 34;
+    private static final int ID_DISABLE_NEXT_CHANNEL = 35;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -81,6 +88,12 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isShowJumpToFirstMessage()));
         items.add(UItem.asCheck(ID_SHOW_FWD_NO_QUOTE, SaragramStrings.get("show_fwd_no_quote"))
                 .setChecked(SaragramConfig.showForwardNoQuoteInMenu()));
+        items.add(UItem.asCheck(ID_MENU_SAVE_CLOUD, SaragramStrings.get("menu_save_cloud"))
+                .setChecked(SaragramConfig.isShowMenuSaveCloud()));
+        items.add(UItem.asCheck(ID_MENU_REPEAT_MSG, SaragramStrings.get("menu_repeat_msg"))
+                .setChecked(SaragramConfig.isShowMenuRepeatMsg()));
+        items.add(UItem.asCheck(ID_MENU_MSG_DETAILS, SaragramStrings.get("menu_msg_details"))
+                .setChecked(SaragramConfig.isShowMenuMsgDetails()));
         items.add(UItem.asCheck(ID_FWD_NO_QUOTE_DEFAULT, SaragramStrings.get("fwd_no_quote_default"))
                 .setChecked(SaragramConfig.isForwardNoQuoteDefault()));
         items.add(UItem.asCheck(ID_FWD_HIDE_CAPTION_DEFAULT, SaragramStrings.get("fwd_hide_caption_default"))
@@ -98,8 +111,16 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isDisableProximitySensor()));
         items.add(UItem.asCheck(ID_DISABLE_NEXT_VOICE_AUTOPLAY, SaragramStrings.get("disable_next_voice_autoplay"))
                 .setChecked(SaragramConfig.isDisableNextVoiceAutoplay()));
+        items.add(UItem.asCheck(ID_REAR_CAMERA_ROUND_VIDEO, SaragramStrings.get("rear_camera_round_video"))
+                .setChecked(SaragramConfig.isRearCameraRoundVideo()));
+        items.add(UItem.asCheck(ID_DONT_PAUSE_MUSIC_VIDEO, SaragramStrings.get("dont_pause_music_video"))
+                .setChecked(SaragramConfig.isDontPauseMusicOnVideo()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_chat_safety")));
+        items.add(UItem.asCheck(ID_HIDE_CHANNEL_BOTTOM_BAR, SaragramStrings.get("hide_channel_bottom_bar"))
+                .setChecked(SaragramConfig.isHideChannelBottomBar()));
+        items.add(UItem.asCheck(ID_HIDE_CHAT_GIFT_BUTTON, SaragramStrings.get("hide_chat_gift_button"))
+                .setChecked(SaragramConfig.isHideChatGiftButton()));
         items.add(UItem.asCheck(ID_CONFIRM_CALL, SaragramStrings.get("confirm_call"))
                 .setChecked(SaragramConfig.isConfirmBeforeCall()));
         items.add(UItem.asCheck(ID_CONFIRM_STICKER_GIF, SaragramStrings.get("confirm_sticker_gif"))
@@ -137,6 +158,15 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
             case ID_SHOW_FWD_NO_QUOTE:
                 SaragramConfig.setShowForwardNoQuoteInMenu(!SaragramConfig.showForwardNoQuoteInMenu());
                 break;
+            case ID_MENU_SAVE_CLOUD:
+                SaragramConfig.setShowMenuSaveCloud(!SaragramConfig.isShowMenuSaveCloud());
+                break;
+            case ID_MENU_REPEAT_MSG:
+                SaragramConfig.setShowMenuRepeatMsg(!SaragramConfig.isShowMenuRepeatMsg());
+                break;
+            case ID_MENU_MSG_DETAILS:
+                SaragramConfig.setShowMenuMsgDetails(!SaragramConfig.isShowMenuMsgDetails());
+                break;
             case ID_FWD_NO_QUOTE_DEFAULT:
                 SaragramConfig.setForwardNoQuoteDefault(!SaragramConfig.isForwardNoQuoteDefault());
                 break;
@@ -154,6 +184,18 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_DISABLE_NEXT_VOICE_AUTOPLAY:
                 SaragramConfig.setDisableNextVoiceAutoplay(!SaragramConfig.isDisableNextVoiceAutoplay());
+                break;
+            case ID_REAR_CAMERA_ROUND_VIDEO:
+                SaragramConfig.setRearCameraRoundVideo(!SaragramConfig.isRearCameraRoundVideo());
+                break;
+            case ID_DONT_PAUSE_MUSIC_VIDEO:
+                SaragramConfig.setDontPauseMusicOnVideo(!SaragramConfig.isDontPauseMusicOnVideo());
+                break;
+            case ID_HIDE_CHANNEL_BOTTOM_BAR:
+                SaragramConfig.setHideChannelBottomBar(!SaragramConfig.isHideChannelBottomBar());
+                break;
+            case ID_HIDE_CHAT_GIFT_BUTTON:
+                SaragramConfig.setHideChatGiftButton(!SaragramConfig.isHideChatGiftButton());
                 break;
             case ID_CONFIRM_CALL:
                 SaragramConfig.setConfirmBeforeCall(!SaragramConfig.isConfirmBeforeCall());

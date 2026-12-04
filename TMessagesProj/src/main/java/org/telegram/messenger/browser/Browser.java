@@ -371,9 +371,20 @@ public class Browser {
         if (!keepWebAuthTokens) {
             uri = withoutWebAuthTokens(uri);
         }
+        if (org.telegram.saragram.SaragramConfig.isCleanTrackingLinks()) {
+            uri = org.telegram.saragram.SaragramLinkCleaner.clean(uri);
+        }
         final int currentAccount = UserConfig.selectedAccount;
         boolean[] forceBrowser = new boolean[]{false};
         boolean internalUri = isInternalUri(uri, forceBrowser);
+        if (org.telegram.saragram.SaragramConfig.isOpenLinksExternal() && !internalUri && uri != null) {
+            String extScheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+            if ("http".equals(extScheme) || "https".equals(extScheme)) {
+                tryTelegraph = false;
+                _allowCustom = false;
+                allowInAppBrowser = false;
+            }
+        }
         String browserPackage = getBrowserPackageName(browser);
         if (browserPackage != null) {
             tryTelegraph = false;

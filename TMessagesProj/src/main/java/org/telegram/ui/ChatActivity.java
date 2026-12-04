@@ -1302,6 +1302,9 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
     public final static int OPTION_SARAGRAM_FORWARD_NO_QUOTE = 201;
+    public final static int OPTION_SARAGRAM_SAVE_CLOUD = 202;
+    public final static int OPTION_SARAGRAM_REPEAT = 203;
+    public final static int OPTION_SARAGRAM_MSG_DETAILS = 204;
 
     private boolean saragramForwardNoQuote;
     private boolean saragramPendingForwardNoQuote;
@@ -29358,17 +29361,28 @@ public class ChatActivity extends BaseFragment implements
                     if (isNewsChannel()) {
                         bottomOverlayChatText.setText(channelMembershipLabel(true));
                         bottomOverlayChatText.setEnabled(!channelMembershipRequest);
-                    } else if (!getMessagesController().isDialogMuted(dialog_id, getTopicId())) {
-                        bottomOverlayChatText.setText(LocaleController.getString(R.string.ChannelMuteNoCaps), false);
-                        bottomOverlayChatText.setEnabled(true);
+                        showBottomOverlayProgress(false, bottomOverlayProgress.getTag() != null);
+                        if (channelMembershipRequest) showBottomOverlayProgress(true, false);
+                        showGiftButton = chatInfo != null && chatInfo.stargifts_available;
+                        showSuggestButton = currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0;
+                    } else if (org.telegram.saragram.SaragramConfig.isHideChannelBottomBar()
+                            && ChatObject.isChannelAndNotMegaGroup(currentChat)
+                            && !ChatObject.canWriteToChat(currentChat)) {
+                        forceNoBottom = true;
+                        showBottomOverlayProgress(false, false);
                     } else {
-                        bottomOverlayChatText.setText(LocaleController.getString(R.string.ChannelUnmuteNoCaps), true);
-                        bottomOverlayChatText.setEnabled(true);
+                        if (!getMessagesController().isDialogMuted(dialog_id, getTopicId())) {
+                            bottomOverlayChatText.setText(LocaleController.getString(R.string.ChannelMuteNoCaps), false);
+                            bottomOverlayChatText.setEnabled(true);
+                        } else {
+                            bottomOverlayChatText.setText(LocaleController.getString(R.string.ChannelUnmuteNoCaps), true);
+                            bottomOverlayChatText.setEnabled(true);
+                        }
+                        showBottomOverlayProgress(false, bottomOverlayProgress.getTag() != null);
+                        if (channelMembershipRequest) showBottomOverlayProgress(true, false);
+                        showGiftButton = chatInfo != null && chatInfo.stargifts_available;
+                        showSuggestButton = currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0;
                     }
-                    showBottomOverlayProgress(false, bottomOverlayProgress.getTag() != null);
-                    if (channelMembershipRequest) showBottomOverlayProgress(true, false);
-                    showGiftButton = chatInfo != null && chatInfo.stargifts_available;
-                    showSuggestButton = currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0;
                 } else if (forumTopic != null && forumTopic.closed) {
                     if (!ChatObject.canManageTopic(currentAccount, currentChat, forumTopic)) {
                         Drawable lock = getContext().getResources().getDrawable(R.drawable.msg_mini_lock2).mutate();
@@ -35053,6 +35067,53 @@ public class ChatActivity extends BaseFragment implements
                 }
                 preserveDim = true;
                 createDeleteMessagesAlert(selectedObject, selectedObjectGroup, true);
+                break;
+            }
+            case OPTION_SARAGRAM_SAVE_CLOUD: {
+                if (selectedObject == null) {
+                    break;
+                }
+                if (getMessagesController().isFrozen()) {
+                    AccountFrozenAlert.show(currentAccount);
+                    selectedObject = null;
+                    selectedObjectToEditCaption = null;
+                    selectedObjectGroup = null;
+                    return;
+                }
+                ArrayList<MessageObject> list = new ArrayList<>();
+                if (selectedObjectGroup != null && selectedObjectGroup.messages != null && !selectedObjectGroup.messages.isEmpty()) {
+                    list.addAll(selectedObjectGroup.messages);
+                } else {
+                    list.add(selectedObject);
+                }
+                getSendMessagesHelper().sendMessage(list, getUserConfig().getClientUserId(), false, false, true, 0, 0);
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.saved_messages, org.telegram.saragram.SaragramStrings.get("saved_to_cloud")).show();
+                break;
+            }
+            case OPTION_SARAGRAM_REPEAT: {
+                if (selectedObject == null) {
+                    break;
+                }
+                if (getMessagesController().isFrozen()) {
+                    AccountFrozenAlert.show(currentAccount);
+                    selectedObject = null;
+                    selectedObjectToEditCaption = null;
+                    selectedObjectGroup = null;
+                    return;
+                }
+                ArrayList<MessageObject> list = new ArrayList<>();
+                if (selectedObjectGroup != null && selectedObjectGroup.messages != null && !selectedObjectGroup.messages.isEmpty()) {
+                    list.addAll(selectedObjectGroup.messages);
+                } else {
+                    list.add(selectedObject);
+                }
+                getSendMessagesHelper().sendMessage(list, dialog_id, true, false, true, 0, 0);
+                break;
+            }
+            case OPTION_SARAGRAM_MSG_DETAILS: {
+                if (selectedObject != null) {
+                    org.telegram.saragram.SaragramMessageDetailsHelper.show(getParentActivity(), this, selectedObject, dialog_id);
+                }
                 break;
             }
             case OPTION_SARAGRAM_FORWARD_NO_QUOTE:
@@ -47800,6 +47861,23 @@ public class ChatActivity extends BaseFragment implements
                         options.add(OPTION_SARAGRAM_FORWARD_NO_QUOTE);
                         icons.add(R.drawable.msg_forward);
                     }
+                    if (org.telegram.saragram.SaragramConfig.isShowMenuSaveCloud() && dialog_id != getUserConfig().getClientUserId()) {
+                        items.add(org.telegram.saragram.SaragramStrings.get("save_to_cloud_action"));
+                        options.add(OPTION_SARAGRAM_SAVE_CLOUD);
+                        icons.add(R.drawable.msg_saved);
+                    }
+                    if (org.telegram.saragram.SaragramConfig.isShowMenuRepeatMsg()
+                            && chatMode == 0 && !isReport()
+                            && (currentChat == null || ChatObject.canWriteToChat(currentChat))) {
+                        items.add(org.telegram.saragram.SaragramStrings.get("repeat_msg_action"));
+                        options.add(OPTION_SARAGRAM_REPEAT);
+                        icons.add(R.drawable.msg_retry);
+                    }
+                }
+                if (org.telegram.saragram.SaragramConfig.isShowMenuMsgDetails() && selectedObject != null) {
+                    items.add(org.telegram.saragram.SaragramStrings.get("msg_details_action"));
+                    options.add(OPTION_SARAGRAM_MSG_DETAILS);
+                    icons.add(R.drawable.msg_info);
                 }
                 if (allowUnpin) {
                     items.add(LocaleController.getString(R.string.UnpinMessage));

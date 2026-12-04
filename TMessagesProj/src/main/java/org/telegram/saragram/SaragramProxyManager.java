@@ -67,16 +67,19 @@ public final class SaragramProxyManager {
 
     private static final int MAX_CANDIDATES_TO_PING = 48;
     private static final int MAX_SAVED_HEALTHY = 10;
+    private static final int MAX_POOL_SIZE = 14;
     private static final int MAX_FAILOVER_ATTEMPTS = 8;
     private static final long MAX_ACCEPTABLE_PING_MS = 4500L;
     private static final long PING_TIMEOUT_MS = 7000L;
     private static final long VERIFY_CONNECT_TIMEOUT_MS = 5500L;
     private static final long SMART_WATCHDOG_DELAY_MS = 7500L;
     private static final long ALWAYS_WATCHDOG_DELAY_MS = 5000L;
-    private static final long AUTO_RETRY_COOLDOWN_MS = 90_000L;
+    private static final long AUTO_RETRY_COOLDOWN_MS = 45_000L;
+    private static final long POOL_EXHAUSTED_COOLDOWN_MS = 35_000L;
 
     private static final AtomicBoolean scanInProgress = new AtomicBoolean(false);
     private static volatile long lastAutoScanTime = 0L;
+    private static volatile long lastPoolRefillTime = 0L;
     private static volatile String lastStatusText = "";
     private static volatile long lastConnectedPingMs = -1L;
 
@@ -96,12 +99,20 @@ public final class SaragramProxyManager {
             finishFailoverSuccess();
             return;
         }
-        // Current proxy answered DC2 ping but stalled connecting to the user's real DC — advance to next server.
+        // Current proxy answered DC2 ping but stalled connecting to the user's real DC — mark dead, step to next, and prune it.
+        SharedConfig.ProxyInfo failed = null;
         if (failoverIndex < failoverQueue.size()) {
-            failoverQueue.get(failoverIndex).available = false;
+            failed = failoverQueue.get(failoverIndex);
+            failed.available = false;
+            failed.ping = 0;
         }
         failoverIndex++;
         attemptCurrentFailoverCandidate();
+        if (failed != null && failed != SharedConfig.currentProxy) {
+            if (SharedConfig.proxyList.remove(failed)) {
+                SharedConfig.saveProxyList();
+            }
+        }
     };
 
     private static final Runnable watchdogRunnable = () -> {
@@ -128,6 +139,69 @@ public final class SaragramProxyManager {
 
     public static boolean isScanning() {
         return scanInProgress.get();
+    }
+
+    public static void pruneUnavailableProxies(boolean keepCurrent) {
+        try {
+            SharedConfig.loadProxyList();
+            boolean changed = false;
+            for (SharedConfig.ProxyInfo info : new ArrayList<>(SharedConfig.proxyList)) {
+                if (info == null || info.checking) {
+                    continue;
+                }
+                if (keepCurrent && info == SharedConfig.currentProxy) {
+                    continue;
+                }
+                if (!info.available || info.ping <= 0) {
+                    if (SharedConfig.proxyList.remove(info)) {
+                        changed = true;
+                    }
+                }
+            }
+            if (SharedConfig.proxyList.size() > MAX_POOL_SIZE) {
+                List<SharedConfig.ProxyInfo> extras = new ArrayList<>();
+                for (SharedConfig.ProxyInfo info : SharedConfig.proxyList) {
+                    if (info != null && info != SharedConfig.currentProxy) {
+                        extras.add(info);
+                    }
+                }
+                extras.sort((a, b) -> {
+                    if (a.available != b.available) {
+                        return a.available ? -1 : 1;
+                    }
+                    long pa = a.ping > 0 ? a.ping : Long.MAX_VALUE;
+                    long pb = b.ping > 0 ? b.ping : Long.MAX_VALUE;
+                    return Long.compare(pa, pb);
+                });
+                int keepExtras = Math.max(0, MAX_POOL_SIZE - (SharedConfig.currentProxy != null ? 1 : 0));
+                for (int i = keepExtras; i < extras.size(); i++) {
+                    if (SharedConfig.proxyList.remove(extras.get(i))) {
+                        changed = true;
+                    }
+                }
+            }
+            if (changed) {
+                SharedConfig.saveProxyList();
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+            }
+        } catch (Exception e) {
+            FileLog.e("SaragramProxyManager prune failed", e);
+        }
+    }
+
+    public static void onProxyPoolExhausted(int account) {
+        if (SaragramConfig.getProxyMode() == SaragramConfig.PROXY_MODE_OFF) {
+            return;
+        }
+        if (scanInProgress.get()) {
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (lastPoolRefillTime > 0 && now - lastPoolRefillTime < POOL_EXHAUSTED_COOLDOWN_MS) {
+            return;
+        }
+        lastPoolRefillTime = now;
+        findAndConnectBestProxy(account, false, null);
     }
 
     public static String getCurrentSummary() {
@@ -585,6 +659,8 @@ public final class SaragramProxyManager {
     private static void startVerifiedFailover(int account, List<PingResult> sortedHealthy, boolean manual, StatusListener listener) {
         try {
             SharedConfig.loadProxyList();
+            // Clear dead/unavailable entries before adding freshly pinged healthy servers so Auto-Switch only sees live proxies.
+            pruneUnavailableProxies(false);
             long elapsedNow = SystemClock.elapsedRealtime();
             List<SharedConfig.ProxyInfo> savedOrdered = new ArrayList<>();
 
@@ -685,6 +761,7 @@ public final class SaragramProxyManager {
             ping = winner.ping;
             SharedConfig.saveProxyList();
         }
+        pruneUnavailableProxies(true);
         StatusListener cb = failoverListener;
         boolean manual = failoverManual;
         cancelFailover();

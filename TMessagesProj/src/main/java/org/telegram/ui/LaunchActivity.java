@@ -8616,6 +8616,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
     }
 
+    private long saragramLastBackPressTime;
+
     public boolean onBackPressed(boolean invoked) {
         if (FloatingDebugController.onBackPressed(invoked)) {
             return false;
@@ -8642,6 +8644,23 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         } else if (ArticleViewer.hasInstance() && ArticleViewer.getInstance().isVisible()) {
             if (invoked) ArticleViewer.getInstance().close(true, false);
             return false;
+        }
+        if (invoked
+                && org.telegram.saragram.SaragramConfig.isConfirmExitApp()
+                && actionBarLayout != null
+                && actionBarLayout.getFragmentStack().size() <= 1
+                && (!AndroidUtilities.isTablet()
+                    || ((layersActionBarLayout == null || layersActionBarLayout.getView().getVisibility() != View.VISIBLE)
+                        && (rightActionBarLayout == null || rightActionBarLayout.getView().getVisibility() != View.VISIBLE || rightActionBarLayout.getFragmentStack().isEmpty())))) {
+            BaseFragment last = actionBarLayout.getLastFragment();
+            if (last == null || last.onBackPressed(false)) {
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (now - saragramLastBackPressTime > 2000L) {
+                    saragramLastBackPressTime = now;
+                    android.widget.Toast.makeText(this, org.telegram.saragram.SaragramStrings.get("press_back_again_exit"), android.widget.Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
         }
         return true;
     }

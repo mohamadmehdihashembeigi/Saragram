@@ -806,6 +806,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         private int[] pos = new int[2];
 
         private boolean prepareForMoving(MotionEvent ev, boolean forward) {
+            if (org.telegram.saragram.SaragramConfig.isDisableFolderSwipe()) {
+                return false;
+            }
             int id = filterTabsView.getNextPageId(forward);
             if (id < 0) {
                 return false;

@@ -1652,17 +1652,19 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     private boolean handleAudioFocus = false;
     public void handleAudioFocus(boolean handleAudioFocus) {
         this.handleAudioFocus = handleAudioFocus;
+        boolean effectiveFocus = handleAudioFocus && !(audioPlayer == null && org.telegram.saragram.SaragramConfig.isDontPauseMusicOnVideo());
         if (player != null) {
-            player.setAudioAttributes(player.getAudioAttributes(), handleAudioFocus);
+            player.setAudioAttributes(player.getAudioAttributes(), effectiveFocus);
         }
     }
 
     public void setStreamType(int type) {
+        boolean effectiveFocus = handleAudioFocus && !(audioPlayer == null && org.telegram.saragram.SaragramConfig.isDontPauseMusicOnVideo());
         if (player != null) {
             player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(type == AudioManager.STREAM_VOICE_CALL ? C.USAGE_VOICE_COMMUNICATION : C.USAGE_MEDIA)
                 .setContentType(type == AudioManager.STREAM_VOICE_CALL ? C.AUDIO_CONTENT_TYPE_SPEECH : C.AUDIO_CONTENT_TYPE_MOVIE)
-                .build(), handleAudioFocus);
+                .build(), effectiveFocus);
         }
         if (audioPlayer != null) {
             audioPlayer.setAudioAttributes(new AudioAttributes.Builder()
@@ -1694,7 +1696,8 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     @Override
     public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
         maybeReportPlayerState();
-        if (playWhenReady && playbackState == Player.STATE_READY && !isMuted() && shouldPauseOther) {
+        if (playWhenReady && playbackState == Player.STATE_READY && !isMuted() && shouldPauseOther
+                && !(audioPlayer == null && org.telegram.saragram.SaragramConfig.isDontPauseMusicOnVideo())) {
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerDidStartPlaying, this);
         }
         if (!videoPlayerReady && playbackState == Player.STATE_READY) {

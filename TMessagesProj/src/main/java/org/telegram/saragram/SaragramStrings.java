@@ -16,152 +16,185 @@ public final class SaragramStrings {
     static {
         put("app_name", "ساراگرام", "Saragram");
         put("settings_title", "تنظیمات ساراگرام", "Saragram Settings");
-        put("settings_subtitle", "پروکسی هوشمند، فونت، تقویم شمسی و شخصی‌سازی کامل", "Auto-proxy, custom fonts, calendar & customization");
-        put("settings_help_header", "پشتیبانی و درباره ساراگرام", "Saragram Support & Info");
+        put("settings_subtitle", "پروکسی خودکار، فونت، تقویم شمسی و شخصی‌سازی", "Auto-proxy, fonts, calendar & customization");
+        put("settings_help_header", "پشتیبانی و درباره", "Support & About");
 
-        // Universal flagship onboarding slides
+        // Onboarding slides
         put("intro_1_title", "ساراگرام", "Saragram");
-        put("intro_1_msg", "پیام‌رسان سریع، ایمن و هوشمند با امکانات کاربردی و تجربه کاربری روان برای همه.", "A fast, secure, and smart messenger packed with practical tools and a smooth experience for everyone.");
-        put("intro_2_title", "اتصال هوشمند و پروکسی خودکار", "Smart Auto-Proxy");
-        put("intro_2_msg", "پروکسی‌های سالم را از چندین منبع پیدا و اتصال واقعی‌شان را تست می‌کند تا همیشه متصل بمانید.", "Automatically discovers fresh proxies from multiple sources and verifies real connection stability.");
-        put("intro_3_title", "تقویم شمسی و فونت دلخواه", "Persian Calendar & Custom Fonts");
-        put("intro_3_msg", "تقویم شمسی یکپارچه، فونت‌های زیبای فارسی یا فایل فونت دلخواه شما و شخصی‌سازی کامل چت‌ها و ظاهر.", "Native Persian calendar, built-in and custom device fonts, plus deep chat and interface customization.");
-        put("intro_4_title", "کنترل حرفه‌ای ویس و فوروارد", "Pro Voice & Forwarding");
-        put("intro_4_msg", "عقب و جلو بردن دقیق ویس، سرعت پخش تا ۲.۵ برابر، کنترل سنسور مجاورت و فوروارد بدون نقل‌قول یا کپشن.", "Precision voice seeking, playback speeds up to 2.5x, proximity control, and quote-free forwarding.");
-        put("intro_5_title", "ایمنی و سرعت دانلود بیشتر", "Safeguards & Speed Boost");
-        put("intro_5_msg", "تأیید قبل از تماس یا ارسال استیکر و ویس، خاموش بودن پیش‌فرض دانلود خودکار و افزایش سرعت دانلود فایل‌ها.", "Optional confirmations before calls or sends, auto-download off by default, and boosted download speed.");
-        put("intro_6_title", "آزاد، شفاف و همیشه به‌روز", "Open & Always Up to Date");
-        put("intro_6_msg", "متن‌باز، ایمن و مجهز به سامانه بررسی و دریافت مستقیم نسخه‌های جدید درون خود برنامه.", "Open-source, reliable, and equipped with seamless built-in update notifications and direct installation.");
+        put("intro_1_msg", "پیام‌رسان سریع، ایمن و سبک با ابزارهای کاربردی برای استفاده روزمره.", "A fast, secure, and clean messenger packed with practical everyday tools.");
+        put("intro_2_title", "اتصال هوشمند", "Smart Connection");
+        put("intro_2_msg", "پروکسی‌های سالم را خودکار پیدا و اتصال واقعی‌شان را تست می‌کند تا همیشه آنلاین بمانید.", "Automatically finds fresh proxies and verifies real connectivity so you stay online.");
+        put("intro_3_title", "فونت و تقویم شمسی", "Fonts & Persian Calendar");
+        put("intro_3_msg", "تقویم شمسی یکپارچه، فونت‌های فارسی آماده یا فایل فونت دلخواه و شخصی‌سازی کامل ظاهر.", "Built-in Persian calendar, curated or custom device fonts, and deep UI customization.");
+        put("intro_4_title", "کنترل ویس و فوروارد", "Voice & Forwarding");
+        put("intro_4_msg", "عقب و جلو بردن دقیق ویس، سرعت پخش تا ۲.۵ برابر، کنترل سنسور مجاورت و فوروارد بدون نقل‌قول.", "Precision voice seeking, up to 2.5x playback speed, proximity control, and quote-free forwarding.");
+        put("intro_5_title", "ایمنی و سرعت بیشتر", "Safeguards & Speed");
+        put("intro_5_msg", "تأیید قبل از تماس یا ارسال استیکر و ویس، دانلود خودکار خاموش و سرعت بالاتر در دریافت فایل‌ها.", "Optional confirmations before calls or sends, auto-download off by default, and faster downloads.");
+        put("intro_6_title", "متن‌باز و همیشه به‌روز", "Open & Up to Date");
+        put("intro_6_msg", "آزاد، شفاف و مجهز به دریافت مستقیم نسخه‌های جدید از داخل خود برنامه.", "Open-source and equipped with seamless built-in update checks and direct installation.");
 
         // Hub categories
-        put("sec_categories", "امکانات ساراگرام", "Saragram Features");
-        put("cat_proxy", "اتصال هوشمند و پروکسی خودکار", "Smart Connection & Auto-Proxy");
-        put("cat_general", "عمومی، فونت و ظاهر", "General, Fonts & Appearance");
-        put("cat_chat", "چت، فوروارد، رسانه و سرعت", "Chats, Forwarding, Media & Speed");
+        put("sec_categories", "دسته‌بندی‌ها", "Categories");
+        put("cat_proxy", "اتصال هوشمند", "Smart Connection");
+        put("cat_general", "ظاهر و فونت", "Appearance & Fonts");
+        put("cat_chat", "چت و رسانه", "Chats & Media");
         put("cat_accessibility", "دسترس‌پذیری", "Accessibility");
-        put("sec_categories_info", "تمام قابلیت‌های اختصاصی ساراگرام را بر اساس دسته‌بندی به سادگی مدیریت کنید.", "Manage all Saragram features cleanly by category.");
+        put("sec_categories_info", "امکانات ساراگرام را بر اساس هر بخش تنظیم کنید.", "Configure Saragram features by category.");
 
-        // Smart Auto-Proxy screen
-        put("sec_proxy_mode", "وضعیت اتصال خودکار", "Auto-Proxy Mode");
-        put("proxy_mode", "حالت پروکسی خودکار", "Auto-proxy mode");
-        put("proxy_mode_smart", "هوشمند (فقط در صورت قطع اتصال)", "Smart (only when blocked)");
-        put("proxy_mode_always", "همیشه فعال", "Always on");
+        // Smart Connection screen
+        put("sec_proxy_mode", "حالت اتصال", "Connection Mode");
+        put("proxy_mode", "پروکسی خودکار", "Auto-proxy");
+        put("proxy_mode_smart", "هوشمند (هنگام قطع اتصال)", "Smart (when blocked)");
+        put("proxy_mode_always", "همیشه روشن", "Always on");
         put("proxy_mode_off", "خاموش", "Off");
-        put("proxy_status_label", "وضعیت فعلی", "Current status");
+        put("proxy_status_label", "وضعیت", "Status");
         put("proxy_status_searching", "در حال جستجو...", "Searching...");
-        put("proxy_status_fetching", "در حال دریافت لیست پروکسی‌ها...", "Fetching proxy lists...");
-        put("proxy_status_testing_fmt", "در حال پینگ گرفتن %d پروکسی...", "Pinging %d proxies...");
-        put("proxy_status_verifying_fmt", "تست اتصال سرور %d از %d (%d میلی‌ثانیه)...", "Verifying server %d/%d (%d ms)...");
-        put("proxy_status_connecting", "در حال اتصال به پروکسی...", "Connecting to proxy...");
-        put("proxy_status_connected", "متصل به پروکسی", "Connected via proxy");
+        put("proxy_status_fetching", "در حال دریافت پروکسی‌ها...", "Fetching proxies...");
+        put("proxy_status_testing_fmt", "بررسی %d پروکسی...", "Testing %d proxies...");
+        put("proxy_status_verifying_fmt", "تست سرور %d از %d (%d میلی‌ثانیه)...", "Verifying %d/%d (%d ms)...");
+        put("proxy_status_connecting", "در حال اتصال...", "Connecting...");
+        put("proxy_status_connected", "متصل", "Connected");
         put("proxy_status_connected_ping_fmt", "متصل (%d میلی‌ثانیه)", "Connected (%d ms)");
         put("proxy_status_fetch_failed", "دریافت لیست پروکسی ناموفق بود", "Failed to fetch proxy lists");
-        put("proxy_status_none_reachable", "پروکسی پاسخ‌گو پیدا نشد؛ دوباره تلاش کنید", "No reachable proxy found; try again");
-        put("proxy_status_connect_failed", "اتصال پایدار برقرار نشد؛ دوباره امتحان کنید", "Could not verify stable connection; retry");
-        put("sec_proxy_actions", "کنترل و منابع پروکسی", "Controls & Sources");
-        put("proxy_find_now", "یافتن و اتصال به قوی‌ترین پروکسی همین حالا", "Find & connect fastest proxy now");
-        put("proxy_disable_now", "قطع پروکسی فعلی", "Disconnect current proxy");
-        put("proxy_open_list", "مشاهده لیست پروکسی‌ها", "Open proxy list");
-        put("proxy_custom_source", "لینک منبع اختصاصی پروکسی", "Custom proxy source URL");
+        put("proxy_status_none_reachable", "پروکسی سالمی پیدا نشد؛ دوباره تلاش کنید", "No reachable proxy found; try again");
+        put("proxy_status_connect_failed", "اتصال پایدار برقرار نشد؛ دوباره امتحان کنید", "Could not establish connection; retry");
+        put("sec_proxy_actions", "ابزارها و منابع", "Controls & Sources");
+        put("proxy_find_now", "اتصال به سریع‌ترین پروکسی", "Connect to fastest proxy");
+        put("proxy_disable_now", "قطع پروکسی", "Disconnect proxy");
+        put("proxy_open_list", "لیست پروکسی‌ها", "Proxy list");
+        put("proxy_custom_source", "منبع اختصاصی پروکسی", "Custom proxy source");
         put("proxy_custom_source_hint", "https://example.com/proxies.txt", "https://example.com/proxies.txt");
         put("proxy_custom_source_unset", "تنظیم نشده", "Not set");
-        put("proxy_info_footer", "ساراگرام پروکسی‌های Fake-TLS ضد فیلتر را اولویت می‌دهد و پس از پینگ گرفتن، اتصال واقعی به دیتاسنتر را تست می‌کند تا در صورت قفل شدن یک سرور، خودکار به سرور سالم بعدی برود.", "Saragram prioritizes DPI-resistant Fake-TLS proxies and verifies actual datacenter connectivity, automatically stepping to the next fastest server if a proxy stalls.");
+        put("proxy_info_footer", "پروکسی‌های سالم را خودکار پیدا و اتصال واقعی‌شان را تست می‌کند. پروکسی‌های از کار افتاده حذف می‌شوند و در صورت تمام شدن لیست، پروکسی جدید جایگزین می‌شود.", "Finds working proxies automatically and verifies real datacenter connectivity. Unavailable entries are pruned automatically and replaced with fresh ones when needed.");
 
-        // General, Fonts & Appearance screen
-        put("sec_fonts", "فونت برنامه", "App Font");
-        put("app_font", "انتخاب فونت", "App font");
-        put("import_custom_font", "انتخاب فایل فونت از حافظه گوشی (TTF / OTF)", "Pick font file from storage (TTF / OTF)");
+        // Appearance & Fonts screen
+        put("sec_fonts", "فونت", "Font");
+        put("app_font", "فونت برنامه", "App font");
+        put("import_custom_font", "انتخاب فایل فونت از گوشی", "Pick font file from device");
         put("font_default", "پیش‌فرض ساراگرام", "Saragram Default");
-        put("font_system", "فونت سیستم اندروید", "Android System Font");
+        put("font_system", "فونت سیستم", "System Font");
         put("font_vazirmatn", "وزیرمتن (Vazirmatn)", "Vazirmatn");
         put("font_sahel", "ساحل (Sahel)", "Sahel");
         put("font_estedad", "استعداد (Estedad)", "Estedad");
         put("font_shabnam", "شبنم (Shabnam)", "Shabnam");
-        put("font_custom", "فونت انتخابی کاربر", "Custom Font");
-        put("font_imported_ok", "فونت جدید با موفقیت اعمال شد. برای تغییر در همه صفحات، برنامه را یک بار ببندید و باز کنید.", "Custom font applied. Restart Saragram once to update every screen.");
-        put("font_import_failed", "فایل انتخاب‌شده یک فونت معتبر TTF یا OTF نیست.", "Selected file is not a valid TTF or OTF font.");
-        put("sec_fonts_info", "می‌توانید از فونت‌های فارسی آماده استفاده کنید یا فایل فونت دلخواه خود را از گوشی انتخاب کنید. برای اعمال کامل روی همه بخش‌ها، یک بار برنامه را ببندید و باز کنید.", "Choose a bundled Persian font or pick any TTF/OTF font file from your device. Restart once for every view to refresh.");
+        put("font_custom", "فونت انتخابی", "Custom Font");
+        put("font_imported_ok", "فونت اعمال شد. برای تغییر در همه صفحات، برنامه را یک بار ببندید و باز کنید.", "Font applied. Restart Saragram once to update every screen.");
+        put("font_import_failed", "فایل انتخاب‌شده فونت معتبر TTF یا OTF نیست.", "Selected file is not a valid TTF or OTF font.");
+        put("sec_fonts_info", "از فونت‌های فارسی آماده استفاده کنید یا فایل فونت TTF/OTF دلخواه خود را انتخاب کنید.", "Choose a built-in Persian font or pick any TTF/OTF file from your device.");
 
-        put("sec_calendar", "تقویم و زمان", "Calendar & Time");
-        put("jalali_mode", "تقویم شمسی (جلالی)", "Persian (Jalali) calendar");
+        put("sec_calendar", "تقویم و ساعت", "Calendar & Time");
+        put("jalali_mode", "تقویم شمسی", "Persian calendar");
         put("jalali_auto", "خودکار در زبان فارسی", "Auto for Persian");
-        put("jalali_always", "همیشه فعال", "Always on");
+        put("jalali_always", "همیشه روشن", "Always on");
         put("jalali_off", "خاموش", "Off");
-        put("show_time_seconds", "نمایش ثانیه در ساعت پیام‌ها", "Show seconds in message timestamps");
-        put("sec_calendar_info", "در حالت خودکار، هر زمان زبان برنامه فارسی باشد تاریخ چت‌ها، پیام‌ها و آخرین بازدید به صورت شمسی نمایش داده می‌شود.", "In auto mode, chat dates, message timestamps, and last seen use the Persian calendar whenever Persian is selected.");
+        put("show_time_seconds", "نمایش ثانیه در ساعت پیام‌ها", "Show seconds in timestamps");
+        put("sec_calendar_info", "در حالت خودکار، هر زمان زبان برنامه فارسی باشد تاریخ‌ها به صورت شمسی نمایش داده می‌شوند.", "In auto mode, dates use the Persian calendar whenever Persian language is active.");
 
-        put("sec_header_chatlist", "نوار بالا و لیست چت‌ها", "Header & Chat List");
-        put("show_name_in_header", "نمایش نام شما به جای «ساراگرام» در هدر", "Show your name instead of \"Saragram\" in header");
-        put("hide_stories", "مخفی کردن نوار استوری‌ها در لیست چت", "Hide Stories bar in chat list");
-        put("hide_fab", "مخفی کردن دکمه شناور پایین لیست چت", "Hide floating compose button");
-        put("disable_swipe_archive", "غیرفعال کردن آرشیو با کشیدن چت به کنار", "Disable swipe-to-archive in chat list");
-        put("hide_all_chats_tab", "مخفی کردن تب «همه چت‌ها» وقتی پوشه دارید", "Hide \"All Chats\" tab when folders exist");
+        put("sec_header_chatlist", "لیست چت‌ها و نوار بالا", "Chat List & Header");
+        put("show_name_in_header", "نمایش نام شما در نوار بالا", "Show your name in header");
+        put("hide_stories", "مخفی کردن نوار استوری‌ها", "Hide Stories bar");
+        put("hide_fab", "مخفی کردن دکمه چت جدید", "Hide compose button");
+        put("disable_swipe_archive", "غیرفعال کردن آرشیو با کشیدن", "Disable swipe to archive");
+        put("disable_folder_swipe", "غیرفعال کردن تغییر پوشه با کشیدن", "Disable folder swipe gesture");
+        put("hide_all_chats_tab", "مخفی کردن تب «همه چت‌ها»", "Hide \"All Chats\" tab");
 
-        put("sec_general_ui", "حریم خصوصی و ظاهر", "Privacy & Interface");
-        put("hide_phone_settings", "مخفی کردن شماره تلفن در تنظیمات", "Hide phone number in Settings");
-        put("hide_phone_profile", "مخفی کردن شماره تلفن در صفحه پروفایل من", "Hide phone number in My Profile");
-        put("show_id_profile", "نمایش شناسه عددی (ID) در پروفایل", "Show numeric ID in profiles");
-        put("hide_chat_avatars", "مخفی کردن آواتار کاربران در صفحه چت", "Hide avatars inside group chats");
-        put("disable_sticker_emoji_autoplay", "غیرفعال کردن پخش خودکار انیمیشن استیکر و ایموجی", "Disable animated sticker & emoji auto-play");
-        put("exact_file_size", "نمایش حجم دقیق فایل‌ها (دو رقم اعشار)", "Show exact file sizes (two decimals)");
-        put("use_system_font", "استفاده از فونت پیش‌فرض سیستم", "Use system font");
-        put("sec_general_ui_info", "شناسه عددی در صفحه پروفایل کاربران، گروه‌ها و کانال‌ها نمایش داده می‌شود و با یک لمس کپی خواهد شد.", "Numeric IDs appear in user, group, and channel profiles with tap-to-copy.");
-        put("profile_id_label", "شناسه عددی (ID)", "Numeric ID");
-        put("profile_id_copied", "شناسه عددی کپی شد", "Numeric ID copied");
+        put("sec_general_ui", "پروفایل و ظاهر", "Profile & Interface");
+        put("hide_phone_settings", "مخفی کردن شماره در تنظیمات", "Hide phone in Settings");
+        put("hide_phone_profile", "مخفی کردن شماره در پروفایل من", "Hide phone in My Profile");
+        put("show_id_profile", "نمایش شناسه عددی در پروفایل", "Show numeric ID in profiles");
+        put("show_dc_profile", "نمایش دیتاسنتر (DC) در پروفایل", "Show datacenter (DC) in profiles");
+        put("hide_chat_avatars", "مخفی کردن آواتارها در گروه", "Hide avatars in groups");
+        put("disable_sticker_emoji_autoplay", "توقف انیمیشن خودکار استیکر و ایموجی", "Disable sticker & emoji autoplay");
+        put("exact_file_size", "نمایش حجم دقیق فایل‌ها", "Show exact file sizes");
+        put("confirm_exit_app", "تأیید خروج با دوبار برگشت", "Double-tap back to exit");
+        put("use_system_font", "استفاده از فونت سیستم", "Use system font");
+        put("sec_general_ui_info", "شناسه عددی و دیتاسنتر در پروفایل کاربران، گروه‌ها و کانال‌ها نمایش داده می‌شود و با لمس کپی خواهد شد.", "Numeric ID and datacenter appear in user, group, and channel profiles with tap-to-copy.");
+        put("profile_id_label", "شناسه عددی", "Numeric ID");
+        put("profile_dc_label", "دیتاسنتر", "Datacenter");
+        put("profile_id_dc_label", "شناسه و دیتاسنتر", "ID & Datacenter");
+        put("profile_id_copied", "کپی شد", "Copied");
 
-        // Chat, Forward, Media & Speed screen
-        put("sec_speed_media", "سرعت دانلود و کیفیت رسانه", "Download Speed & Media Quality");
-        put("download_speed_boost", "افزایش سرعت دانلود فایل‌ها (Speed Boost)", "Download speed boost");
-        put("send_hq_photos", "ارسال عکس‌ها با کیفیت بالا (HD) به صورت پیش‌فرض", "Send photos in High Quality (HD) by default");
-        put("keep_original_filename", "حفظ نام اصلی فایل هنگام ذخیره", "Keep original filename when saving");
+        put("sec_links", "لینک‌ها و مرورگر", "Links & Browser");
+        put("open_links_external", "باز کردن لینک‌ها در مرورگر گوشی", "Open links in external browser");
+        put("clean_tracking_links", "حذف کدهای ردیابی از لینک‌ها", "Strip tracking parameters from links");
+        put("sec_links_info", "پارامترهای ردیابی مانند utm و igsh قبل از باز شدن لینک به صورت خودکار پاک می‌شوند.", "Tracking parameters such as utm and igsh are removed automatically before opening links.");
 
-        put("sec_forward", "فوروارد و ابزارهای پیام", "Forwarding & Message Tools");
-        put("double_tap_action", "عملکرد دو بار لمس (Double-Tap) روی پیام", "Message double-tap action");
+        // Chats & Media screen
+        put("sec_speed_media", "سرعت و کیفیت رسانه", "Speed & Media Quality");
+        put("download_speed_boost", "افزایش سرعت دانلود", "Download speed boost");
+        put("send_hq_photos", "ارسال پیش‌فرض عکس با کیفیت بالا", "Send photos in HD by default");
+        put("keep_original_filename", "حفظ نام اصلی فایل هنگام ذخیره", "Keep original filename on save");
+
+        put("sec_forward", "منوی پیام و فوروارد", "Message Menu & Forwarding");
+        put("double_tap_action", "عملکرد دو بار لمس پیام", "Message double-tap action");
         put("dt_reaction", "واکنش سریع (پیش‌فرض)", "Quick reaction (Default)");
-        put("dt_reply", "پاسخ به پیام (Reply)", "Reply to message");
-        put("dt_copy", "کپی متن پیام", "Copy message text");
-        put("dt_forward", "فوروارد پیام", "Forward message");
+        put("dt_reply", "پاسخ به پیام", "Reply");
+        put("dt_copy", "کپی متن", "Copy text");
+        put("dt_forward", "فوروارد", "Forward");
         put("dt_save", "ذخیره در پیام‌های ذخیره‌شده", "Save to Saved Messages");
         put("dt_none", "غیرفعال", "Disabled");
         put("saved_to_cloud", "در پیام‌های ذخیره‌شده ذخیره شد", "Saved to Saved Messages");
-        put("show_jump_first_msg", "نمایش دکمه «رفتن به اولین پیام» در منوی چت", "Show \"Jump to first message\" in chat menu");
+        put("show_jump_first_msg", "گزینه «رفتن به اولین پیام» در منوی چت", "\"Jump to first message\" in chat menu");
         put("jump_first_msg", "رفتن به اولین پیام", "Jump to first message");
-        put("show_fwd_no_quote", "نمایش «فوروارد بدون نقل‌قول» در منو", "Show \"Forward without quote\" in menu");
+        put("show_fwd_no_quote", "گزینه «فوروارد بدون نقل‌قول» در منو", "\"Forward without quote\" in menu");
+        put("menu_save_cloud", "گزینه «ذخیره در پیام‌های ذخیره‌شده» در منو", "\"Save to Saved Messages\" in menu");
+        put("menu_repeat_msg", "گزینه «تکرار پیام» در منو", "\"Repeat message\" in menu");
+        put("menu_msg_details", "گزینه «جزئیات پیام» در منو", "\"Message details\" in menu");
         put("fwd_no_quote_default", "حذف خودکار نام فرستنده هنگام فوروارد", "Hide sender name by default");
-        put("fwd_hide_caption_default", "حذف خودکار کپشن هنگام فوروارد", "Hide media caption by default");
+        put("fwd_hide_caption_default", "حذف خودکار کپشن هنگام فوروارد", "Hide caption by default");
 
-        put("sec_voice_media", "پخش ویس و رسانه", "Voice & Media Playback");
+        put("sec_voice_media", "ویس و ویدیو", "Voice & Video");
         put("voice_skip_step", "گام جلو و عقب بردن ویس", "Voice seek step");
         put("voice_skip_seconds_fmt", "%d ثانیه", "%d seconds");
-        put("extended_voice_speeds", "سرعت‌های گسترده پخش ویس (تا 2.5x)", "Extended voice speeds (up to 2.5x)");
-        put("disable_proximity", "غیرفعال کردن سنسور مجاورت هنگام پخش ویس", "Disable proximity sensor during voice playback");
-        put("disable_next_voice_autoplay", "غیرفعال کردن پخش خودکار ویس بعدی", "Disable auto-playing next voice message");
+        put("extended_voice_speeds", "سرعت پخش ویس تا ۲.۵ برابر", "Extended voice speeds (up to 2.5x)");
+        put("disable_proximity", "غیرفعال کردن سنسور مجاورت", "Disable proximity sensor");
+        put("disable_next_voice_autoplay", "توقف پخش خودکار ویس بعدی", "Disable next voice autoplay");
+        put("rear_camera_round_video", "شروع ویدیومسیج با دوربین پشت", "Start video messages with rear camera");
+        put("dont_pause_music_video", "عدم قطع موزیک هنگام دیدن ویدیو", "Keep music playing during videos");
 
-        put("sec_chat_safety", "ایمنی و کنترل چت", "Chat Safeguards");
-        put("confirm_call", "تأیید قبل از برقراری تماس", "Confirm before placing calls");
-        put("confirm_sticker_gif", "تأیید قبل از ارسال استیکر و گیف", "Confirm before sending stickers & GIFs");
-        put("confirm_voice_video_msg", "تأیید قبل از ارسال پیام صوتی و ویدیویی", "Confirm before sending voice & video notes");
-        put("disable_next_channel", "غیرفعال کردن رفتن به کانال بعدی با کشیدن صفحه", "Disable pull-up to next channel");
-        put("sec_forward_voice_info", "دانلود خودکار رسانه در نصب اولیه ساراگرام به صورت پیش‌فرض خاموش است و در بخش داده‌ها و حافظه قابل تغییر است.", "Media auto-download is off by default on fresh installs and can be customized anytime under Data and Storage.");
+        put("sec_chat_safety", "چت و ایمنی", "Chat & Safeguards");
+        put("hide_channel_bottom_bar", "مخفی کردن نوار پایین کانال‌ها", "Hide channel bottom bar");
+        put("hide_chat_gift_button", "مخفی کردن دکمه هدیه در کادر چت", "Hide gift button in input bar");
+        put("confirm_call", "تأیید قبل از تماس", "Confirm before calls");
+        put("confirm_sticker_gif", "تأیید قبل از ارسال استیکر و گیف", "Confirm before stickers & GIFs");
+        put("confirm_voice_video_msg", "تأیید قبل از ارسال ویس و ویدیومسیج", "Confirm before voice & video notes");
+        put("disable_next_channel", "غیرفعال کردن رفتن به کانال بعدی", "Disable pull-up to next channel");
+        put("sec_forward_voice_info", "دانلود خودکار رسانه در نصب اولیه خاموش است و در بخش داده‌ها و حافظه قابل تغییر است.", "Media auto-download is off by default on fresh installs and can be changed in Data and Storage.");
 
-        // Confirmation dialogs
-        put("confirm_call_title", "تأیید برقراری تماس", "Confirm Call");
-        put("confirm_call_msg_fmt", "آیا می‌خواهید با %s تماس صوتی برقرار کنید؟", "Start a voice call with %s?");
-        put("confirm_video_call_msg_fmt", "آیا می‌خواهید با %s تماس تصویری برقرار کنید؟", "Start a video call with %s?");
-        put("confirm_group_call_msg_fmt", "آیا می‌خواهید تماس صوتی در «%s» را شروع کنید؟", "Start a voice chat in \"%s\"?");
+        // Confirmation & Details dialogs
+        put("confirm_call_title", "تأیید تماس", "Confirm Call");
+        put("confirm_call_msg_fmt", "با %s تماس صوتی برقرار شود؟", "Start a voice call with %s?");
+        put("confirm_video_call_msg_fmt", "با %s تماس تصویری برقرار شود؟", "Start a video call with %s?");
+        put("confirm_group_call_msg_fmt", "تماس صوتی در «%s» شروع شود؟", "Start a voice chat in \"%s\"?");
         put("call_action", "تماس", "Call");
         put("confirm_sticker_title", "ارسال استیکر", "Send Sticker");
-        put("confirm_sticker_msg", "آیا این استیکر ارسال شود؟", "Send this sticker?");
+        put("confirm_sticker_msg", "این استیکر ارسال شود؟", "Send this sticker?");
         put("confirm_gif_title", "ارسال گیف", "Send GIF");
-        put("confirm_gif_msg", "آیا این گیف ارسال شود؟", "Send this GIF?");
-        put("confirm_voice_title", "ارسال پیام صوتی / ویدیویی", "Send Voice / Video Note");
-        put("confirm_voice_msg", "آیا این پیام ضبط‌شده ارسال شود؟", "Send this recorded message?");
+        put("confirm_gif_msg", "این گیف ارسال شود؟", "Send this GIF?");
+        put("confirm_voice_title", "ارسال پیام ضبط‌شده", "Send Recorded Message");
+        put("confirm_voice_msg", "این پیام ارسال شود؟", "Send this recorded message?");
         put("discard_action", "حذف", "Discard");
         put("send_action", "ارسال", "Send");
 
+        put("save_to_cloud_action", "ذخیره در پیام‌های ذخیره‌شده", "Save to Saved Messages");
+        put("repeat_msg_action", "تکرار پیام", "Repeat message");
+        put("msg_details_action", "جزئیات پیام", "Message details");
+        put("msg_details_title", "جزئیات پیام", "Message Details");
+        put("msg_details_id", "شناسه پیام", "Message ID");
+        put("msg_details_chat_id", "شناسه چت", "Chat ID");
+        put("msg_details_sender_id", "شناسه فرستنده", "Sender ID");
+        put("msg_details_date", "تاریخ و ساعت", "Date & Time");
+        put("msg_details_edit_date", "آخرین ویرایش", "Edited");
+        put("msg_details_file", "نام فایل", "File name");
+        put("msg_details_mime", "نوع فایل", "File type");
+        put("msg_details_size", "حجم فایل", "File size");
+        put("msg_details_dc", "دیتاسنتر", "Datacenter");
+        put("copy_action", "کپی", "Copy");
+        put("press_back_again_exit", "برای خروج دوباره دکمه برگشت را بزنید", "Press back again to exit");
+
         // Accessibility screen
-        put("sec_accessibility", "دسترس‌پذیری TalkBack و Jieshuo", "TalkBack & Jieshuo Accessibility");
-        put("sec_accessibility_info", "تنظیمات اختصاصی صفحه‌خوان برای خوانش دقیق‌تر پیام‌ها، لیست چت‌ها و کنترل سریع بدون منوهای اضافه.", "Screen-reader options for clearer message reading, chat lists, and direct quick actions.");
+        put("sec_accessibility", "دسترس‌پذیری", "Accessibility");
+        put("sec_accessibility_info", "تنظیمات اختصاصی TalkBack و Jieshuo برای خوانش دقیق‌تر پیام‌ها و کنترل سریع.", "Screen-reader options for TalkBack and Jieshuo for clearer reading and direct actions.");
         put("fix_wrong_today", "اصلاح تاریخ پیام‌ها در صفحه‌خوان", "Fix message dates for screen readers");
         put("quick_msg_actions", "اکشن‌های سریع روی پیام‌ها", "Quick actions on messages");
         put("announce_pinned", "اعلام چت‌های پین شده", "Announce pinned chats");
@@ -172,12 +205,12 @@ public final class SaragramStrings {
         put("compact_chat_list", "خوانش فشرده لیست چت‌ها", "Compact chat list reading");
 
         // Updates & About
-        put("sec_updates_about", "به‌روزرسانی و درباره ساراگرام", "Updates & About Saragram");
-        put("auto_check_updates", "بررسی خودکار به‌روزرسانی", "Check for updates automatically");
-        put("check_updates_now", "بررسی به‌روزرسانی همین حالا", "Check for updates now");
-        put("open_channel", "کانال رسمی آوانت (@avanet_team)", "Official Channel (@avanet_team)");
-        put("open_github", "مخزن متن‌باز در گیتهاب", "Open-source repository on GitHub");
-        put("about_footer_fmt", "ساراگرام نسخه %s\nطراحی و توسعه‌یافته توسط محمد مهدی هاشم‌بیگی (@avanet_team)", "Saragram v%s\nDesigned and developed by Mohamad Mehdi Hashembeigi (@avanet_team)");
+        put("sec_updates_about", "به‌روزرسانی و درباره", "Updates & About");
+        put("auto_check_updates", "بررسی خودکار به‌روزرسانی", "Auto-check for updates");
+        put("check_updates_now", "بررسی به‌روزرسانی", "Check for updates");
+        put("open_channel", "کانال آوانت (@avanet_team)", "Official Channel (@avanet_team)");
+        put("open_github", "گیتهاب ساراگرام", "Saragram on GitHub");
+        put("about_footer_fmt", "ساراگرام نسخه %s\nتوسعه‌یافته توسط محمد مهدی هاشم‌بیگی (@avanet_team)", "Saragram v%s\nDeveloped by Mohamad Mehdi Hashembeigi (@avanet_team)");
 
         // Runtime actions & announcements
         put("forward_no_quote", "فوروارد بدون نقل‌قول", "Forward without quote");
@@ -200,10 +233,10 @@ public final class SaragramStrings {
         put("acc_speed_25x", "خیلی سریع (2.5x)", "Ultra fast (2.5x)");
 
         // Auto-updater
-        put("update_checking", "در حال بررسی نسخه جدید ساراگرام...", "Checking for Saragram updates...");
+        put("update_checking", "در حال بررسی نسخه جدید...", "Checking for updates...");
         put("update_up_to_date", "جدیدترین نسخه ساراگرام روی گوشی شما نصب است.", "You already have the latest version of Saragram.");
-        put("update_check_failed", "امکان بررسی به‌روزرسانی نبود. اتصال اینترنت را بررسی کنید.", "Could not check for updates. Check your internet connection.");
-        put("update_available_title_fmt", "نسخه جدید ساراگرام (%s)", "Saragram Update Available (%s)");
+        put("update_check_failed", "بررسی به‌روزرسانی ناموفق بود. اتصال اینترنت را بررسی کنید.", "Could not check for updates. Check your internet connection.");
+        put("update_available_title_fmt", "نسخه جدید ساراگرام (%s)", "Saragram Update (%s)");
         put("update_size_fmt", "حجم فایل: %s", "File size: %s");
         put("update_no_notes", "توضیحات این نسخه در گیتهاب ثبت شده است.", "Release notes are available on GitHub.");
         put("update_download_install", "دانلود و نصب", "Download & Install");
@@ -212,8 +245,8 @@ public final class SaragramStrings {
         put("update_downloading_title", "در حال دانلود ساراگرام", "Downloading Saragram");
         put("update_downloading_progress_fmt", "در حال دانلود... %d%% (%s از %s)", "Downloading... %d%% (%s of %s)");
         put("update_downloading_unknown_fmt", "در حال دانلود... %s", "Downloading... %s");
-        put("update_download_failed", "دانلود به‌روزرسانی ناموفق بود. دوباره تلاش کنید.", "Update download failed. Please try again.");
-        put("update_install_error", "فایل دانلود شد اما باز کردن نصب‌کننده ناموفق بود.", "APK downloaded, but launching the installer failed.");
+        put("update_download_failed", "دانلود ناموفق بود. دوباره تلاش کنید.", "Download failed. Please try again.");
+        put("update_install_error", "فایل دانلود شد اما نصب‌کننده باز نشد.", "APK downloaded, but launching the installer failed.");
         put("cancel", "لغو", "Cancel");
         put("ok", "باشه", "OK");
         put("save", "ذخیره", "Save");

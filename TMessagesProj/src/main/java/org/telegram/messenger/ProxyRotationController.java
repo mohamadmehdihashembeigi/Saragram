@@ -3,6 +3,8 @@ package org.telegram.messenger;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
 
+import org.telegram.saragram.SaragramConfig;
+import org.telegram.saragram.SaragramProxyManager;
 import org.telegram.tgnet.ConnectionsManager;
 
 import java.util.ArrayList;
@@ -20,13 +22,17 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
 
     private boolean isCurrentlyChecking;
     private Runnable checkProxyAndSwitchRunnable = () -> {
+        if (SaragramProxyManager.isScanning()) {
+            return;
+        }
         isCurrentlyChecking = true;
 
         int currentAccount = UserConfig.selectedAccount;
         boolean startedCheck = false;
-        for (int i = 0; i < SharedConfig.proxyList.size(); i++) {
-            SharedConfig.ProxyInfo proxyInfo = SharedConfig.proxyList.get(i);
-            if (proxyInfo.checking || SystemClock.elapsedRealtime() - proxyInfo.availableCheckTime < 2 * 60 * 1000) {
+        List<SharedConfig.ProxyInfo> snapshot = new ArrayList<>(SharedConfig.proxyList);
+        for (int i = 0; i < snapshot.size(); i++) {
+            SharedConfig.ProxyInfo proxyInfo = snapshot.get(i);
+            if (proxyInfo == null || proxyInfo.checking || SystemClock.elapsedRealtime() - proxyInfo.availableCheckTime < 2 * 60 * 1000) {
                 continue;
             }
             startedCheck = true;
@@ -37,6 +43,12 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
                 if (time == -1) {
                     proxyInfo.available = false;
                     proxyInfo.ping = 0;
+                    if (SaragramConfig.getProxyMode() != SaragramConfig.PROXY_MODE_OFF
+                            && proxyInfo != SharedConfig.currentProxy
+                            && SharedConfig.proxyList.remove(proxyInfo)) {
+                        SharedConfig.saveProxyList();
+                        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+                    }
                 } else {
                     proxyInfo.ping = time;
                     proxyInfo.available = true;
@@ -57,16 +69,30 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
 
     @SuppressWarnings("ComparatorCombinators")
     private void switchToAvailable() {
+        if (SaragramProxyManager.isScanning()) {
+            isCurrentlyChecking = false;
+            return;
+        }
         isCurrentlyChecking = false;
 
         if (!SharedConfig.proxyRotationEnabled) {
             return;
         }
 
+        SharedConfig.ProxyInfo previousProxy = SharedConfig.currentProxy;
         List<SharedConfig.ProxyInfo> sortedList = new ArrayList<>(SharedConfig.proxyList);
         Collections.sort(sortedList, (o1, o2) -> Long.compare(o1.ping, o2.ping));
+        boolean switched = false;
+        boolean anyStillChecking = false;
         for (SharedConfig.ProxyInfo info : sortedList) {
-            if (info == SharedConfig.currentProxy || info.checking || !info.available) {
+            if (info == null) {
+                continue;
+            }
+            if (info.checking) {
+                anyStillChecking = true;
+                continue;
+            }
+            if (info == previousProxy || !info.available || info.ping <= 0) {
                 continue;
             }
 
@@ -76,10 +102,27 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
             editor.apply();
 
             SharedConfig.currentProxy = info;
+            if (SaragramConfig.getProxyMode() != SaragramConfig.PROXY_MODE_OFF
+                    && previousProxy != null
+                    && previousProxy != info) {
+                previousProxy.available = false;
+                previousProxy.ping = 0;
+                if (SharedConfig.proxyList.remove(previousProxy)) {
+                    SharedConfig.saveProxyList();
+                }
+            }
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyChangedByRotation);
             ConnectionsManager.setProxySettings(true, SharedConfig.currentProxy.settings);
+            switched = true;
             break;
+        }
+
+        if (!switched && !anyStillChecking
+                && SharedConfig.isProxyEnabled()
+                && SaragramConfig.getProxyMode() != SaragramConfig.PROXY_MODE_OFF) {
+            SaragramProxyManager.pruneUnavailableProxies(true);
+            SaragramProxyManager.onProxyPoolExhausted(UserConfig.selectedAccount);
         }
     }
 
@@ -94,7 +137,7 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.proxyCheckDone) {
-            if (!SharedConfig.isProxyEnabled() || !SharedConfig.proxyRotationEnabled || SharedConfig.proxyList.size() <= 1 || !isCurrentlyChecking) {
+            if (!SharedConfig.isProxyEnabled() || !SharedConfig.proxyRotationEnabled || !isCurrentlyChecking) {
                 return;
             }
 
@@ -103,6 +146,10 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
             AndroidUtilities.cancelRunOnUIThread(checkProxyAndSwitchRunnable);
         } else if (id == NotificationCenter.didUpdateConnectionState && account == UserConfig.selectedAccount) {
             if (!SharedConfig.isProxyEnabled() && !SharedConfig.proxyRotationEnabled || SharedConfig.proxyList.size() <= 1) {
+                return;
+            }
+            if (SaragramProxyManager.isScanning()) {
+                AndroidUtilities.cancelRunOnUIThread(checkProxyAndSwitchRunnable);
                 return;
             }
 
