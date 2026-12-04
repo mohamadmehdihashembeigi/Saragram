@@ -4430,8 +4430,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                                 messageTransitionIsRunning = false;
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
                                             })
-                                            .setCancelable(false)
-                                            .show();
+                                            .show().setCancelable(false);
                                     return true;
                                 }
                                 delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
@@ -4485,8 +4484,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                                 messageTransitionIsRunning = false;
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
                                             })
-                                            .setCancelable(false)
-                                            .show();
+                                            .show().setCancelable(false);
                                     return true;
                                 }
                                 MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
@@ -4631,8 +4629,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                                 messageTransitionIsRunning = false;
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
                                             })
-                                            .setCancelable(false)
-                                            .show();
+                                            .show().setCancelable(false);
                                     return true;
                                 }
                                 delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
@@ -4682,8 +4679,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                                 messageTransitionIsRunning = false;
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
                                             })
-                                            .setCancelable(false)
-                                            .show();
+                                            .show().setCancelable(false);
                                     return true;
                                 }
                                 if (recordingAudioVideo && isInScheduleMode()) {
