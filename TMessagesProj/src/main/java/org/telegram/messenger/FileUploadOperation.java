@@ -339,6 +339,15 @@ public class FileUploadOperation {
                 maxRequestsCount = Math.max(1, (slowNetwork ? maxUploadingSlowNetworkKBytes : maxUploadingKBytes) / uploadChunkSize);
                 // TDLib uploads premium files over 8 sessions.
                 uploadConnectionsCount = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() ? ConnectionsManager.UploadConnectionsCountPremium : 4;
+                if (!slowNetwork && org.telegram.saragram.SaragramConfig.isUploadSpeedBoostEnabled()) {
+                    if (isBigFile && uploadChunkSize < 512) {
+                        uploadChunkSize = 512;
+                    } else if (!isBigFile && totalFileSize > 1024 * 1024 && uploadChunkSize < 256) {
+                        uploadChunkSize = 256;
+                    }
+                    maxRequestsCount = Math.max(maxRequestsCount, 8);
+                    uploadConnectionsCount = Math.max(uploadConnectionsCount, ConnectionsManager.UploadConnectionsCountPremium);
+                }
 
                 if (isEncrypted) {
                     freeRequestIvs = new ArrayList<>(maxRequestsCount);

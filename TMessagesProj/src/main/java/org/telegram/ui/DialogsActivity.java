@@ -13742,6 +13742,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 presentFragment(new SettingsActivity());
             });
         }
+        if (org.telegram.saragram.SaragramConfig.isShowDirectChatByPhone()) {
+            io.add(R.drawable.msg_contacts, org.telegram.saragram.SaragramStrings.get("direct_phone_title"), () -> {
+                org.telegram.saragram.SaragramPhoneChatHelper.showDialog(this, currentAccount);
+            });
+        }
+        if (org.telegram.saragram.SaragramConfig.isShowMarkAllRead()) {
+            io.add(R.drawable.msg_markread, org.telegram.saragram.SaragramStrings.get("mark_all_read_action"), this::saragramConfirmMarkAllRead);
+        }
 
         if (proxyMenuSubItem != null) {
             ThemeBind.textColor(proxyMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
@@ -13766,6 +13774,37 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         io.show();
         io.setTranslationY(-dp(64));
+    }
+
+    private void saragramConfirmMarkAllRead() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        int activeType = (viewPages != null && viewPages.length > 0 && viewPages[0] != null)
+                ? viewPages[0].dialogsType
+                : dialogsType;
+        ArrayList<TLRPC.Dialog> current = new ArrayList<>(getDialogsArray(currentAccount, activeType, folderId, false));
+        ArrayList<TLRPC.Dialog> unread = new ArrayList<>();
+        for (TLRPC.Dialog d : current) {
+            if (d != null && (d.unread_count > 0 || d.unread_mark || d.unread_mentions_count > 0 || d.unread_reactions_count > 0)) {
+                unread.add(d);
+            }
+        }
+        if (unread.isEmpty()) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, org.telegram.saragram.SaragramStrings.get("mark_all_read_none")).show();
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(org.telegram.saragram.SaragramStrings.get("mark_all_read_action"));
+        builder.setMessage(org.telegram.saragram.SaragramStrings.get("mark_all_read_confirm"));
+        builder.setPositiveButton(org.telegram.saragram.SaragramStrings.get("ok"), (dialog, which) -> {
+            markDialogsAsRead(unread);
+            String msg = org.telegram.saragram.SaragramStrings.format("mark_all_read_done_fmt", unread.size());
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, msg).show();
+            org.telegram.saragram.SaragramAccessibility.announce(msg);
+        });
+        builder.setNegativeButton(org.telegram.saragram.SaragramStrings.get("cancel"), null);
+        showDialog(builder.create());
     }
 
     @Override

@@ -34,15 +34,19 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     private static final int ID_DISABLE_SWIPE_ARCHIVE = 23;
     private static final int ID_DISABLE_FOLDER_SWIPE = 24;
     private static final int ID_HIDE_ALL_CHATS_TAB = 25;
+    private static final int ID_SHOW_DIRECT_PHONE = 26;
+    private static final int ID_SHOW_MARK_ALL_READ = 27;
 
     private static final int ID_HIDE_PHONE_SETTINGS = 30;
     private static final int ID_HIDE_PHONE_PROFILE = 31;
     private static final int ID_SHOW_ID_PROFILE = 32;
     private static final int ID_SHOW_DC_PROFILE = 33;
-    private static final int ID_HIDE_CHAT_AVATARS = 34;
-    private static final int ID_DISABLE_STICKER_AUTOPLAY = 35;
-    private static final int ID_EXACT_FILE_SIZE = 36;
-    private static final int ID_CONFIRM_EXIT_APP = 37;
+    private static final int ID_SHOW_ACCOUNT_AGE = 34;
+    private static final int ID_HIDE_CHAT_AVATARS = 35;
+    private static final int ID_DISABLE_STICKER_AUTOPLAY = 36;
+    private static final int ID_DISABLE_HEAVY_BLUR = 37;
+    private static final int ID_EXACT_FILE_SIZE = 38;
+    private static final int ID_CONFIRM_EXIT_APP = 39;
 
     private static final int ID_OPEN_LINKS_EXTERNAL = 40;
     private static final int ID_CLEAN_TRACKING_LINKS = 41;
@@ -102,6 +106,10 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isDisableFolderSwipe()));
         items.add(UItem.asCheck(ID_HIDE_ALL_CHATS_TAB, SaragramStrings.get("hide_all_chats_tab"))
                 .setChecked(SaragramConfig.isHideAllChatsTab()));
+        items.add(UItem.asCheck(ID_SHOW_DIRECT_PHONE, SaragramStrings.get("show_direct_phone_chat"))
+                .setChecked(SaragramConfig.isShowDirectChatByPhone()));
+        items.add(UItem.asCheck(ID_SHOW_MARK_ALL_READ, SaragramStrings.get("show_mark_all_read"))
+                .setChecked(SaragramConfig.isShowMarkAllRead()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_general_ui")));
         items.add(UItem.asCheck(ID_HIDE_PHONE_SETTINGS, SaragramStrings.get("hide_phone_settings"))
@@ -112,10 +120,14 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isShowIdInProfile()));
         items.add(UItem.asCheck(ID_SHOW_DC_PROFILE, SaragramStrings.get("show_dc_profile"))
                 .setChecked(SaragramConfig.isShowDcInProfile()));
+        items.add(UItem.asCheck(ID_SHOW_ACCOUNT_AGE, SaragramStrings.get("show_account_age"))
+                .setChecked(SaragramConfig.isShowAccountAgeInProfile()));
         items.add(UItem.asCheck(ID_HIDE_CHAT_AVATARS, SaragramStrings.get("hide_chat_avatars"))
                 .setChecked(SaragramConfig.isHideChatAvatars()));
         items.add(UItem.asCheck(ID_DISABLE_STICKER_AUTOPLAY, SaragramStrings.get("disable_sticker_emoji_autoplay"))
                 .setChecked(SaragramConfig.isDisableStickerEmojiAutoplay()));
+        items.add(UItem.asCheck(ID_DISABLE_HEAVY_BLUR, SaragramStrings.get("disable_heavy_blur"))
+                .setChecked(SaragramConfig.isDisableHeavyBlur()));
         items.add(UItem.asCheck(ID_EXACT_FILE_SIZE, SaragramStrings.get("exact_file_size"))
                 .setChecked(SaragramConfig.isExactFileSize()));
         items.add(UItem.asCheck(ID_CONFIRM_EXIT_APP, SaragramStrings.get("confirm_exit_app"))
@@ -169,6 +181,12 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 SaragramConfig.setHideAllChatsTab(!SaragramConfig.isHideAllChatsTab());
                 getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
                 break;
+            case ID_SHOW_DIRECT_PHONE:
+                SaragramConfig.setShowDirectChatByPhone(!SaragramConfig.isShowDirectChatByPhone());
+                break;
+            case ID_SHOW_MARK_ALL_READ:
+                SaragramConfig.setShowMarkAllRead(!SaragramConfig.isShowMarkAllRead());
+                break;
             case ID_HIDE_PHONE_SETTINGS:
                 SaragramConfig.setHidePhoneInSettings(!SaragramConfig.isHidePhoneInSettings());
                 getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
@@ -182,12 +200,19 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_SHOW_DC_PROFILE:
                 SaragramConfig.setShowDcInProfile(!SaragramConfig.isShowDcInProfile());
                 break;
+            case ID_SHOW_ACCOUNT_AGE:
+                SaragramConfig.setShowAccountAgeInProfile(!SaragramConfig.isShowAccountAgeInProfile());
+                break;
             case ID_HIDE_CHAT_AVATARS:
                 SaragramConfig.setHideChatAvatars(!SaragramConfig.isHideChatAvatars());
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
             case ID_DISABLE_STICKER_AUTOPLAY:
                 SaragramConfig.setDisableStickerEmojiAutoplay(!SaragramConfig.isDisableStickerEmojiAutoplay());
+                break;
+            case ID_DISABLE_HEAVY_BLUR:
+                SaragramConfig.setDisableHeavyBlur(!SaragramConfig.isDisableHeavyBlur());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
             case ID_EXACT_FILE_SIZE:
                 SaragramConfig.setExactFileSize(!SaragramConfig.isExactFileSize());

@@ -251,6 +251,67 @@ public final class SaragramStrings {
         put("ok", "باشه", "OK");
         put("save", "ذخیره", "Save");
         put("clear", "پاک کردن", "Clear");
+
+        // Phase 5 Pro Features & Voice Changer
+        put("upload_speed_boost", "افزایش سرعت آپلود", "Upload speed boost");
+        put("show_google_translate", "گزینه «ترجمه با گوگل» در منوی پیام", "\"Google Translate\" in message menu");
+        put("gtranslate_action", "ترجمه با گوگل", "Translate (Google)");
+        put("gtranslate_title", "ترجمه", "Translation");
+        put("gtranslate_to_en", "به انگلیسی", "To English");
+        put("gtranslate_to_fa", "به فارسی", "To Persian");
+        put("gtranslate_failed", "ترجمه ناموفق بود؛ اتصال اینترنت را بررسی کنید", "Translation failed; check connection");
+
+        put("show_user_msgs_filter", "گزینه «پیام‌های این کاربر» در گروه‌ها", "\"User messages\" in group menu");
+        put("user_msgs_action", "پیام‌های این کاربر", "User's messages");
+        put("show_delete_my_msgs", "گزینه «حذف همه پیام‌های من» در گروه‌ها", "\"Delete all my messages\" in group menu");
+        put("delete_my_msgs_action", "حذف همه پیام‌های من", "Delete all my messages");
+        put("delete_my_msgs_title", "حذف پیام‌های من", "Delete My Messages");
+        put("delete_my_msgs_confirm", "تمام پیام‌هایی که در این گروه ارسال کرده‌اید حذف شوند؟ این عمل قابل بازگشت نیست.", "Delete all messages you sent in this group? This cannot be undone.");
+        put("delete_action", "حذف", "Delete");
+        put("delete_my_msgs_done_fmt", "%d پیام شما حذف شد", "Deleted %d of your messages");
+        put("delete_my_msgs_none", "پیامی از شما در این گروه پیدا نشد", "No messages from you found in this group");
+
+        put("show_direct_phone_chat", "گزینه «چت با شماره تلفن» در منوی اصلی", "\"Chat by phone\" in main menu");
+        put("direct_phone_title", "چت با شماره تلفن", "Chat by phone number");
+        put("direct_phone_desc", "شماره را بدون نیاز به ذخیره در مخاطبین وارد کنید.", "Enter a phone number to open a chat without saving it.");
+        put("direct_phone_hint", "0912... یا +98912...", "+98912...");
+        put("open_chat_action", "باز کردن چت", "Open chat");
+        put("direct_phone_invalid", "شماره واردشده معتبر نیست", "Invalid phone number");
+        put("direct_phone_not_found", "کاربری با این شماره پیدا نشد یا دسترسی شماره را بسته است", "No user found or phone lookup is restricted");
+
+        put("show_mark_all_read", "گزینه «خوانده‌شده کردن همه چت‌ها» در منو", "\"Mark all as read\" in main menu");
+        put("mark_all_read_action", "خوانده‌شده کردن همه چت‌ها", "Mark all chats as read");
+        put("mark_all_read_confirm", "همه چت‌های خوانده‌نشده این پوشه به عنوان خوانده‌شده علامت بخورند؟", "Mark all unread chats in this folder as read?");
+        put("mark_all_read_done_fmt", "%d چت خوانده‌شده شد", "Marked %d chats as read");
+        put("mark_all_read_none", "چت خوانده‌نشده‌ای در این پوشه نیست", "No unread chats in this folder");
+
+        put("show_account_age", "نمایش تاریخ تقریبی ساخت اکانت در پروفایل", "Show estimated account age in profile");
+        put("profile_account_age_label", "ساخت اکانت (تقریبی)", "Account created (est.)");
+        put("account_age_older", "قبل از ۱۳۹۳ (۲۰۱۴)", "Before 2014");
+        put("account_age_newer", "۱۴۰۵ یا جدیدتر", "2026 or newer");
+        put("account_age_jalali_fmt", "حدود %s (%d)", "Around %s (%d)");
+        put("account_age_greg_fmt", "~%s %d", "~%s %d");
+
+        put("hide_channel_share_btn", "مخفی کردن دکمه اشتراک‌گذاری کنار پست‌های کانال", "Hide channel share button");
+        put("disable_heavy_blur", "حالت فوق‌سریع (حذف بلور سنگین)", "Performance mode (disable heavy blur)");
+
+        put("sec_backup", "پشتیبان‌گیری", "Backup & Restore");
+        put("backup_export", "ذخیره تنظیمات ساراگرام (JSON)", "Export Saragram settings (JSON)");
+        put("backup_import", "بازیابی تنظیمات ساراگرام", "Restore Saragram settings");
+        put("backup_export_ok", "فایل پشتیبان تنظیمات ذخیره شد", "Settings backup saved");
+        put("backup_export_failed", "ذخیره فایل پشتیبان ناموفق بود", "Failed to save backup");
+        put("backup_import_ok", "تنظیمات ساراگرام با موفقیت بازیابی شد", "Saragram settings restored");
+        put("backup_import_failed", "فایل انتخاب‌شده پشتیبان معتبر ساراگرام نیست", "Selected file is not a valid Saragram backup");
+
+        put("voice_changer", "تغییر صدا", "Voice Changer");
+        put("show_voice_changer_menu", "گزینه «تغییر صدا» در منوی چت‌ها", "\"Voice Changer\" in chat menu");
+        put("vc_normal", "عادی (خاموش)", "Normal (Off)");
+        put("vc_robot", "ربات", "Robot");
+        put("vc_deep", "بم / عمیق", "Deep / Bass");
+        put("vc_high", "زیر / کودک", "High / Chipmunk");
+        put("vc_echo", "اکو / سالن", "Echo / Hall");
+        put("vc_radio", "رادیو / تلفن", "Radio / Phone");
+        put("vc_selected_fmt", "تغییر صدا: %s", "Voice Changer: %s");
     }
 
     private SaragramStrings() {

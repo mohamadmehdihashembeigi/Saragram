@@ -229,6 +229,7 @@ final class AudioCapture {
     }
 
     private void startEncoder() {
+        org.telegram.saragram.SaragramVoiceChanger.reset();
         try {
             long startedAtMs = SystemClock.elapsedRealtime();
             encoder = AudioRecorderNative.create(
@@ -331,6 +332,7 @@ final class AudioCapture {
             frameBuffer.position(0);
             frameBuffer.limit(byteCount);
         }
+        org.telegram.saragram.SaragramVoiceChanger.processPcm(frameBuffer, byteCount, SAMPLE_RATE);
         if (encoder == null || encoder.writeFrame(frameBuffer, byteCount) == 0) {
             throw new IllegalStateException("Native Opus encoding failed");
         }

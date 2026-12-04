@@ -730,6 +730,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int channelInfoRow;
     private int usernameRow;
     private int saragramIdRow;
+    private int saragramAccountAgeRow;
     private int notificationsDividerRow;
     private int notificationsRow;
     private int bizHoursRow;
@@ -11009,6 +11010,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         channelInfoRow = -1;
         usernameRow = -1;
         saragramIdRow = -1;
+        saragramAccountAgeRow = -1;
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -11207,6 +11209,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (!TextUtils.isEmpty(getSaragramProfileIdText()) && userId != 0) {
                     saragramIdRow = rowCount++;
+                }
+                if (org.telegram.saragram.SaragramConfig.isShowAccountAgeInProfile()
+                        && userId != 0 && user != null && !user.bot && !UserObject.isDeleted(user)) {
+                    saragramAccountAgeRow = rowCount++;
                 }
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
@@ -13820,6 +13826,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
                     } else if (position == saragramIdRow) {
                         detailCell.setTextAndValue(getSaragramProfileIdText(), getSaragramProfileIdLabel(), false);
+                    } else if (position == saragramAccountAgeRow) {
+                        detailCell.setTextAndValue(
+                                org.telegram.saragram.SaragramAccountAge.estimateLabel(userId),
+                                org.telegram.saragram.SaragramStrings.get("profile_account_age_label"),
+                                false
+                        );
                     } else if (position == noteRow) {
                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
                         if (userInfo == null) return;
@@ -14668,7 +14680,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == saragramIdRow) {
+            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == saragramIdRow || position == saragramAccountAgeRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -16043,6 +16055,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
             put(++pointer, saragramIdRow, sparseIntArray);
+            put(++pointer, saragramAccountAgeRow, sparseIntArray);
             put(++pointer, notificationsDividerRow, sparseIntArray);
             put(++pointer, reportDividerRow, sparseIntArray);
             put(++pointer, notificationsRow, sparseIntArray);

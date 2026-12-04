@@ -15943,6 +15943,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     protected boolean checkNeedDrawShareButton(MessageObject messageObject) {
+        if (org.telegram.saragram.SaragramConfig.isHideChannelShareButton()
+                && (ChatObject.isChannelAndNotMegaGroup(currentChat) || (messageObject != null && messageObject.isFromChannel()))) {
+            return false;
+        }
         if (isReportChat) return false;
         if (currentMessageObject.deleted && !currentMessageObject.deletedByThanos) return false;
         if (currentMessageObject.isSponsored()) return false;

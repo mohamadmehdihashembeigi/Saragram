@@ -926,7 +926,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new org.telegram.saragram.SaragramSettingsActivity());
                 break;
             case 101:
-                Browser.openUrl(getParentActivity(), org.telegram.saragram.SaragramUpdater.CHANNEL_URL);
+                getMessagesController().openByUserName("avanet_team", this, 1);
                 break;
             case 102:
                 Browser.openUrl(getParentActivity(), org.telegram.saragram.SaragramUpdater.REPO_URL);

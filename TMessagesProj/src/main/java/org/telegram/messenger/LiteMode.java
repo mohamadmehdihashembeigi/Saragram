@@ -209,6 +209,10 @@ public class LiteMode {
                 && (flag & (FLAGS_ANIMATED_STICKERS | FLAGS_ANIMATED_EMOJI)) != 0) {
             return false;
         }
+        if (org.telegram.saragram.SaragramConfig.isDisableHeavyBlur()
+                && (flag & (FLAG_CHAT_BLUR | FLAG_LIQUID_GLASS)) != 0) {
+            return false;
+        }
         if (flag == FLAG_CHAT_FORUM_TWOCOLUMN && AndroidUtilities.isTablet()) {
             // always enabled for tablets
             return true;

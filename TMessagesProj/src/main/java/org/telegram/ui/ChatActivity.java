@@ -1306,6 +1306,8 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SARAGRAM_SAVE_CLOUD = 202;
     public final static int OPTION_SARAGRAM_REPEAT = 203;
     public final static int OPTION_SARAGRAM_MSG_DETAILS = 204;
+    public final static int OPTION_SARAGRAM_GOOGLE_TRANSLATE = 205;
+    public final static int OPTION_SARAGRAM_USER_MESSAGES = 206;
 
     private boolean saragramForwardNoQuote;
     private boolean saragramPendingForwardNoQuote;
@@ -1746,6 +1748,9 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
     private final static int chat_menu_jump_first = 76;
+    private final static int chat_menu_voice_changer = 77;
+    private final static int chat_menu_delete_my_msgs = 78;
+    private ActionBarMenuItem.Item saragramVoiceChangerItem;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -4138,6 +4143,14 @@ public class ChatActivity extends BaseFragment implements
                     openSearchWithText(isSupportedTags() ? "" : null);
                 } else if (id == chat_menu_jump_first) {
                     scrollToMessageId(1, 0, false, 0, true, 0);
+                } else if (id == chat_menu_voice_changer) {
+                    org.telegram.saragram.SaragramVoiceChanger.showPickerDialog(getParentActivity(), ChatActivity.this, () -> {
+                        if (saragramVoiceChangerItem != null) {
+                            saragramVoiceChangerItem.setText(org.telegram.saragram.SaragramVoiceChanger.getMenuTitle());
+                        }
+                    });
+                } else if (id == chat_menu_delete_my_msgs) {
+                    org.telegram.saragram.SaragramGroupCleaner.confirmAndDeleteMyMessages(ChatActivity.this, currentAccount, dialog_id);
                 } else if (id == translate) {
                     getMessagesController().getTranslateController().setHideTranslateDialog(getDialogId(), false, true);
                     if (!getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId(), true)) {
@@ -4548,6 +4561,25 @@ public class ChatActivity extends BaseFragment implements
             }
             if (org.telegram.saragram.SaragramConfig.isShowJumpToFirstMessage() && !isTopic && currentEncryptedChat == null) {
                 headerItem.lazilyAddSubItem(chat_menu_jump_first, R.drawable.msg_home, org.telegram.saragram.SaragramStrings.get("jump_first_msg"));
+            }
+            if (org.telegram.saragram.SaragramConfig.isShowVoiceChangerInMenu()
+                    && (currentChat == null || ChatObject.canWriteToChat(currentChat))) {
+                saragramVoiceChangerItem = headerItem.lazilyAddSubItem(
+                        chat_menu_voice_changer,
+                        R.drawable.msg_voice_unmuted,
+                        org.telegram.saragram.SaragramVoiceChanger.getMenuTitle()
+                );
+            }
+            if (org.telegram.saragram.SaragramConfig.isShowDeleteMyMessages()
+                    && currentChat != null
+                    && !ChatObject.isChannelAndNotMegaGroup(currentChat)
+                    && !isTopic
+                    && currentEncryptedChat == null) {
+                headerItem.lazilyAddSubItem(
+                        chat_menu_delete_my_msgs,
+                        R.drawable.msg_delete,
+                        org.telegram.saragram.SaragramStrings.get("delete_my_msgs_action")
+                );
             }
             if (ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
                 RLottieDrawable drawable = new RLottieDrawable(R.raw.boosts, dp(24), dp(24));
@@ -35129,6 +35161,34 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case OPTION_SARAGRAM_GOOGLE_TRANSLATE: {
+                if (selectedObject != null) {
+                    CharSequence raw = !TextUtils.isEmpty(selectedObject.caption) ? selectedObject.caption : selectedObject.messageText;
+                    if (!TextUtils.isEmpty(raw)) {
+                        org.telegram.saragram.SaragramTranslator.translateAndShow(getParentActivity(), this, raw.toString());
+                    }
+                }
+                break;
+            }
+            case OPTION_SARAGRAM_USER_MESSAGES: {
+                if (selectedObject != null && currentChat != null && !ChatObject.isChannelAndNotMegaGroup(currentChat)) {
+                    long fromId = selectedObject.getFromChatId();
+                    if (fromId > 0) {
+                        TLRPC.User targetUser = getMessagesController().getUser(fromId);
+                        if (targetUser != null) {
+                            openSearchWithText("");
+                            searchUserMessages(targetUser, null);
+                        }
+                    } else if (fromId < 0) {
+                        TLRPC.Chat targetChat = getMessagesController().getChat(-fromId);
+                        if (targetChat != null) {
+                            openSearchWithText("");
+                            searchUserMessages(null, targetChat);
+                        }
+                    }
+                }
+                break;
+            }
             case OPTION_SARAGRAM_FORWARD_NO_QUOTE:
             case OPTION_FORWARD: {
                 if (getMessagesController().isFrozen()) {
@@ -47891,6 +47951,22 @@ public class ChatActivity extends BaseFragment implements
                     items.add(org.telegram.saragram.SaragramStrings.get("msg_details_action"));
                     options.add(OPTION_SARAGRAM_MSG_DETAILS);
                     icons.add(R.drawable.msg_info);
+                }
+                if (org.telegram.saragram.SaragramConfig.isShowGoogleTranslate()
+                        && selectedObject != null
+                        && (!TextUtils.isEmpty(selectedObject.caption) || !TextUtils.isEmpty(selectedObject.messageText))) {
+                    items.add(org.telegram.saragram.SaragramStrings.get("gtranslate_action"));
+                    options.add(OPTION_SARAGRAM_GOOGLE_TRANSLATE);
+                    icons.add(R.drawable.msg_translate);
+                }
+                if (org.telegram.saragram.SaragramConfig.isShowUserMessagesFilter()
+                        && selectedObject != null
+                        && currentChat != null
+                        && !ChatObject.isChannelAndNotMegaGroup(currentChat)
+                        && selectedObject.getFromChatId() != 0) {
+                    items.add(org.telegram.saragram.SaragramStrings.get("user_msgs_action"));
+                    options.add(OPTION_SARAGRAM_USER_MESSAGES);
+                    icons.add(R.drawable.msg_search);
                 }
                 if (allowUnpin) {
                     items.add(LocaleController.getString(R.string.UnpinMessage));

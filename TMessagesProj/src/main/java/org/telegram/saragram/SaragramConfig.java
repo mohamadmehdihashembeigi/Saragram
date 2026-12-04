@@ -95,6 +95,19 @@ public final class SaragramConfig {
     private static final String KEY_DONT_PAUSE_MUSIC_VIDEO = "dont_pause_music_video";
     private static final String KEY_HIDE_CHAT_GIFT_BUTTON = "hide_chat_gift_button";
 
+    // Phase 5 pro features (10 feature toggles default OFF; voice changer mode defaults NORMAL)
+    private static final String KEY_SHOW_GOOGLE_TRANSLATE = "show_google_translate";
+    private static final String KEY_UPLOAD_SPEED_BOOST = "upload_speed_boost";
+    private static final String KEY_SHOW_DIRECT_PHONE_CHAT = "show_direct_phone_chat";
+    private static final String KEY_SHOW_DELETE_MY_MSGS = "show_delete_my_msgs";
+    private static final String KEY_SHOW_USER_MSGS_FILTER = "show_user_msgs_filter";
+    private static final String KEY_SHOW_ACCOUNT_AGE = "show_account_age";
+    private static final String KEY_SHOW_MARK_ALL_READ = "show_mark_all_read";
+    private static final String KEY_HIDE_CHANNEL_SHARE_BTN = "hide_channel_share_btn";
+    private static final String KEY_DISABLE_HEAVY_BLUR = "disable_heavy_blur";
+    private static final String KEY_VOICE_CHANGER_MODE = "voice_changer_mode";
+    private static final String KEY_SHOW_VOICE_CHANGER_MENU = "show_voice_changer_menu";
+
     private static volatile SharedPreferences prefs;
 
     // Incremented when TalkBack formatting toggles change so cached message accessibility text invalidates immediately.
@@ -840,6 +853,140 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putBoolean(KEY_HIDE_CHAT_GIFT_BUTTON, value).apply();
+        }
+    }
+
+    // --- Phase 5 Pro Features ---
+
+    public static boolean isShowGoogleTranslate() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_GOOGLE_TRANSLATE, false);
+    }
+
+    public static void setShowGoogleTranslate(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_GOOGLE_TRANSLATE, value).apply();
+        }
+    }
+
+    public static boolean isUploadSpeedBoostEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_UPLOAD_SPEED_BOOST, false);
+    }
+
+    public static void setUploadSpeedBoostEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_UPLOAD_SPEED_BOOST, value).apply();
+        }
+    }
+
+    public static boolean isShowDirectChatByPhone() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_DIRECT_PHONE_CHAT, false);
+    }
+
+    public static void setShowDirectChatByPhone(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_DIRECT_PHONE_CHAT, value).apply();
+        }
+    }
+
+    public static boolean isShowDeleteMyMessages() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_DELETE_MY_MSGS, false);
+    }
+
+    public static void setShowDeleteMyMessages(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_DELETE_MY_MSGS, value).apply();
+        }
+    }
+
+    public static boolean isShowUserMessagesFilter() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_USER_MSGS_FILTER, false);
+    }
+
+    public static void setShowUserMessagesFilter(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_USER_MSGS_FILTER, value).apply();
+        }
+    }
+
+    public static boolean isShowAccountAgeInProfile() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_ACCOUNT_AGE, false);
+    }
+
+    public static void setShowAccountAgeInProfile(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_ACCOUNT_AGE, value).apply();
+        }
+    }
+
+    public static boolean isShowMarkAllRead() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_MARK_ALL_READ, false);
+    }
+
+    public static void setShowMarkAllRead(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_MARK_ALL_READ, value).apply();
+        }
+    }
+
+    public static boolean isHideChannelShareButton() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_CHANNEL_SHARE_BTN, false);
+    }
+
+    public static void setHideChannelShareButton(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_CHANNEL_SHARE_BTN, value).apply();
+        }
+    }
+
+    public static boolean isDisableHeavyBlur() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_HEAVY_BLUR, false);
+    }
+
+    public static void setDisableHeavyBlur(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_HEAVY_BLUR, value).apply();
+        }
+    }
+
+    public static int getVoiceChangerMode() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_VOICE_CHANGER_MODE, SaragramVoiceChanger.MODE_NORMAL) : SaragramVoiceChanger.MODE_NORMAL;
+    }
+
+    public static void setVoiceChangerMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_VOICE_CHANGER_MODE, mode).apply();
+        }
+    }
+
+    public static boolean isShowVoiceChangerInMenu() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_SHOW_VOICE_CHANGER_MENU, true);
+    }
+
+    public static void setShowVoiceChangerInMenu(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_VOICE_CHANGER_MENU, value).apply();
         }
     }
 }
