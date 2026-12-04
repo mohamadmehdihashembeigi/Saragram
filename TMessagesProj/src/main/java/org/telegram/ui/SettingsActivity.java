@@ -838,11 +838,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (items.get(items.size() - 1).viewType != UniversalAdapter.VIEW_TYPE_SHADOW)
             items.add(UItem.asShadow(null));
 
-        items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
-        items.add(SettingCell.Factory.of(17, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_ask, getString(R.string.AskAQuestion)));
-        items.add(SettingCell.Factory.of(18, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.settings_faq, getString(R.string.TelegramFAQ)));
-        items.add(SettingCell.Factory.of(23, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, getString(R.string.TelegramFeatures)));
-        items.add(SettingCell.Factory.of(19, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_policy, getString(R.string.PrivacyPolicy)));
+        items.add(UItem.asHeader(org.telegram.saragram.SaragramStrings.get("settings_help_header")));
+        items.add(SettingCell.Factory.of(101, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.settings_ask, org.telegram.saragram.SaragramStrings.get("open_channel")));
+        items.add(SettingCell.Factory.of(102, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, org.telegram.saragram.SaragramStrings.get("open_github")));
+        items.add(SettingCell.Factory.of(103, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_faq, org.telegram.saragram.SaragramStrings.get("check_updates_now")));
 
         if (SharedSettings.experimentalSettingsAllowed.get()) {
             items.add(UItem.asShadow(null));
@@ -921,6 +920,15 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case 100:
                 presentSettingFragment(new org.telegram.saragram.SaragramSettingsActivity());
+                break;
+            case 101:
+                Browser.openUrl(getParentActivity(), org.telegram.saragram.SaragramUpdater.CHANNEL_URL);
+                break;
+            case 102:
+                Browser.openUrl(getParentActivity(), org.telegram.saragram.SaragramUpdater.REPO_URL);
+                break;
+            case 103:
+                org.telegram.saragram.SaragramUpdater.checkForUpdates(getParentActivity(), true);
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
@@ -1061,7 +1069,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     }
                     break;
             }
-            return String.format(Locale.US, "Saragram v%s (Telegram v%s • %d)\n%s", org.telegram.messenger.BuildConfig.SARAGRAM_VERSION, pInfo.versionName, code, abi);
+            if (org.telegram.saragram.SaragramStrings.isPersian()) {
+                return org.telegram.saragram.SaragramStrings.toPersianDigits(
+                        String.format(Locale.US, "ساراگرام نسخه %s\n%s", org.telegram.messenger.BuildConfig.SARAGRAM_VERSION, abi)
+                );
+            }
+            return String.format(Locale.US, "Saragram v%s\n%s", org.telegram.messenger.BuildConfig.SARAGRAM_VERSION, abi);
         } catch (Exception e) {
             FileLog.e(e);
         }

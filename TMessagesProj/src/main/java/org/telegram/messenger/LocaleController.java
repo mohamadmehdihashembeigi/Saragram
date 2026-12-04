@@ -1482,7 +1482,7 @@ public class LocaleController {
         if (value == null) {
             value = getInstance().getLocalizedString(key);
         }
-        return value;
+        return org.telegram.saragram.SaragramBranding.rebrand(key, 0, value);
     }
 
     public static String getString(@StringRes int res) {
@@ -1602,6 +1602,7 @@ public class LocaleController {
             if (value == null) {
                 value = getInstance().getLocalizedString(key + "_other");
             }
+            value = org.telegram.saragram.SaragramBranding.rebrand(key, 0, value);
             value = value.replace("%d", "%1$s");
             value = value.replace("%1$d", "%1$s");
 
@@ -4828,22 +4829,22 @@ public class LocaleController {
         if (BuildVars.USE_CLOUD_STRINGS) {
             value = localizationExternal.getByResNameOrResId(context, key, stringRes);
             if (value != null) {
-                return value;
+                return org.telegram.saragram.SaragramBranding.rebrand(key, stringRes, value);
             }
 
             value = localizationExternal.getByResName(fallback);
             if (value != null) {
-                return value;
+                return org.telegram.saragram.SaragramBranding.rebrand(key, stringRes, value);
             }
         }
 
         checkLocalizationInternal();
         value = localizationInternal.getByResNameOrResId(context, key, stringRes);
         if (value != null) {
-            return value;
+            return org.telegram.saragram.SaragramBranding.rebrand(key, stringRes, value);
         }
 
-        return localizationInternal.getByResName(fallback);
+        return org.telegram.saragram.SaragramBranding.rebrand(key, stringRes, localizationInternal.getByResName(fallback));
     }
 
 

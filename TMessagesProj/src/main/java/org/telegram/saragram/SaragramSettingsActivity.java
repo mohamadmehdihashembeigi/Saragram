@@ -4,7 +4,6 @@ import android.content.Context;
 import android.view.View;
 
 import org.telegram.messenger.BuildConfig;
-import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.browser.Browser;
@@ -118,8 +117,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_OPEN_GITHUB, SaragramStrings.get("open_github")));
         items.add(UItem.asShadow(SaragramStrings.format(
                 "about_footer_fmt",
-                BuildConfig.SARAGRAM_VERSION,
-                BuildVars.BUILD_VERSION_STRING
+                BuildConfig.SARAGRAM_VERSION
         )));
     }
 

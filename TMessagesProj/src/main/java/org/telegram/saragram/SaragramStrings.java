@@ -14,8 +14,23 @@ public final class SaragramStrings {
     private static final Map<String, String> EN = new HashMap<>();
 
     static {
+        put("app_name", "ساراگرام", "Saragram");
         put("settings_title", "تنظیمات ساراگرام", "Saragram Settings");
         put("settings_subtitle", "دسترس‌پذیری، تقویم شمسی، فوروارد و ویس", "Accessibility, Persian calendar, forward & voice");
+        put("settings_help_header", "پشتیبانی و درباره ساراگرام", "Saragram Support & Info");
+
+        put("intro_1_title", "ساراگرام", "Saragram");
+        put("intro_1_msg", "پیام‌رسان سریع، ایمن و اختصاصی؛ طراحی‌شده با تمرکز ویژه بر دسترس‌پذیری کامل کاربران نابینا و صفحه‌خوان‌های TalkBack و Jieshuo.", "A fast, secure messenger crafted specifically for screen-reader users with deep TalkBack and Jieshuo accessibility.");
+        put("intro_2_title", "دسترس‌پذیری عمیق", "Built for Screen Readers");
+        put("intro_2_msg", "خوانش دقیق پیام‌ها و لیست چت‌ها، اعلام چت‌های پین‌شده و اکشن‌های سریع کپی، پاسخ و فوروارد بدون منوهای اضافه.", "Accurate message dates, pinned chat announcements, and direct TalkBack actions for copy, reply, and forwarding.");
+        put("intro_3_title", "تقویم شمسی یکپارچه", "Persian Calendar");
+        put("intro_3_msg", "نمایش و خوانش خودکار تاریخ چت‌ها، پیام‌ها و آخرین بازدید به صورت شمسی در زبان فارسی با قابلیت تنظیم دلخواه.", "Automatic Persian (Jalali) dates across chats, messages, and last-seen timestamps whenever Persian is active.");
+        put("intro_4_title", "کنترل پیشرفته ویس", "Smart Voice Controls");
+        put("intro_4_msg", "عقب و جلو بردن دقیق پیام‌های صوتی، سرعت پخش تا ۲.۵ برابر و اعلام صوتی وضعیت پخش برای صفحه‌خوان.", "Precision voice rewind and fast-forward, playback speeds up to 2.5x, and clear screen-reader announcements.");
+        put("intro_5_title", "فوروارد پیشرفته", "Flexible Forwarding");
+        put("intro_5_msg", "فوروارد پیام‌ها بدون نام فرستنده یا بدون کپشن با یک لمس از منوی پیام یا اکشن‌های TalkBack.", "Forward messages without sender quotes or media captions in a single tap from the menu or TalkBack actions.");
+        put("intro_6_title", "ساخته‌شده در آوانت", "Crafted by Avanet Team");
+        put("intro_6_msg", "پروژه متن‌باز با به‌روزرسانی مستقیم درون‌برنامه‌ای؛ اخبار و نسخه‌های جدید در کانال @avanet_team.", "Open-source with built-in GitHub updates. Follow news and releases on @avanet_team.");
 
         put("sec_accessibility", "دسترس‌پذیری TalkBack و Jieshuo", "TalkBack & Jieshuo Accessibility");
         put("sec_accessibility_info", "تنظیمات اختصاصی صفحه‌خوان برای خوانش دقیق‌تر پیام‌ها، لیست چت‌ها و کنترل سریع بدون منوهای اضافه.", "Screen-reader options for clearer message reading, chat lists, and direct quick actions.");
@@ -50,7 +65,7 @@ public final class SaragramStrings {
         put("check_updates_now", "بررسی به‌روزرسانی همین حالا", "Check for updates now");
         put("open_channel", "کانال رسمی آوانت (@avanet_team)", "Official Channel (@avanet_team)");
         put("open_github", "مخزن متن‌باز در گیتهاب", "Open-source repository on GitHub");
-        put("about_footer_fmt", "ساراگرام نسخه %s (بر پایه تلگرام %s)\nطراحی‌شده با تمرکز بر دسترس‌پذیری نابینایان توسط محمد مهدی هاشم‌بیگی (@avanet_team)", "Saragram v%s (based on Telegram %s)\nAccessibility-focused client by Mohamad Mehdi Hashembeigi (@avanet_team)");
+        put("about_footer_fmt", "ساراگرام نسخه %s\nطراحی‌شده با تمرکز بر دسترس‌پذیری نابینایان توسط محمد مهدی هاشم‌بیگی (@avanet_team)", "Saragram v%s\nAccessibility-focused messenger by Mohamad Mehdi Hashembeigi (@avanet_team)");
 
         put("forward_no_quote", "فوروارد بدون نقل‌قول", "Forward without quote");
         put("acc_copy_text", "کپی متن پیام", "Copy message text");
