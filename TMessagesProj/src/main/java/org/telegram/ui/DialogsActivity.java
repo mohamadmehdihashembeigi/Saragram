@@ -12681,19 +12681,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             animated = false;
         }
         boolean onlySelfStories = !isArchive() && getStoriesController().hasOnlySelfStories();
-        boolean newVisibility;
-        if (communityId != 0) {
+        final boolean newVisibility;
+        if (org.telegram.saragram.SaragramConfig.isHideStories()) {
+            onlySelfStories = false;
+            newVisibility = false;
+        } else if (communityId != 0) {
             newVisibility = false;
         } else if (isArchive()) {
             newVisibility = !getStoriesController().getHiddenList().isEmpty();
         } else {
             newVisibility = !onlySelfStories && getStoriesController().hasStories();
             onlySelfStories = getStoriesController().hasOnlySelfStories();
-        }
-
-        if (org.telegram.saragram.SaragramConfig.isHideStories()) {
-            onlySelfStories = false;
-            newVisibility = false;
         }
 
         hasOnlySlefStories = onlySelfStories;
