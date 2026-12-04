@@ -4408,6 +4408,32 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     });
                                     return true;
                                 }
+                                if (org.telegram.saragram.SaragramConfig.isConfirmBeforeVoiceVideoMsg() && !isInScheduleMode() && parentActivity != null) {
+                                    if (slideText != null) {
+                                        slideText.setEnabled(false);
+                                    }
+                                    delegate.toggleVideoRecordingPause();
+                                    final long savedEffectId = effectId;
+                                    new AlertDialog.Builder(parentActivity, resourcesProvider)
+                                            .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
+                                            .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
+                                            .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
+                                                delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, savedEffectId, 0);
+                                                sendButton.setEffect(effectId = 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                            })
+                                            .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
+                                                delegate.needStartRecordVideo(0, false, 0, 0, 0, 0, 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                            })
+                                            .setCancelable(false)
+                                            .show();
+                                    return true;
+                                }
                                 delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
                                 sendButton.setEffect(effectId = 0);
                             } else {
@@ -4433,6 +4459,34 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
+                                    return true;
+                                }
+                                if (org.telegram.saragram.SaragramConfig.isConfirmBeforeVoiceVideoMsg() && !isInScheduleMode() && parentActivity != null) {
+                                    if (sendButtonVisible) {
+                                        calledRecordRunnable = true;
+                                    }
+                                    MediaController.getInstance().toggleRecordingPause(voiceOnce);
+                                    delegate.needStartRecordAudio(0);
+                                    if (slideText != null) {
+                                        slideText.setEnabled(false);
+                                    }
+                                    new AlertDialog.Builder(parentActivity, resourcesProvider)
+                                            .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
+                                            .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
+                                            .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
+                                                MediaController.getInstance().stopRecording(1, true, 0, voiceOnce, 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                            })
+                                            .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
+                                                MediaController.getInstance().stopRecording(0, false, 0, voiceOnce, 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                            })
+                                            .setCancelable(false)
+                                            .show();
                                     return true;
                                 }
                                 MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
@@ -4555,6 +4609,32 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     });
                                     return true;
                                 }
+                                if (org.telegram.saragram.SaragramConfig.isConfirmBeforeVoiceVideoMsg() && !isInScheduleMode() && parentActivity != null) {
+                                    if (slideText != null) {
+                                        slideText.setEnabled(false);
+                                    }
+                                    delegate.toggleVideoRecordingPause();
+                                    final long savedEffectId = effectId;
+                                    new AlertDialog.Builder(parentActivity, resourcesProvider)
+                                            .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
+                                            .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
+                                            .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
+                                                delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, savedEffectId, 0);
+                                                sendButton.setEffect(effectId = 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                            })
+                                            .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
+                                                delegate.needStartRecordVideo(0, false, 0, 0, 0, 0, 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                            })
+                                            .setCancelable(false)
+                                            .show();
+                                    return true;
+                                }
                                 delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
                                 sendButton.setEffect(effectId = 0);
                             } else if (dictHoldMode) {
@@ -4576,6 +4656,34 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
+                                    return true;
+                                }
+                                if (org.telegram.saragram.SaragramConfig.isConfirmBeforeVoiceVideoMsg() && !isInScheduleMode() && parentActivity != null) {
+                                    if (sendButtonVisible) {
+                                        calledRecordRunnable = true;
+                                    }
+                                    MediaController.getInstance().toggleRecordingPause(voiceOnce);
+                                    delegate.needStartRecordAudio(0);
+                                    if (slideText != null) {
+                                        slideText.setEnabled(false);
+                                    }
+                                    new AlertDialog.Builder(parentActivity, resourcesProvider)
+                                            .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
+                                            .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
+                                            .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
+                                                MediaController.getInstance().stopRecording(1, true, 0, voiceOnce, 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                            })
+                                            .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
+                                                MediaController.getInstance().stopRecording(0, false, 0, voiceOnce, 0);
+                                                recordingAudioVideo = false;
+                                                messageTransitionIsRunning = false;
+                                                updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                            })
+                                            .setCancelable(false)
+                                            .show();
                                     return true;
                                 }
                                 if (recordingAudioVideo && isInScheduleMode()) {

@@ -1,8 +1,11 @@
 package org.telegram.saragram;
 
+import android.app.Activity;
 import android.content.Context;
 import android.view.View;
 
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
@@ -13,17 +16,25 @@ import java.util.ArrayList;
 
 public class SaragramChatSettingsActivity extends UniversalFragment {
 
-    private static final int ID_SHOW_FWD_NO_QUOTE = 1;
-    private static final int ID_FWD_NO_QUOTE_DEFAULT = 2;
-    private static final int ID_FWD_HIDE_CAPTION_DEFAULT = 3;
+    private static final int ID_DOWNLOAD_SPEED_BOOST = 1;
+    private static final int ID_SEND_HQ_PHOTOS = 2;
+    private static final int ID_KEEP_ORIGINAL_FILENAME = 3;
 
-    private static final int ID_VOICE_SKIP_STEP = 10;
-    private static final int ID_EXTENDED_VOICE_SPEEDS = 11;
-    private static final int ID_DISABLE_PROXIMITY = 12;
+    private static final int ID_DOUBLE_TAP_ACTION = 10;
+    private static final int ID_SHOW_JUMP_FIRST_MSG = 11;
+    private static final int ID_SHOW_FWD_NO_QUOTE = 12;
+    private static final int ID_FWD_NO_QUOTE_DEFAULT = 13;
+    private static final int ID_FWD_HIDE_CAPTION_DEFAULT = 14;
 
-    private static final int ID_CONFIRM_CALL = 20;
-    private static final int ID_CONFIRM_STICKER_GIF = 21;
-    private static final int ID_DISABLE_NEXT_CHANNEL = 22;
+    private static final int ID_VOICE_SKIP_STEP = 20;
+    private static final int ID_EXTENDED_VOICE_SPEEDS = 21;
+    private static final int ID_DISABLE_PROXIMITY = 22;
+    private static final int ID_DISABLE_NEXT_VOICE_AUTOPLAY = 23;
+
+    private static final int ID_CONFIRM_CALL = 30;
+    private static final int ID_CONFIRM_STICKER_GIF = 31;
+    private static final int ID_CONFIRM_VOICE_VIDEO_MSG = 32;
+    private static final int ID_DISABLE_NEXT_CHANNEL = 33;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -56,7 +67,18 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader(SaragramStrings.get("sec_speed_media")));
+        items.add(UItem.asCheck(ID_DOWNLOAD_SPEED_BOOST, SaragramStrings.get("download_speed_boost"))
+                .setChecked(SaragramConfig.isDownloadSpeedBoostEnabled()));
+        items.add(UItem.asCheck(ID_SEND_HQ_PHOTOS, SaragramStrings.get("send_hq_photos"))
+                .setChecked(SharedConfig.photoHighQualityDefault));
+        items.add(UItem.asCheck(ID_KEEP_ORIGINAL_FILENAME, SaragramStrings.get("keep_original_filename"))
+                .setChecked(SaragramConfig.isKeepOriginalFilename()));
+
         items.add(UItem.asHeader(SaragramStrings.get("sec_forward")));
+        items.add(UItem.asButton(ID_DOUBLE_TAP_ACTION, SaragramStrings.get("double_tap_action"), getDoubleTapLabel()));
+        items.add(UItem.asCheck(ID_SHOW_JUMP_FIRST_MSG, SaragramStrings.get("show_jump_first_msg"))
+                .setChecked(SaragramConfig.isShowJumpToFirstMessage()));
         items.add(UItem.asCheck(ID_SHOW_FWD_NO_QUOTE, SaragramStrings.get("show_fwd_no_quote"))
                 .setChecked(SaragramConfig.showForwardNoQuoteInMenu()));
         items.add(UItem.asCheck(ID_FWD_NO_QUOTE_DEFAULT, SaragramStrings.get("fwd_no_quote_default"))
@@ -74,12 +96,16 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isExtendedVoiceSpeedsEnabled()));
         items.add(UItem.asCheck(ID_DISABLE_PROXIMITY, SaragramStrings.get("disable_proximity"))
                 .setChecked(SaragramConfig.isDisableProximitySensor()));
+        items.add(UItem.asCheck(ID_DISABLE_NEXT_VOICE_AUTOPLAY, SaragramStrings.get("disable_next_voice_autoplay"))
+                .setChecked(SaragramConfig.isDisableNextVoiceAutoplay()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_chat_safety")));
         items.add(UItem.asCheck(ID_CONFIRM_CALL, SaragramStrings.get("confirm_call"))
                 .setChecked(SaragramConfig.isConfirmBeforeCall()));
         items.add(UItem.asCheck(ID_CONFIRM_STICKER_GIF, SaragramStrings.get("confirm_sticker_gif"))
                 .setChecked(SaragramConfig.isConfirmBeforeStickerGif()));
+        items.add(UItem.asCheck(ID_CONFIRM_VOICE_VIDEO_MSG, SaragramStrings.get("confirm_voice_video_msg"))
+                .setChecked(SaragramConfig.isConfirmBeforeVoiceVideoMsg()));
         items.add(UItem.asCheck(ID_DISABLE_NEXT_CHANNEL, SaragramStrings.get("disable_next_channel"))
                 .setChecked(SaragramConfig.isDisableNextChannelSwipe()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_forward_voice_info")));
@@ -88,6 +114,26 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case ID_DOWNLOAD_SPEED_BOOST:
+                SaragramConfig.setDownloadSpeedBoostEnabled(!SaragramConfig.isDownloadSpeedBoostEnabled());
+                break;
+            case ID_SEND_HQ_PHOTOS:
+                SharedConfig.photoHighQualityDefault = !SharedConfig.photoHighQualityDefault;
+                ApplicationLoader.applicationContext
+                        .getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("photoHighQualityDefault", SharedConfig.photoHighQualityDefault)
+                        .apply();
+                break;
+            case ID_KEEP_ORIGINAL_FILENAME:
+                SaragramConfig.setKeepOriginalFilename(!SaragramConfig.isKeepOriginalFilename());
+                break;
+            case ID_DOUBLE_TAP_ACTION:
+                showDoubleTapDialog();
+                return;
+            case ID_SHOW_JUMP_FIRST_MSG:
+                SaragramConfig.setShowJumpToFirstMessage(!SaragramConfig.isShowJumpToFirstMessage());
+                break;
             case ID_SHOW_FWD_NO_QUOTE:
                 SaragramConfig.setShowForwardNoQuoteInMenu(!SaragramConfig.showForwardNoQuoteInMenu());
                 break;
@@ -106,11 +152,17 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
             case ID_DISABLE_PROXIMITY:
                 SaragramConfig.setDisableProximitySensor(!SaragramConfig.isDisableProximitySensor());
                 break;
+            case ID_DISABLE_NEXT_VOICE_AUTOPLAY:
+                SaragramConfig.setDisableNextVoiceAutoplay(!SaragramConfig.isDisableNextVoiceAutoplay());
+                break;
             case ID_CONFIRM_CALL:
                 SaragramConfig.setConfirmBeforeCall(!SaragramConfig.isConfirmBeforeCall());
                 break;
             case ID_CONFIRM_STICKER_GIF:
                 SaragramConfig.setConfirmBeforeStickerGif(!SaragramConfig.isConfirmBeforeStickerGif());
+                break;
+            case ID_CONFIRM_VOICE_VIDEO_MSG:
+                SaragramConfig.setConfirmBeforeVoiceVideoMsg(!SaragramConfig.isConfirmBeforeVoiceVideoMsg());
                 break;
             case ID_DISABLE_NEXT_CHANNEL:
                 SaragramConfig.setDisableNextChannelSwipe(!SaragramConfig.isDisableNextChannelSwipe());
@@ -124,6 +176,44 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     @Override
     protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
         return false;
+    }
+
+    private String getDoubleTapLabel() {
+        switch (SaragramConfig.getDoubleTapAction()) {
+            case SaragramConfig.DOUBLE_TAP_REPLY:
+                return SaragramStrings.get("dt_reply");
+            case SaragramConfig.DOUBLE_TAP_COPY:
+                return SaragramStrings.get("dt_copy");
+            case SaragramConfig.DOUBLE_TAP_FORWARD:
+                return SaragramStrings.get("dt_forward");
+            case SaragramConfig.DOUBLE_TAP_SAVE:
+                return SaragramStrings.get("dt_save");
+            case SaragramConfig.DOUBLE_TAP_NONE:
+                return SaragramStrings.get("dt_none");
+            default:
+                return SaragramStrings.get("dt_reaction");
+        }
+    }
+
+    private void showDoubleTapDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        CharSequence[] choices = new CharSequence[]{
+                SaragramStrings.get("dt_reaction"),
+                SaragramStrings.get("dt_reply"),
+                SaragramStrings.get("dt_copy"),
+                SaragramStrings.get("dt_forward"),
+                SaragramStrings.get("dt_save"),
+                SaragramStrings.get("dt_none")
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("double_tap_action"));
+        builder.setItems(choices, (dialog, which) -> {
+            SaragramConfig.setDoubleTapAction(which);
+            listView.adapter.update(true);
+        });
+        showDialog(builder.create());
     }
 
     private void showVoiceSkipDialog() {

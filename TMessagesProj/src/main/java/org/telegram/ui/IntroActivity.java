@@ -245,11 +245,19 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         frameLayout2 = new FrameLayout(context);
         frameContainerView.addView(frameLayout2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 78, 0, 0));
 
-        android.widget.ImageView saragramEmblemView = new android.widget.ImageView(context);
-        saragramEmblemView.setImageResource(R.drawable.saragram_intro_emblem);
+        final int[] saragramSlideDrawables = new int[]{
+                R.drawable.saragram_intro_1,
+                R.drawable.saragram_intro_2,
+                R.drawable.saragram_intro_3,
+                R.drawable.saragram_intro_4,
+                R.drawable.saragram_intro_5,
+                R.drawable.saragram_intro_6
+        };
+        final android.widget.ImageView saragramEmblemView = new android.widget.ImageView(context);
+        saragramEmblemView.setImageResource(saragramSlideDrawables[0]);
         saragramEmblemView.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         saragramEmblemView.setContentDescription(org.telegram.saragram.SaragramStrings.get("app_name"));
-        frameLayout2.addView(saragramEmblemView, LayoutHelper.createFrame(136, 136, Gravity.CENTER));
+        frameLayout2.addView(saragramEmblemView, LayoutHelper.createFrame(144, 144, Gravity.CENTER));
 
         viewPager = new ViewPager(context);
         viewPager.setAdapter(new IntroAdapter());
@@ -274,6 +282,24 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             @Override
             public void onPageSelected(int i) {
                 currentViewPagerPage = i;
+                final int idx = Math.max(0, Math.min(saragramSlideDrawables.length - 1, i));
+                saragramEmblemView.animate().cancel();
+                saragramEmblemView.animate()
+                        .alpha(0f)
+                        .scaleX(0.84f)
+                        .scaleY(0.84f)
+                        .setDuration(110)
+                        .withEndAction(() -> {
+                            saragramEmblemView.setImageResource(saragramSlideDrawables[idx]);
+                            saragramEmblemView.animate()
+                                    .alpha(1f)
+                                    .scaleX(1f)
+                                    .scaleY(1f)
+                                    .setDuration(220)
+                                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.2f))
+                                    .start();
+                        })
+                        .start();
             }
 
             @Override

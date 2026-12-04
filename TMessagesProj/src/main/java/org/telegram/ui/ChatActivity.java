@@ -1741,6 +1741,7 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
+    private final static int chat_menu_jump_first = 76;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -1979,6 +1980,17 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            int saragramDt = org.telegram.saragram.SaragramConfig.getDoubleTapAction();
+            if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_NONE) {
+                return false;
+            }
+            if (saragramDt != org.telegram.saragram.SaragramConfig.DOUBLE_TAP_REACTION) {
+                if (view instanceof ChatMessageCell) {
+                    MessageObject m = ((ChatMessageCell) view).getPrimaryMessageObject();
+                    return m != null && !m.isDateObject && !m.isSending() && !m.isEditing() && !actionBar.isActionModeShowed() && !m.isSponsored();
+                }
+                return false;
+            }
             String reactionStringSetting = getMediaDataController().getDoubleTapReaction();
             TLRPC.TL_availableReaction reaction = getMediaDataController().getReactionsMap().get(reactionStringSetting);
             if (reaction == null && (reactionStringSetting == null || !reactionStringSetting.startsWith("animated_"))) {
@@ -2016,6 +2028,44 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            int saragramDt = org.telegram.saragram.SaragramConfig.getDoubleTapAction();
+            if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_NONE) {
+                return;
+            }
+            if (saragramDt != org.telegram.saragram.SaragramConfig.DOUBLE_TAP_REACTION) {
+                if (view instanceof ChatMessageCell && messageObject != null) {
+                    ChatMessageCell cell = (ChatMessageCell) view;
+                    if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_REPLY) {
+                        selectedObject = messageObject;
+                        selectedObjectGroup = cell.getCurrentMessagesGroup();
+                        processSelectedOption(OPTION_REPLY);
+                    } else if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_COPY) {
+                        CharSequence copyText = org.telegram.saragram.SaragramAccessibility.extractCopyableText(messageObject);
+                        if (!TextUtils.isEmpty(copyText) && !isPeerNoForwards() && (messageObject.messageOwner == null || !messageObject.messageOwner.noforwards)) {
+                            AndroidUtilities.addToClipboard(copyText);
+                            createUndoView();
+                            if (undoView != null) {
+                                undoView.showWithAction(0, UndoView.ACTION_MESSAGE_COPIED, null);
+                            }
+                            org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.get("acc_copied_announcement"));
+                        }
+                    } else if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_FORWARD) {
+                        if (!isPeerNoForwards() && (messageObject.messageOwner == null || !messageObject.messageOwner.noforwards)) {
+                            selectedObject = messageObject;
+                            selectedObjectGroup = cell.getCurrentMessagesGroup();
+                            processSelectedOption(OPTION_FORWARD);
+                        }
+                    } else if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_SAVE) {
+                        if (!isPeerNoForwards() && (messageObject.messageOwner == null || !messageObject.messageOwner.noforwards)) {
+                            ArrayList<MessageObject> list = new ArrayList<>();
+                            list.add(messageObject);
+                            getSendMessagesHelper().sendMessage(list, getUserConfig().getClientUserId(), false, false, true, 0, 0);
+                            BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.saved_messages, org.telegram.saragram.SaragramStrings.get("saved_to_cloud")).show();
+                        }
+                    }
+                }
                 return;
             }
             if (messageObject.isSecret() || !messageObject.canSetReaction() || messageObject.isExpiredStory() || messageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {
@@ -4082,6 +4132,8 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == search) {
                     openSearchWithText(isSupportedTags() ? "" : null);
+                } else if (id == chat_menu_jump_first) {
+                    scrollToMessageId(1, 0, false, 0, true, 0);
                 } else if (id == translate) {
                     getMessagesController().getTranslateController().setHideTranslateDialog(getDialogId(), false, true);
                     if (!getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId(), true)) {
@@ -4489,6 +4541,9 @@ public class ChatActivity extends BaseFragment implements
 
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
+            }
+            if (org.telegram.saragram.SaragramConfig.isShowJumpToFirstMessage() && !isTopic && currentEncryptedChat == null) {
+                headerItem.lazilyAddSubItem(chat_menu_jump_first, R.drawable.msg_home, org.telegram.saragram.SaragramStrings.get("jump_first_msg"));
             }
             if (ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
                 RLottieDrawable drawable = new RLottieDrawable(R.raw.boosts, dp(24), dp(24));

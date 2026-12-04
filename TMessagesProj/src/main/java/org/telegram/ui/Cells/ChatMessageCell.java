@@ -24313,6 +24313,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public boolean needDrawAvatar() {
+        if (org.telegram.saragram.SaragramConfig.isHideChatAvatars()) {
+            return false;
+        }
         if (isCompactIn()) {
             // compact mode draws the avatar next to the name instead of at the side
             return false;

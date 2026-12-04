@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:name="saragram_splash"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <group
+        android:name="badge_group"
+        android:pivotX="160"
+        android:pivotY="160"
+        android:scaleX="0.72"
+        android:scaleY="0.72">
+        <path
+            android:name="badge_bg"
+            android:pathData="M 160,62 A 98,98 0 1,1 159.99,62 Z"
+            android:fillAlpha="0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="82"
+                    android:startY="238"
+                    android:endX="238"
+                    android:endY="82">
+                    <item android:color="#10287E" android:offset="0.0" />
+                    <item android:color="#0D6CA6" android:offset="0.52" />
+                    <item android:color="#16C2AE" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+    <group
+        android:name="bubble_group"
+        android:pivotX="160"
+        android:pivotY="160"
+        android:scaleX="0.55"
+        android:scaleY="0.55">
+        <path
+            android:name="bubble"
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0"
+            android:pathData="M 160,104 C 193,104 218,125 218,154 C 218,183 193,204 160,204 C 149,204 139,202 130,198 L 106,210 C 103,211.5 100.5,209 102,205.5 L 111,185 C 105,176 102,166 102,154 C 102,125 127,104 160,104 Z" />
+        <path
+            android:name="wave_bars"
+            android:fillColor="#0D6CA6"
+            android:fillAlpha="0"
+            android:pathData="M 131,144 A 4.5,4.5 0 0,1 140,144 L 140,164 A 4.5,4.5 0 0,1 131,164 Z M 147,131 A 4.5,4.5 0 0,1 156,131 L 156,177 A 4.5,4.5 0 0,1 147,177 Z M 163,137 A 4.5,4.5 0 0,1 172,137 L 172,171 A 4.5,4.5 0 0,1 163,171 Z M 179,146 A 4.5,4.5 0 0,1 188,146 L 188,162 A 4.5,4.5 0 0,1 179,162 Z" />
+    </group>
+</vector>

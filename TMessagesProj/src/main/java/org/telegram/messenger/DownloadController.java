@@ -267,14 +267,24 @@ public class DownloadController extends BaseController implements NotificationCe
         highPreset = new Preset(preferences.getString("preset2", defaultHigh), defaultHigh);
         boolean newConfig;
         if ((newConfig = preferences.contains("newConfig")) || !getUserConfig().isClientActivated()) {
-            mobilePreset = new Preset(preferences.getString("mobilePreset", defaultMedium), defaultMedium);
-            wifiPreset = new Preset(preferences.getString("wifiPreset", defaultHigh), defaultHigh);
-            roamingPreset = new Preset(preferences.getString("roamingPreset", defaultLow), defaultLow);
+            // Saragram disables media auto-download by default on fresh installs; users can enable it anytime in Data & Storage.
+            String saragramDefaultOff = "0_0_0_0_1048576_10485760_1048576_524288_0_0_0_0_100_0";
+            mobilePreset = new Preset(preferences.getString("mobilePreset", saragramDefaultOff), saragramDefaultOff);
+            wifiPreset = new Preset(preferences.getString("wifiPreset", saragramDefaultOff), saragramDefaultOff);
+            roamingPreset = new Preset(preferences.getString("roamingPreset", saragramDefaultOff), saragramDefaultOff);
             currentMobilePreset = preferences.getInt("currentMobilePreset", 3);
             currentWifiPreset = preferences.getInt("currentWifiPreset", 3);
             currentRoamingPreset = preferences.getInt("currentRoamingPreset", 3);
             if (!newConfig) {
-                preferences.edit().putBoolean("newConfig", true).commit();
+                preferences.edit()
+                        .putBoolean("newConfig", true)
+                        .putString("mobilePreset", mobilePreset.toString())
+                        .putString("wifiPreset", wifiPreset.toString())
+                        .putString("roamingPreset", roamingPreset.toString())
+                        .putInt("currentMobilePreset", currentMobilePreset)
+                        .putInt("currentWifiPreset", currentWifiPreset)
+                        .putInt("currentRoamingPreset", currentRoamingPreset)
+                        .commit();
             }
         } else {
             int[] mobileDataDownloadMask = new int[4];
@@ -372,6 +382,9 @@ public class DownloadController extends BaseController implements NotificationCe
                         preset = wifiPreset;
                     } else {
                         preset = roamingPreset;
+                    }
+                    if (!preset.enabled) {
+                        continue;
                     }
                     if (preset.equals(lowPreset)) {
                         preset.set(res.low);

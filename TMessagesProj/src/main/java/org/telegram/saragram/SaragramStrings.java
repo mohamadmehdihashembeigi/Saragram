@@ -16,28 +16,28 @@ public final class SaragramStrings {
     static {
         put("app_name", "ساراگرام", "Saragram");
         put("settings_title", "تنظیمات ساراگرام", "Saragram Settings");
-        put("settings_subtitle", "پروکسی هوشمند، تقویم شمسی، شخصی‌سازی و امکانات پیشرفته", "Auto-proxy, calendar, customization & tools");
+        put("settings_subtitle", "پروکسی هوشمند، فونت، تقویم شمسی و شخصی‌سازی کامل", "Auto-proxy, custom fonts, calendar & customization");
         put("settings_help_header", "پشتیبانی و درباره ساراگرام", "Saragram Support & Info");
 
         // Universal flagship onboarding slides
         put("intro_1_title", "ساراگرام", "Saragram");
         put("intro_1_msg", "پیام‌رسان سریع، ایمن و هوشمند با امکانات کاربردی و تجربه کاربری روان برای همه.", "A fast, secure, and smart messenger packed with practical tools and a smooth experience for everyone.");
         put("intro_2_title", "اتصال هوشمند و پروکسی خودکار", "Smart Auto-Proxy");
-        put("intro_2_msg", "پروکسی‌های سالم را به صورت خودکار از چندین منبع پیدا و تست می‌کند و هر زمان نیاز باشد به سریع‌ترین سرور وصل می‌شود.", "Automatically discovers and benchmarks fresh proxies from multiple sources, connecting to the fastest one whenever needed.");
-        put("intro_3_title", "تقویم شمسی و شخصی‌سازی", "Persian Calendar & Customization");
-        put("intro_3_msg", "تقویم شمسی یکپارچه در تمام بخش‌ها، مخفی‌کردن شماره یا استوری‌ها، نمایش شناسه عددی و استفاده از فونت سیستم.", "Native Persian calendar across chats, optional phone and stories hiding, profile numeric IDs, and system font support.");
+        put("intro_2_msg", "پروکسی‌های سالم را از چندین منبع پیدا و اتصال واقعی‌شان را تست می‌کند تا همیشه متصل بمانید.", "Automatically discovers fresh proxies from multiple sources and verifies real connection stability.");
+        put("intro_3_title", "تقویم شمسی و فونت دلخواه", "Persian Calendar & Custom Fonts");
+        put("intro_3_msg", "تقویم شمسی یکپارچه، فونت‌های زیبای فارسی یا فایل فونت دلخواه شما و شخصی‌سازی کامل چت‌ها و ظاهر.", "Native Persian calendar, built-in and custom device fonts, plus deep chat and interface customization.");
         put("intro_4_title", "کنترل حرفه‌ای ویس و فوروارد", "Pro Voice & Forwarding");
-        put("intro_4_msg", "عقب و جلو بردن دقیق پیام‌های صوتی، سرعت پخش تا ۲.۵ برابر، کنترل سنسور مجاورت و فوروارد بدون نقل‌قول یا کپشن.", "Precision voice seeking, playback speeds up to 2.5x, proximity sensor control, and forwarding without quotes or captions.");
-        put("intro_5_title", "ایمنی بیشتر در چت و تماس", "Smart Safeguards");
-        put("intro_5_msg", "تأیید قبل از تماس صوتی و تصویری، تأیید قبل از ارسال استیکر و گیف و جلوگیری از پرش ناخواسته به کانال بعدی.", "Optional confirmations before placing calls or sending stickers and GIFs, plus protection against accidental channel swipes.");
+        put("intro_4_msg", "عقب و جلو بردن دقیق ویس، سرعت پخش تا ۲.۵ برابر، کنترل سنسور مجاورت و فوروارد بدون نقل‌قول یا کپشن.", "Precision voice seeking, playback speeds up to 2.5x, proximity control, and quote-free forwarding.");
+        put("intro_5_title", "ایمنی و سرعت دانلود بیشتر", "Safeguards & Speed Boost");
+        put("intro_5_msg", "تأیید قبل از تماس یا ارسال استیکر و ویس، خاموش بودن پیش‌فرض دانلود خودکار و افزایش سرعت دانلود فایل‌ها.", "Optional confirmations before calls or sends, auto-download off by default, and boosted download speed.");
         put("intro_6_title", "آزاد، شفاف و همیشه به‌روز", "Open & Always Up to Date");
         put("intro_6_msg", "متن‌باز، ایمن و مجهز به سامانه بررسی و دریافت مستقیم نسخه‌های جدید درون خود برنامه.", "Open-source, reliable, and equipped with seamless built-in update notifications and direct installation.");
 
         // Hub categories
         put("sec_categories", "امکانات ساراگرام", "Saragram Features");
         put("cat_proxy", "اتصال هوشمند و پروکسی خودکار", "Smart Connection & Auto-Proxy");
-        put("cat_general", "عمومی و ظاهر", "General & Appearance");
-        put("cat_chat", "چت، فوروارد و رسانه", "Chats, Forwarding & Media");
+        put("cat_general", "عمومی، فونت و ظاهر", "General, Fonts & Appearance");
+        put("cat_chat", "چت، فوروارد، رسانه و سرعت", "Chats, Forwarding, Media & Speed");
         put("cat_accessibility", "دسترس‌پذیری", "Accessibility");
         put("sec_categories_info", "تمام قابلیت‌های اختصاصی ساراگرام را بر اساس دسته‌بندی به سادگی مدیریت کنید.", "Manage all Saragram features cleanly by category.");
 
@@ -50,11 +50,14 @@ public final class SaragramStrings {
         put("proxy_status_label", "وضعیت فعلی", "Current status");
         put("proxy_status_searching", "در حال جستجو...", "Searching...");
         put("proxy_status_fetching", "در حال دریافت لیست پروکسی‌ها...", "Fetching proxy lists...");
-        put("proxy_status_testing_fmt", "در حال تست سرعت %d پروکسی...", "Testing %d proxies...");
+        put("proxy_status_testing_fmt", "در حال پینگ گرفتن %d پروکسی...", "Pinging %d proxies...");
+        put("proxy_status_verifying_fmt", "تست اتصال سرور %d از %d (%d میلی‌ثانیه)...", "Verifying server %d/%d (%d ms)...");
+        put("proxy_status_connecting", "در حال اتصال به پروکسی...", "Connecting to proxy...");
         put("proxy_status_connected", "متصل به پروکسی", "Connected via proxy");
         put("proxy_status_connected_ping_fmt", "متصل (%d میلی‌ثانیه)", "Connected (%d ms)");
         put("proxy_status_fetch_failed", "دریافت لیست پروکسی ناموفق بود", "Failed to fetch proxy lists");
         put("proxy_status_none_reachable", "پروکسی پاسخ‌گو پیدا نشد؛ دوباره تلاش کنید", "No reachable proxy found; try again");
+        put("proxy_status_connect_failed", "اتصال پایدار برقرار نشد؛ دوباره امتحان کنید", "Could not verify stable connection; retry");
         put("sec_proxy_actions", "کنترل و منابع پروکسی", "Controls & Sources");
         put("proxy_find_now", "یافتن و اتصال به قوی‌ترین پروکسی همین حالا", "Find & connect fastest proxy now");
         put("proxy_disable_now", "قطع پروکسی فعلی", "Disconnect current proxy");
@@ -62,9 +65,23 @@ public final class SaragramStrings {
         put("proxy_custom_source", "لینک منبع اختصاصی پروکسی", "Custom proxy source URL");
         put("proxy_custom_source_hint", "https://example.com/proxies.txt", "https://example.com/proxies.txt");
         put("proxy_custom_source_unset", "تنظیم نشده", "Not set");
-        put("proxy_info_footer", "در حالت هوشمند، ساراگرام ابتدا اتصال مستقیم یا فیلترشکن شما را بررسی می‌کند و فقط در صورت اختلال، به صورت خودکار از چندین منبع معتبر و آینه CDN سریع‌ترین پروکسی را پیدا و متصل می‌کند.", "In Smart mode, Saragram respects your direct connection or VPN and only searches multi-source CDN mirrors for the fastest MTProto proxy when direct connection stalls.");
+        put("proxy_info_footer", "ساراگرام پروکسی‌های Fake-TLS ضد فیلتر را اولویت می‌دهد و پس از پینگ گرفتن، اتصال واقعی به دیتاسنتر را تست می‌کند تا در صورت قفل شدن یک سرور، خودکار به سرور سالم بعدی برود.", "Saragram prioritizes DPI-resistant Fake-TLS proxies and verifies actual datacenter connectivity, automatically stepping to the next fastest server if a proxy stalls.");
 
-        // General & Appearance screen
+        // General, Fonts & Appearance screen
+        put("sec_fonts", "فونت برنامه", "App Font");
+        put("app_font", "انتخاب فونت", "App font");
+        put("import_custom_font", "انتخاب فایل فونت از حافظه گوشی (TTF / OTF)", "Pick font file from storage (TTF / OTF)");
+        put("font_default", "پیش‌فرض ساراگرام", "Saragram Default");
+        put("font_system", "فونت سیستم اندروید", "Android System Font");
+        put("font_vazirmatn", "وزیرمتن (Vazirmatn)", "Vazirmatn");
+        put("font_sahel", "ساحل (Sahel)", "Sahel");
+        put("font_estedad", "استعداد (Estedad)", "Estedad");
+        put("font_shabnam", "شبنم (Shabnam)", "Shabnam");
+        put("font_custom", "فونت انتخابی کاربر", "Custom Font");
+        put("font_imported_ok", "فونت جدید با موفقیت اعمال شد. برای تغییر در همه صفحات، برنامه را یک بار ببندید و باز کنید.", "Custom font applied. Restart Saragram once to update every screen.");
+        put("font_import_failed", "فایل انتخاب‌شده یک فونت معتبر TTF یا OTF نیست.", "Selected file is not a valid TTF or OTF font.");
+        put("sec_fonts_info", "می‌توانید از فونت‌های فارسی آماده استفاده کنید یا فایل فونت دلخواه خود را از گوشی انتخاب کنید. برای اعمال کامل روی همه بخش‌ها، یک بار برنامه را ببندید و باز کنید.", "Choose a bundled Persian font or pick any TTF/OTF font file from your device. Restart once for every view to refresh.");
+
         put("sec_calendar", "تقویم و زمان", "Calendar & Time");
         put("jalali_mode", "تقویم شمسی (جلالی)", "Persian (Jalali) calendar");
         put("jalali_auto", "خودکار در زبان فارسی", "Auto for Persian");
@@ -73,17 +90,42 @@ public final class SaragramStrings {
         put("show_time_seconds", "نمایش ثانیه در ساعت پیام‌ها", "Show seconds in message timestamps");
         put("sec_calendar_info", "در حالت خودکار، هر زمان زبان برنامه فارسی باشد تاریخ چت‌ها، پیام‌ها و آخرین بازدید به صورت شمسی نمایش داده می‌شود.", "In auto mode, chat dates, message timestamps, and last seen use the Persian calendar whenever Persian is selected.");
 
+        put("sec_header_chatlist", "نوار بالا و لیست چت‌ها", "Header & Chat List");
+        put("show_name_in_header", "نمایش نام شما به جای «ساراگرام» در هدر", "Show your name instead of \"Saragram\" in header");
+        put("hide_stories", "مخفی کردن نوار استوری‌ها در لیست چت", "Hide Stories bar in chat list");
+        put("hide_fab", "مخفی کردن دکمه شناور پایین لیست چت", "Hide floating compose button");
+        put("disable_swipe_archive", "غیرفعال کردن آرشیو با کشیدن چت به کنار", "Disable swipe-to-archive in chat list");
+        put("hide_all_chats_tab", "مخفی کردن تب «همه چت‌ها» وقتی پوشه دارید", "Hide \"All Chats\" tab when folders exist");
+
         put("sec_general_ui", "حریم خصوصی و ظاهر", "Privacy & Interface");
         put("hide_phone_settings", "مخفی کردن شماره تلفن در تنظیمات", "Hide phone number in Settings");
+        put("hide_phone_profile", "مخفی کردن شماره تلفن در صفحه پروفایل من", "Hide phone number in My Profile");
         put("show_id_profile", "نمایش شناسه عددی (ID) در پروفایل", "Show numeric ID in profiles");
-        put("hide_stories", "مخفی کردن نوار استوری‌ها در لیست چت", "Hide Stories bar in chat list");
+        put("hide_chat_avatars", "مخفی کردن آواتار کاربران در صفحه چت", "Hide avatars inside group chats");
+        put("disable_sticker_emoji_autoplay", "غیرفعال کردن پخش خودکار انیمیشن استیکر و ایموجی", "Disable animated sticker & emoji auto-play");
+        put("exact_file_size", "نمایش حجم دقیق فایل‌ها (دو رقم اعشار)", "Show exact file sizes (two decimals)");
         put("use_system_font", "استفاده از فونت پیش‌فرض سیستم", "Use system font");
-        put("sec_general_ui_info", "شناسه عددی در صفحه پروفایل کاربران، گروه‌ها و کانال‌ها نمایش داده می‌شود و با یک لمس کپی خواهد شد. برای اعمال کامل فونت سیستم روی تمام بخش‌ها، برنامه را یک بار ببندید و دوباره باز کنید.", "Numeric IDs appear in user, group, and channel profiles with tap-to-copy. Restart Saragram once to apply the system font across every view.");
+        put("sec_general_ui_info", "شناسه عددی در صفحه پروفایل کاربران، گروه‌ها و کانال‌ها نمایش داده می‌شود و با یک لمس کپی خواهد شد.", "Numeric IDs appear in user, group, and channel profiles with tap-to-copy.");
         put("profile_id_label", "شناسه عددی (ID)", "Numeric ID");
         put("profile_id_copied", "شناسه عددی کپی شد", "Numeric ID copied");
 
-        // Chat, Forward & Media screen
-        put("sec_forward", "فوروارد پیشرفته", "Advanced Forwarding");
+        // Chat, Forward, Media & Speed screen
+        put("sec_speed_media", "سرعت دانلود و کیفیت رسانه", "Download Speed & Media Quality");
+        put("download_speed_boost", "افزایش سرعت دانلود فایل‌ها (Speed Boost)", "Download speed boost");
+        put("send_hq_photos", "ارسال عکس‌ها با کیفیت بالا (HD) به صورت پیش‌فرض", "Send photos in High Quality (HD) by default");
+        put("keep_original_filename", "حفظ نام اصلی فایل هنگام ذخیره", "Keep original filename when saving");
+
+        put("sec_forward", "فوروارد و ابزارهای پیام", "Forwarding & Message Tools");
+        put("double_tap_action", "عملکرد دو بار لمس (Double-Tap) روی پیام", "Message double-tap action");
+        put("dt_reaction", "واکنش سریع (پیش‌فرض)", "Quick reaction (Default)");
+        put("dt_reply", "پاسخ به پیام (Reply)", "Reply to message");
+        put("dt_copy", "کپی متن پیام", "Copy message text");
+        put("dt_forward", "فوروارد پیام", "Forward message");
+        put("dt_save", "ذخیره در پیام‌های ذخیره‌شده", "Save to Saved Messages");
+        put("dt_none", "غیرفعال", "Disabled");
+        put("saved_to_cloud", "در پیام‌های ذخیره‌شده ذخیره شد", "Saved to Saved Messages");
+        put("show_jump_first_msg", "نمایش دکمه «رفتن به اولین پیام» در منوی چت", "Show \"Jump to first message\" in chat menu");
+        put("jump_first_msg", "رفتن به اولین پیام", "Jump to first message");
         put("show_fwd_no_quote", "نمایش «فوروارد بدون نقل‌قول» در منو", "Show \"Forward without quote\" in menu");
         put("fwd_no_quote_default", "حذف خودکار نام فرستنده هنگام فوروارد", "Hide sender name by default");
         put("fwd_hide_caption_default", "حذف خودکار کپشن هنگام فوروارد", "Hide media caption by default");
@@ -93,12 +135,14 @@ public final class SaragramStrings {
         put("voice_skip_seconds_fmt", "%d ثانیه", "%d seconds");
         put("extended_voice_speeds", "سرعت‌های گسترده پخش ویس (تا 2.5x)", "Extended voice speeds (up to 2.5x)");
         put("disable_proximity", "غیرفعال کردن سنسور مجاورت هنگام پخش ویس", "Disable proximity sensor during voice playback");
+        put("disable_next_voice_autoplay", "غیرفعال کردن پخش خودکار ویس بعدی", "Disable auto-playing next voice message");
 
         put("sec_chat_safety", "ایمنی و کنترل چت", "Chat Safeguards");
         put("confirm_call", "تأیید قبل از برقراری تماس", "Confirm before placing calls");
         put("confirm_sticker_gif", "تأیید قبل از ارسال استیکر و گیف", "Confirm before sending stickers & GIFs");
+        put("confirm_voice_video_msg", "تأیید قبل از ارسال پیام صوتی و ویدیویی", "Confirm before sending voice & video notes");
         put("disable_next_channel", "غیرفعال کردن رفتن به کانال بعدی با کشیدن صفحه", "Disable pull-up to next channel");
-        put("sec_forward_voice_info", "این گزینه‌ها از تماس یا ارسال ناخواسته جلوگیری می‌کنند و کنترل دقیق‌تری روی پخش پیام‌های صوتی و فوروارد به شما می‌دهند.", "These options prevent accidental calls or sends and give you finer control over voice playback and forwarding.");
+        put("sec_forward_voice_info", "دانلود خودکار رسانه در نصب اولیه ساراگرام به صورت پیش‌فرض خاموش است و در بخش داده‌ها و حافظه قابل تغییر است.", "Media auto-download is off by default on fresh installs and can be customized anytime under Data and Storage.");
 
         // Confirmation dialogs
         put("confirm_call_title", "تأیید برقراری تماس", "Confirm Call");
@@ -110,6 +154,9 @@ public final class SaragramStrings {
         put("confirm_sticker_msg", "آیا این استیکر ارسال شود؟", "Send this sticker?");
         put("confirm_gif_title", "ارسال گیف", "Send GIF");
         put("confirm_gif_msg", "آیا این گیف ارسال شود؟", "Send this GIF?");
+        put("confirm_voice_title", "ارسال پیام صوتی / ویدیویی", "Send Voice / Video Note");
+        put("confirm_voice_msg", "آیا این پیام ضبط‌شده ارسال شود؟", "Send this recorded message?");
+        put("discard_action", "حذف", "Discard");
         put("send_action", "ارسال", "Send");
 
         // Accessibility screen

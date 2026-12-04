@@ -2451,6 +2451,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         currentDialogsType = parentPage.dialogsAdapter.getDialogsType();
                     } catch (Exception ignore) {
                     }
+                    if (org.telegram.saragram.SaragramConfig.isDisableSwipeArchive() && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_ARCHIVE) {
+                        return 0;
+                    }
                     if ((filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS) || !allowSwipeDuringCurrentTouch || ((dialogId == getUserConfig().clientUserId || dialogId == 777000 || currentDialogsType == 7 || currentDialogsType == 8) && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_ARCHIVE) || getMessagesController().isPromoDialog(dialogId, false) && getMessagesController().promoDialogType != MessagesController.PROMO_TYPE_PSA) {
                         return 0;
                     }
@@ -3447,7 +3450,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                 statusDrawable.center = true;
                 logoDrawable = null;
-                actionBar.setTitle(org.telegram.saragram.SaragramStrings.get("app_name"), statusDrawable);
+                actionBar.setTitle(getSaragramHeaderTitle(), statusDrawable);
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
@@ -6829,13 +6832,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     selectWithStableId = true;
                 }
                 filterTabsView.removeTabs();
+                boolean saragramHideDefaultTab = org.telegram.saragram.SaragramConfig.isHideAllChatsTab() && filters.size() > 1;
                 for (int a = 0, N = filters.size(); a < N; a++) {
                     if (filters.get(a).isDefault()) {
+                        if (saragramHideDefaultTab) {
+                            continue;
+                        }
                         filterTabsView.addTab(a, 0, LocaleController.getString(R.string.FilterAllChats), null, false, true, filters.get(a).locked);
                     } else {
                         final MessagesController.DialogFilter filter = filters.get(a);
                         filterTabsView.addTab(a, filter.localId, filter.name, filter.entities, filter.title_noanimate, false, filters.get(a).locked);
                     }
+                }
+                if (saragramHideDefaultTab && filters.get(0).isDefault() && viewPages[0].selectedType == 0) {
+                    viewPages[0].selectedType = 1;
+                    filterTabsView.selectTabWithId(1, 1.0f);
+                    updateCurrentTab = true;
                 }
                 if (stableId >= 0) {
                     if (selectWithStableId) {
@@ -7013,9 +7025,26 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         listViews.moved();
     }
 
+    private String getSaragramHeaderTitle() {
+        if (org.telegram.saragram.SaragramConfig.isShowNameInHeader()) {
+            TLRPC.User u = UserConfig.getInstance(currentAccount).getCurrentUser();
+            if (u != null) {
+                String name = UserObject.getUserName(u);
+                if (!TextUtils.isEmpty(name)) {
+                    return name;
+                }
+            }
+        }
+        return org.telegram.saragram.SaragramStrings.get("app_name");
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        if (actionBar != null && !onlySelect && folderId == 0 && communityId == 0) {
+            actionBar.setTitle(getSaragramHeaderTitle(), statusDrawable);
+        }
+        updateFloatingButtonVisibility(false);
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -8866,7 +8895,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void updateFloatingButtonVisibility(boolean animated) {
-        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
+        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden || org.telegram.saragram.SaragramConfig.isHideFab());
 
         if (floatingButton3 != null) {
             floatingButton3.setButtonVisible(isVisible, animated);

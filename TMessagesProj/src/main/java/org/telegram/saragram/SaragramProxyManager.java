@@ -2,6 +2,7 @@ package org.telegram.saragram;
 
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.text.TextUtils;
 
 import org.json.JSONArray;
@@ -40,12 +41,12 @@ public final class SaragramProxyManager {
         void onStatusChanged(String statusMessage, boolean finished, boolean connected);
     }
 
-    // Verified frequently-updated MTProto repositories (fetched across multiple independent CDN mirrors).
+    // Verified frequently-updated MTProto repositories fetched across multiple independent CDN mirrors.
     private static final String[][] GITHUB_PROXY_FEEDS = {
-            {"0xRadikal/Free-Telegram-Proxy", "main", "top50.txt"},
             {"SoliSpirit/mtproto", "master", "verified.txt"},
             {"ALIILAPRO/MTProtoProxy", "main", "mtproto.txt"},
             {"Argh94/Proxy-List", "main", "MTProto.txt"},
+            {"0xRadikal/Free-Telegram-Proxy", "main", "top50.txt"},
             {"kort0881/telegram-proxy-collector", "main", "proxy_all_mtproto.txt"},
             {"tgmtproxy/telegram-mtproto-proxy-list", "main", "proxies.txt"},
             {"0xRadikal/Free-Telegram-Proxy", "main", "top100.txt"},
@@ -60,14 +61,16 @@ public final class SaragramProxyManager {
     };
 
     private static final Pattern PROXY_LINK_PATTERN = Pattern.compile(
-            "(?:tg://proxy|https?://t\\.me/proxy|https?://telegram\\.me/proxy)\\?[^\\s\"'<>]+",
+            "(?:tg://proxy|tg:proxy|https?://t\\.me/proxy|https?://telegram\\.me/proxy)\\?[^\\s\"'<>]+",
             Pattern.CASE_INSENSITIVE
     );
 
-    private static final int MAX_CANDIDATES_TO_PING = 36;
+    private static final int MAX_CANDIDATES_TO_PING = 48;
     private static final int MAX_SAVED_HEALTHY = 10;
+    private static final int MAX_FAILOVER_ATTEMPTS = 8;
     private static final long MAX_ACCEPTABLE_PING_MS = 4500L;
-    private static final long PING_TIMEOUT_MS = 6500L;
+    private static final long PING_TIMEOUT_MS = 7000L;
+    private static final long VERIFY_CONNECT_TIMEOUT_MS = 5500L;
     private static final long SMART_WATCHDOG_DELAY_MS = 7500L;
     private static final long ALWAYS_WATCHDOG_DELAY_MS = 5000L;
     private static final long AUTO_RETRY_COOLDOWN_MS = 90_000L;
@@ -76,6 +79,30 @@ public final class SaragramProxyManager {
     private static volatile long lastAutoScanTime = 0L;
     private static volatile String lastStatusText = "";
     private static volatile long lastConnectedPingMs = -1L;
+
+    // Live DC connection verification state (steps through top pinged proxies until real DC connects).
+    private static final List<SharedConfig.ProxyInfo> failoverQueue = new ArrayList<>();
+    private static int failoverIndex = -1;
+    private static int failoverAccount = 0;
+    private static boolean failoverManual = false;
+    private static StatusListener failoverListener = null;
+
+    private static final Runnable failoverStepTimeout = () -> {
+        if (failoverIndex < 0) {
+            return;
+        }
+        int state = ConnectionsManager.getInstance(failoverAccount).getConnectionState();
+        if (state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating) {
+            finishFailoverSuccess();
+            return;
+        }
+        // Current proxy answered DC2 ping but stalled connecting to the user's real DC — advance to next server.
+        if (failoverIndex < failoverQueue.size()) {
+            failoverQueue.get(failoverIndex).available = false;
+        }
+        failoverIndex++;
+        attemptCurrentFailoverCandidate();
+    };
 
     private static final Runnable watchdogRunnable = () -> {
         int mode = SaragramConfig.getProxyMode();
@@ -115,11 +142,15 @@ public final class SaragramProxyManager {
         boolean enabled = prefs.getBoolean("proxy_enabled", false);
         SharedConfig.loadProxyList();
         if (enabled && SharedConfig.currentProxy != null) {
-            long ping = SharedConfig.currentProxy.ping > 0 ? SharedConfig.currentProxy.ping : lastConnectedPingMs;
-            if (ping > 0) {
-                return SaragramStrings.format("proxy_status_connected_ping_fmt", (int) ping);
+            int state = ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState();
+            if (state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating) {
+                long ping = SharedConfig.currentProxy.ping > 0 ? SharedConfig.currentProxy.ping : lastConnectedPingMs;
+                if (ping > 0) {
+                    return SaragramStrings.format("proxy_status_connected_ping_fmt", (int) ping);
+                }
+                return SaragramStrings.get("proxy_status_connected");
             }
-            return SaragramStrings.get("proxy_status_connected");
+            return SaragramStrings.get("proxy_status_connecting");
         }
         return mode == SaragramConfig.PROXY_MODE_SMART
                 ? SaragramStrings.get("proxy_mode_smart")
@@ -130,6 +161,13 @@ public final class SaragramProxyManager {
         if (account != UserConfig.selectedAccount) {
             return;
         }
+        // If we are actively verifying a failover candidate and the account just connected, lock it in!
+        if (failoverIndex >= 0 && account == failoverAccount
+                && (state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating)) {
+            finishFailoverSuccess();
+            return;
+        }
+
         int mode = SaragramConfig.getProxyMode();
         if (mode == SaragramConfig.PROXY_MODE_OFF) {
             AndroidUtilities.cancelRunOnUIThread(watchdogRunnable);
@@ -144,6 +182,9 @@ public final class SaragramProxyManager {
             return;
         }
         if (state == ConnectionsManager.ConnectionStateConnecting || state == ConnectionsManager.ConnectionStateConnectingToProxy) {
+            if (failoverIndex >= 0) {
+                return;
+            }
             AndroidUtilities.cancelRunOnUIThread(watchdogRunnable);
             long delay = mode == SaragramConfig.PROXY_MODE_ALWAYS ? ALWAYS_WATCHDOG_DELAY_MS : SMART_WATCHDOG_DELAY_MS;
             AndroidUtilities.runOnUIThread(watchdogRunnable, delay);
@@ -171,7 +212,9 @@ public final class SaragramProxyManager {
     }
 
     public static void disableProxy() {
+        cancelFailover();
         AndroidUtilities.cancelRunOnUIThread(watchdogRunnable);
+        scanInProgress.set(false);
         SharedPreferences prefs = MessagesController.getGlobalMainSettings();
         prefs.edit().putBoolean("proxy_enabled", false).apply();
         ConnectionsManager.setProxySettings(false, ProxySettings.EMPTY);
@@ -180,13 +223,22 @@ public final class SaragramProxyManager {
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
     }
 
+    private static void cancelFailover() {
+        AndroidUtilities.cancelRunOnUIThread(failoverStepTimeout);
+        failoverQueue.clear();
+        failoverIndex = -1;
+        failoverListener = null;
+    }
+
     public static void findAndConnectBestProxy(int account, boolean manual, StatusListener listener) {
         if (!scanInProgress.compareAndSet(false, true)) {
             if (listener != null) {
+                failoverListener = listener;
                 notifyListener(listener, lastStatusText, false, false);
             }
             return;
         }
+        cancelFailover();
         if (!manual) {
             lastAutoScanTime = System.currentTimeMillis();
         }
@@ -194,7 +246,6 @@ public final class SaragramProxyManager {
         lastStatusText = SaragramStrings.get("proxy_status_fetching");
         notifyListener(listener, lastStatusText, false, false);
 
-        // Snapshot already-saved MTProto proxies on the caller thread before hopping to globalQueue.
         final List<ProxySettings> savedFallback = new ArrayList<>();
         try {
             SharedConfig.loadProxyList();
@@ -223,7 +274,7 @@ public final class SaragramProxyManager {
             lastStatusText = SaragramStrings.format("proxy_status_testing_fmt", toTest.size());
             notifyListener(listener, lastStatusText, false, false);
 
-            AndroidUtilities.runOnUIThread(() -> pingAndApplyBest(account, toTest, manual, listener));
+            AndroidUtilities.runOnUIThread(() -> pingAndVerifyBest(account, toTest, manual, listener));
         });
     }
 
@@ -240,7 +291,7 @@ public final class SaragramProxyManager {
 
         int workingFeeds = 0;
         for (String[] feed : GITHUB_PROXY_FEEDS) {
-            if (workingFeeds >= 3 && unique.size() >= 120) {
+            if (workingFeeds >= 4 && unique.size() >= 180) {
                 break;
             }
             String body = fetchFeedWithMirrors(feed[0], feed[1], feed[2]);
@@ -362,19 +413,52 @@ public final class SaragramProxyManager {
         }
     }
 
+    private static boolean isJunkSecret(String secret) {
+        if (TextUtils.isEmpty(secret) || secret.length() < 16) {
+            return true;
+        }
+        char first = secret.charAt(0);
+        for (int i = 1; i < secret.length(); i++) {
+            if (secret.charAt(i) != first) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isFakeTlsSecret(String secret) {
+        if (TextUtils.isEmpty(secret)) {
+            return false;
+        }
+        String lower = secret.toLowerCase(Locale.US);
+        // Hex fake-TLS starts with "ee" (>34 chars with SNI domain); Base64URL fake-TLS starts with "7" (0xee...).
+        return (lower.startsWith("ee") && secret.length() >= 34)
+                || (secret.startsWith("7") && secret.length() >= 22);
+    }
+
+    private static boolean isPaddedSecret(String secret) {
+        if (TextUtils.isEmpty(secret)) {
+            return false;
+        }
+        return secret.toLowerCase(Locale.US).startsWith("dd") && secret.length() >= 34;
+    }
+
     private static void addIfValidMtproto(String server, String portStr, String secret, Map<String, ProxySettings> out) {
         if (TextUtils.isEmpty(server) || TextUtils.isEmpty(portStr) || TextUtils.isEmpty(secret)) {
             return;
         }
         server = server.trim();
         secret = secret.trim();
+        if (isJunkSecret(secret) || secret.length() > 512) {
+            return;
+        }
         int port;
         try {
             port = Integer.parseInt(portStr.trim());
         } catch (Exception e) {
             return;
         }
-        if (port <= 0 || port > 65535 || secret.length() < 16 || secret.length() > 512) {
+        if (port <= 0 || port > 65535) {
             return;
         }
         if (server.contains(" ") || server.contains("/") || server.contains(":")) {
@@ -396,32 +480,40 @@ public final class SaragramProxyManager {
     }
 
     private static List<ProxySettings> selectCandidatesForPing(List<ProxySettings> all, int limit) {
-        // Prefer fake-TLS ("ee") and padded ("dd") secrets which resist DPI far better.
+        // Strictly prefer Fake-TLS (ee / 7...) which resists ISP DPI best, then padded (dd), then plain only as fallback.
         List<ProxySettings> fakeTls = new ArrayList<>();
-        List<ProxySettings> others = new ArrayList<>();
+        List<ProxySettings> padded = new ArrayList<>();
+        List<ProxySettings> plain = new ArrayList<>();
         for (ProxySettings s : all) {
-            String lower = s.getSecret().toLowerCase(Locale.US);
-            if (lower.startsWith("ee") || lower.startsWith("dd") || lower.startsWith("7")) {
+            String secret = s.getSecret();
+            if (isFakeTlsSecret(secret)) {
                 fakeTls.add(s);
+            } else if (isPaddedSecret(secret)) {
+                padded.add(s);
             } else {
-                others.add(s);
+                plain.add(s);
             }
         }
-        // Keep the top pre-verified slice first, lightly shuffle the remainder for diversity across retries.
-        if (fakeTls.size() > 16) {
-            Collections.shuffle(fakeTls.subList(16, fakeTls.size()));
+        if (fakeTls.size() > 14) {
+            Collections.shuffle(fakeTls.subList(14, fakeTls.size()));
         }
-        if (others.size() > 8) {
-            Collections.shuffle(others.subList(8, others.size()));
+        if (padded.size() > 8) {
+            Collections.shuffle(padded.subList(8, padded.size()));
         }
         List<ProxySettings> selected = new ArrayList<>(Math.min(limit, all.size()));
         for (ProxySettings s : fakeTls) {
             if (selected.size() >= limit) break;
             selected.add(s);
         }
-        for (ProxySettings s : others) {
+        for (ProxySettings s : padded) {
             if (selected.size() >= limit) break;
             selected.add(s);
+        }
+        if (selected.size() < 12) {
+            for (ProxySettings s : plain) {
+                if (selected.size() >= limit) break;
+                selected.add(s);
+            }
         }
         return selected;
     }
@@ -429,19 +521,21 @@ public final class SaragramProxyManager {
     private static final class PingResult {
         final ProxySettings settings;
         final long pingMs;
+        final boolean fakeTls;
 
-        PingResult(ProxySettings settings, long pingMs) {
+        PingResult(ProxySettings settings, long pingMs, boolean fakeTls) {
             this.settings = settings;
             this.pingMs = pingMs;
+            this.fakeTls = fakeTls;
         }
     }
 
-    private static void pingAndApplyBest(int account, List<ProxySettings> candidates, boolean manual, StatusListener listener) {
+    private static void pingAndVerifyBest(int account, List<ProxySettings> candidates, boolean manual, StatusListener listener) {
         final List<PingResult> healthy = Collections.synchronizedList(new ArrayList<>());
         final AtomicInteger remaining = new AtomicInteger(candidates.size());
         final AtomicBoolean finalized = new AtomicBoolean(false);
 
-        final Runnable finishTask = () -> {
+        final Runnable finishPingTask = () -> {
             if (!finalized.compareAndSet(false, true)) {
                 return;
             }
@@ -449,95 +543,161 @@ public final class SaragramProxyManager {
             synchronized (healthy) {
                 results = new ArrayList<>(healthy);
             }
-            results.sort(Comparator.comparingLong(r -> r.pingMs));
+            // Prefer Fake-TLS first, then lowest ping.
+            results.sort(Comparator
+                    .comparingInt((PingResult r) -> r.fakeTls ? 0 : 1)
+                    .thenComparingLong(r -> r.pingMs));
 
-            scanInProgress.set(false);
             if (results.isEmpty()) {
+                scanInProgress.set(false);
                 lastStatusText = SaragramStrings.get("proxy_status_none_reachable");
                 notifyListener(listener, lastStatusText, true, false);
                 return;
             }
 
-            applyBestProxies(results, manual, listener);
+            startVerifiedFailover(account, results, manual, listener);
         };
 
-        AndroidUtilities.runOnUIThread(finishTask, PING_TIMEOUT_MS);
+        AndroidUtilities.runOnUIThread(finishPingTask, PING_TIMEOUT_MS);
 
         ConnectionsManager cm = ConnectionsManager.getInstance(account);
         for (ProxySettings candidate : candidates) {
             try {
                 cm.checkProxy(candidate, time -> {
                     if (time > 0 && time <= MAX_ACCEPTABLE_PING_MS) {
-                        healthy.add(new PingResult(candidate, time));
+                        healthy.add(new PingResult(candidate, time, isFakeTlsSecret(candidate.getSecret())));
                     }
                     if (remaining.decrementAndGet() == 0) {
-                        AndroidUtilities.cancelRunOnUIThread(finishTask);
-                        AndroidUtilities.runOnUIThread(finishTask);
+                        AndroidUtilities.cancelRunOnUIThread(finishPingTask);
+                        AndroidUtilities.runOnUIThread(finishPingTask);
                     }
                 });
             } catch (Exception e) {
                 FileLog.e(e);
                 if (remaining.decrementAndGet() == 0) {
-                    AndroidUtilities.cancelRunOnUIThread(finishTask);
-                    AndroidUtilities.runOnUIThread(finishTask);
+                    AndroidUtilities.cancelRunOnUIThread(finishPingTask);
+                    AndroidUtilities.runOnUIThread(finishPingTask);
                 }
             }
         }
     }
 
-    private static void applyBestProxies(List<PingResult> sortedHealthy, boolean manual, StatusListener listener) {
+    private static void startVerifiedFailover(int account, List<PingResult> sortedHealthy, boolean manual, StatusListener listener) {
         try {
             SharedConfig.loadProxyList();
-            SharedConfig.ProxyInfo bestInfo = null;
-            long bestPing = -1L;
-            long now = System.currentTimeMillis();
+            long elapsedNow = SystemClock.elapsedRealtime();
+            List<SharedConfig.ProxyInfo> savedOrdered = new ArrayList<>();
 
             int count = Math.min(MAX_SAVED_HEALTHY, sortedHealthy.size());
+            // Insert in reverse order so fastest lands at index 0 of SharedConfig.proxyList.
+            SharedConfig.ProxyInfo[] addedArr = new SharedConfig.ProxyInfo[count];
             for (int i = count - 1; i >= 0; i--) {
                 PingResult r = sortedHealthy.get(i);
                 SharedConfig.ProxyInfo info = new SharedConfig.ProxyInfo(r.settings);
                 info.ping = r.pingMs;
                 info.available = true;
-                info.availableCheckTime = now;
+                info.availableCheckTime = elapsedNow;
                 SharedConfig.ProxyInfo added = SharedConfig.addProxy(info);
                 added.ping = r.pingMs;
                 added.available = true;
-                added.availableCheckTime = now;
-                if (i == 0) {
-                    bestInfo = added;
-                    bestPing = r.pingMs;
+                added.availableCheckTime = elapsedNow;
+                addedArr[i] = added;
+            }
+            for (int i = 0; i < count && savedOrdered.size() < MAX_FAILOVER_ATTEMPTS; i++) {
+                if (addedArr[i] != null) {
+                    savedOrdered.add(addedArr[i]);
                 }
             }
 
-            if (bestInfo == null) {
+            if (savedOrdered.isEmpty()) {
+                scanInProgress.set(false);
                 lastStatusText = SaragramStrings.get("proxy_status_none_reachable");
                 notifyListener(listener, lastStatusText, true, false);
                 return;
             }
 
-            SharedConfig.currentProxy = bestInfo;
             SharedConfig.proxyRotationEnabled = true;
             SharedConfig.saveProxyList();
             SharedConfig.saveConfig();
 
-            SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
-            bestInfo.settings.toSharedPreferences(editor);
-            editor.putBoolean("proxy_enabled", true);
-            editor.apply();
+            failoverQueue.clear();
+            failoverQueue.addAll(savedOrdered);
+            failoverIndex = 0;
+            failoverAccount = account;
+            failoverManual = manual;
+            failoverListener = listener;
 
-            ConnectionsManager.setProxySettings(true, bestInfo.settings);
-            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+            attemptCurrentFailoverCandidate();
+        } catch (Exception e) {
+            FileLog.e("SaragramProxyManager failover init failed", e);
+            scanInProgress.set(false);
+            lastStatusText = SaragramStrings.get("proxy_status_none_reachable");
+            notifyListener(listener, lastStatusText, true, false);
+        }
+    }
 
-            lastConnectedPingMs = bestPing;
-            lastStatusText = SaragramStrings.format("proxy_status_connected_ping_fmt", (int) bestPing);
-            notifyListener(listener, lastStatusText, true, true);
+    private static void attemptCurrentFailoverCandidate() {
+        AndroidUtilities.cancelRunOnUIThread(failoverStepTimeout);
+        if (failoverIndex < 0 || failoverIndex >= failoverQueue.size()) {
+            // None of the tested servers completed a full DC handshake within timeout.
+            StatusListener cb = failoverListener;
+            boolean manual = failoverManual;
+            cancelFailover();
+            scanInProgress.set(false);
+            lastStatusText = SaragramStrings.get("proxy_status_connect_failed");
+            notifyListener(cb, lastStatusText, true, false);
             if (manual) {
                 SaragramAccessibility.announce(lastStatusText);
             }
-        } catch (Exception e) {
-            FileLog.e("SaragramProxyManager apply failed", e);
-            lastStatusText = SaragramStrings.get("proxy_status_none_reachable");
-            notifyListener(listener, lastStatusText, true, false);
+            return;
+        }
+
+        SharedConfig.ProxyInfo candidate = failoverQueue.get(failoverIndex);
+        applyProxyNow(failoverAccount, candidate);
+
+        int attemptNum = failoverIndex + 1;
+        int total = failoverQueue.size();
+        lastStatusText = SaragramStrings.format("proxy_status_verifying_fmt", attemptNum, total, (int) candidate.ping);
+        notifyListener(failoverListener, lastStatusText, false, false);
+
+        AndroidUtilities.runOnUIThread(failoverStepTimeout, VERIFY_CONNECT_TIMEOUT_MS);
+    }
+
+    private static void applyProxyNow(int account, SharedConfig.ProxyInfo info) {
+        SharedConfig.currentProxy = info;
+        SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
+        info.settings.toSharedPreferences(editor);
+        editor.putBoolean("proxy_enabled", true);
+        editor.apply();
+
+        ConnectionsManager.setProxySettings(true, info.settings);
+        ConnectionsManager.getInstance(account).checkConnection();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+    }
+
+    private static void finishFailoverSuccess() {
+        AndroidUtilities.cancelRunOnUIThread(failoverStepTimeout);
+        long ping = -1L;
+        if (failoverIndex >= 0 && failoverIndex < failoverQueue.size()) {
+            SharedConfig.ProxyInfo winner = failoverQueue.get(failoverIndex);
+            winner.available = true;
+            winner.availableCheckTime = SystemClock.elapsedRealtime();
+            ping = winner.ping;
+            SharedConfig.saveProxyList();
+        }
+        StatusListener cb = failoverListener;
+        boolean manual = failoverManual;
+        cancelFailover();
+        scanInProgress.set(false);
+
+        lastConnectedPingMs = ping;
+        lastStatusText = ping > 0
+                ? SaragramStrings.format("proxy_status_connected_ping_fmt", (int) ping)
+                : SaragramStrings.get("proxy_status_connected");
+        notifyListener(cb, lastStatusText, true, true);
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+        if (manual) {
+            SaragramAccessibility.announce(lastStatusText);
         }
     }
 

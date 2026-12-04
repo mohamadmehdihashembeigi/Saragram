@@ -205,6 +205,10 @@ public class LiteMode {
     }
 
     public static boolean isEnabled(int flag) {
+        if (org.telegram.saragram.SaragramConfig.isDisableStickerEmojiAutoplay()
+                && (flag & (FLAGS_ANIMATED_STICKERS | FLAGS_ANIMATED_EMOJI)) != 0) {
+            return false;
+        }
         if (flag == FLAG_CHAT_FORUM_TWOCOLUMN && AndroidUtilities.isTablet()) {
             // always enabled for tablets
             return true;

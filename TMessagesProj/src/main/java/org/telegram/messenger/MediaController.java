@@ -3926,7 +3926,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                             NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, messageObject.getId(), 0);
                             final boolean restored = restoreMusicPlaylistState();
                             if (!restored) {
-                                if (!playlist.isEmpty() && (playlist.size() > 1 || !messageObject.isVoice())) {
+                                if (messageObject.isVoice() && org.telegram.saragram.SaragramConfig.isDisableNextVoiceAutoplay()) {
+                                    cleanupPlayer(true, true, false, false);
+                                } else if (!playlist.isEmpty() && (playlist.size() > 1 || !messageObject.isVoice())) {
                                     playNextMessageWithoutOrder(true);
                                 } else {
                                     cleanupPlayer(true, hasNoNextVoiceOrRoundVideoMessage(), messageObject.isVoice(), false);
@@ -6058,7 +6060,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     Uri uri;
                     boolean result = true;
                     if (Build.VERSION.SDK_INT >= 29) {
-                        uri = saveFileInternal(type, sourceFile, null);
+                        uri = saveFileInternal(type, sourceFile, org.telegram.saragram.SaragramConfig.isKeepOriginalFilename() && !TextUtils.isEmpty(name) ? name : null);
                         result = uri != null;
                     } else {
                         File destFile;

@@ -17,6 +17,21 @@ public final class SaragramConfig {
     public static final int PROXY_MODE_ALWAYS = 1;
     public static final int PROXY_MODE_OFF = 2;
 
+    public static final int FONT_DEFAULT = 0;
+    public static final int FONT_SYSTEM = 1;
+    public static final int FONT_VAZIRMATN = 2;
+    public static final int FONT_SAHEL = 3;
+    public static final int FONT_ESTEDAD = 4;
+    public static final int FONT_SHABNAM = 5;
+    public static final int FONT_CUSTOM = 6;
+
+    public static final int DOUBLE_TAP_REACTION = 0;
+    public static final int DOUBLE_TAP_REPLY = 1;
+    public static final int DOUBLE_TAP_COPY = 2;
+    public static final int DOUBLE_TAP_FORWARD = 3;
+    public static final int DOUBLE_TAP_SAVE = 4;
+    public static final int DOUBLE_TAP_NONE = 5;
+
     private static final String KEY_JALALI_MODE = "jalali_mode";
     private static final String KEY_FIX_WRONG_TODAY = "fix_wrong_today";
     private static final String KEY_QUICK_MSG_ACTIONS = "quick_msg_actions";
@@ -42,11 +57,29 @@ public final class SaragramConfig {
     private static final String KEY_CONFIRM_CALL = "confirm_call";
     private static final String KEY_CONFIRM_STICKER_GIF = "confirm_sticker_gif";
     private static final String KEY_HIDE_PHONE_SETTINGS = "hide_phone_settings";
+    private static final String KEY_HIDE_PHONE_PROFILE = "hide_phone_profile";
     private static final String KEY_SHOW_ID_PROFILE = "show_id_profile";
     private static final String KEY_HIDE_STORIES = "hide_stories";
     private static final String KEY_DISABLE_NEXT_CHANNEL = "disable_next_channel";
     private static final String KEY_SHOW_TIME_SECONDS = "show_time_seconds";
     private static final String KEY_USE_SYSTEM_FONT = "use_system_font";
+
+    // Phase 3 customization, fonts & performance
+    private static final String KEY_FONT_MODE = "font_mode";
+    private static final String KEY_CUSTOM_FONT_NAME = "custom_font_name";
+    private static final String KEY_SHOW_NAME_IN_HEADER = "show_name_in_header";
+    private static final String KEY_HIDE_FAB = "hide_fab";
+    private static final String KEY_DISABLE_SWIPE_ARCHIVE = "disable_swipe_archive";
+    private static final String KEY_HIDE_ALL_CHATS_TAB = "hide_all_chats_tab";
+    private static final String KEY_DOUBLE_TAP_ACTION = "double_tap_action";
+    private static final String KEY_SHOW_JUMP_FIRST_MSG = "show_jump_first_msg";
+    private static final String KEY_KEEP_ORIGINAL_FILENAME = "keep_original_filename";
+    private static final String KEY_DISABLE_NEXT_VOICE_AUTOPLAY = "disable_next_voice_autoplay";
+    private static final String KEY_CONFIRM_VOICE_VIDEO_MSG = "confirm_voice_video_msg";
+    private static final String KEY_EXACT_FILE_SIZE = "exact_file_size";
+    private static final String KEY_HIDE_CHAT_AVATARS = "hide_chat_avatars";
+    private static final String KEY_DISABLE_STICKER_EMOJI_AUTOPLAY = "disable_sticker_emoji_autoplay";
+    private static final String KEY_DOWNLOAD_SPEED_BOOST = "download_speed_boost";
 
     private static volatile SharedPreferences prefs;
 
@@ -127,7 +160,51 @@ public final class SaragramConfig {
         }
     }
 
-    // --- Universal General & UI Settings ---
+    // --- Fonts ---
+
+    public static int getFontMode() {
+        SharedPreferences p = getPrefs();
+        if (p == null) {
+            return FONT_DEFAULT;
+        }
+        if (p.contains(KEY_FONT_MODE)) {
+            return p.getInt(KEY_FONT_MODE, FONT_DEFAULT);
+        }
+        return p.getBoolean(KEY_USE_SYSTEM_FONT, false) ? FONT_SYSTEM : FONT_DEFAULT;
+    }
+
+    public static void setFontMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit()
+                    .putInt(KEY_FONT_MODE, mode)
+                    .putBoolean(KEY_USE_SYSTEM_FONT, mode == FONT_SYSTEM)
+                    .apply();
+        }
+        SaragramFontManager.invalidateCache();
+    }
+
+    public static String getCustomFontName() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getString(KEY_CUSTOM_FONT_NAME, "") : "";
+    }
+
+    public static void setCustomFontName(String name) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putString(KEY_CUSTOM_FONT_NAME, name == null ? "" : name.trim()).apply();
+        }
+    }
+
+    public static boolean isUseSystemFont() {
+        return getFontMode() == FONT_SYSTEM;
+    }
+
+    public static void setUseSystemFont(boolean value) {
+        setFontMode(value ? FONT_SYSTEM : FONT_DEFAULT);
+    }
+
+    // --- Universal General, Header & Appearance Settings ---
 
     public static boolean isHidePhoneInSettings() {
         SharedPreferences p = getPrefs();
@@ -138,6 +215,18 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putBoolean(KEY_HIDE_PHONE_SETTINGS, value).apply();
+        }
+    }
+
+    public static boolean isHidePhoneInProfile() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_PHONE_PROFILE, false);
+    }
+
+    public static void setHidePhoneInProfile(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_PHONE_PROFILE, value).apply();
         }
     }
 
@@ -178,19 +267,163 @@ public final class SaragramConfig {
         bumpAccessibilityVersion();
     }
 
-    public static boolean isUseSystemFont() {
+    public static boolean isShowNameInHeader() {
         SharedPreferences p = getPrefs();
-        return p != null && p.getBoolean(KEY_USE_SYSTEM_FONT, false);
+        return p != null && p.getBoolean(KEY_SHOW_NAME_IN_HEADER, false);
     }
 
-    public static void setUseSystemFont(boolean value) {
+    public static void setShowNameInHeader(boolean value) {
         SharedPreferences p = getPrefs();
         if (p != null) {
-            p.edit().putBoolean(KEY_USE_SYSTEM_FONT, value).apply();
+            p.edit().putBoolean(KEY_SHOW_NAME_IN_HEADER, value).apply();
         }
     }
 
-    // --- Chat, Forward & Media Settings ---
+    public static boolean isHideFab() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_FAB, false);
+    }
+
+    public static void setHideFab(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_FAB, value).apply();
+        }
+    }
+
+    public static boolean isDisableSwipeArchive() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_SWIPE_ARCHIVE, false);
+    }
+
+    public static void setDisableSwipeArchive(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_SWIPE_ARCHIVE, value).apply();
+        }
+    }
+
+    public static boolean isHideAllChatsTab() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_ALL_CHATS_TAB, false);
+    }
+
+    public static void setHideAllChatsTab(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_ALL_CHATS_TAB, value).apply();
+        }
+    }
+
+    public static boolean isHideChatAvatars() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_CHAT_AVATARS, false);
+    }
+
+    public static void setHideChatAvatars(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_CHAT_AVATARS, value).apply();
+        }
+    }
+
+    public static boolean isDisableStickerEmojiAutoplay() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_STICKER_EMOJI_AUTOPLAY, false);
+    }
+
+    public static void setDisableStickerEmojiAutoplay(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_STICKER_EMOJI_AUTOPLAY, value).apply();
+        }
+    }
+
+    public static boolean isExactFileSize() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_EXACT_FILE_SIZE, false);
+    }
+
+    public static void setExactFileSize(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_EXACT_FILE_SIZE, value).apply();
+        }
+    }
+
+    // --- Chat, Forward, Media & Performance Settings ---
+
+    public static int getDoubleTapAction() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_DOUBLE_TAP_ACTION, DOUBLE_TAP_REACTION) : DOUBLE_TAP_REACTION;
+    }
+
+    public static void setDoubleTapAction(int action) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_DOUBLE_TAP_ACTION, action).apply();
+        }
+    }
+
+    public static boolean isShowJumpToFirstMessage() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_SHOW_JUMP_FIRST_MSG, true);
+    }
+
+    public static void setShowJumpToFirstMessage(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_JUMP_FIRST_MSG, value).apply();
+        }
+    }
+
+    public static boolean isKeepOriginalFilename() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_KEEP_ORIGINAL_FILENAME, true);
+    }
+
+    public static void setKeepOriginalFilename(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_KEEP_ORIGINAL_FILENAME, value).apply();
+        }
+    }
+
+    public static boolean isDisableNextVoiceAutoplay() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_NEXT_VOICE_AUTOPLAY, false);
+    }
+
+    public static void setDisableNextVoiceAutoplay(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_NEXT_VOICE_AUTOPLAY, value).apply();
+        }
+    }
+
+    public static boolean isConfirmBeforeVoiceVideoMsg() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_CONFIRM_VOICE_VIDEO_MSG, false);
+    }
+
+    public static void setConfirmBeforeVoiceVideoMsg(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CONFIRM_VOICE_VIDEO_MSG, value).apply();
+        }
+    }
+
+    public static boolean isDownloadSpeedBoostEnabled() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_DOWNLOAD_SPEED_BOOST, true);
+    }
+
+    public static void setDownloadSpeedBoostEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DOWNLOAD_SPEED_BOOST, value).apply();
+        }
+    }
 
     public static boolean isDisableProximitySensor() {
         SharedPreferences p = getPrefs();

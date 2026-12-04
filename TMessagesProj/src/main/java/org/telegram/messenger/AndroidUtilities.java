@@ -2498,22 +2498,17 @@ public class AndroidUtilities {
         return result;
     }
 
+    public static void clearSaragramTypefaceCache() {
+        synchronized (typefaceCache) {
+            typefaceCache.clear();
+        }
+        org.telegram.saragram.SaragramFontManager.invalidateCache();
+    }
+
     public static Typeface getTypeface(String assetPath) {
-        if (org.telegram.saragram.SaragramConfig.isUseSystemFont()) {
-            String path = assetPath == null ? "" : assetPath.toLowerCase(Locale.US);
-            if (path.contains("rmono") || path.contains("mono")) {
-                return Typeface.MONOSPACE;
-            }
-            boolean bold = path.contains("medium") || path.contains("bold");
-            boolean italic = path.contains("italic");
-            if (bold && italic) {
-                return Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC);
-            } else if (bold) {
-                return Typeface.DEFAULT_BOLD;
-            } else if (italic) {
-                return Typeface.create(Typeface.DEFAULT, Typeface.ITALIC);
-            }
-            return Typeface.DEFAULT;
+        Typeface saragramFont = org.telegram.saragram.SaragramFontManager.resolveTypeface(assetPath);
+        if (saragramFont != null) {
+            return saragramFont;
         }
         synchronized (typefaceCache) {
             if (!typefaceCache.containsKey(assetPath)) {
@@ -4006,6 +4001,9 @@ public class AndroidUtilities {
             return String.format("%d B", size);
         } else if (size < 1024 * 1024) {
             float value = size / 1024.0f;
+            if (org.telegram.saragram.SaragramConfig.isExactFileSize()) {
+                return String.format("%.2f KB", value);
+            }
             if (removeZero && (value - (int) value) * 10 == 0) {
                 return String.format("%d KB", (int) value);
             } else {
@@ -4013,6 +4011,9 @@ public class AndroidUtilities {
             }
         } else if (size < 1000 * 1024 * 1024) {
             float value = size / 1024.0f / 1024.0f;
+            if (org.telegram.saragram.SaragramConfig.isExactFileSize()) {
+                return String.format("%.2f MB", value);
+            }
             if (removeZero && (value - (int) value) * 10 == 0) {
                 return String.format("%d MB", (int) value);
             } else {
@@ -4020,6 +4021,9 @@ public class AndroidUtilities {
             }
         } else {
             float value = (int) (size / 1024L / 1024L) / 1000.0f;
+            if (org.telegram.saragram.SaragramConfig.isExactFileSize()) {
+                return String.format("%.2f GB", value);
+            }
             if (removeZero && (value - (int) value) * 10 == 0) {
                 return String.format("%d GB", (int) value);
             } else if (makeShort) {
