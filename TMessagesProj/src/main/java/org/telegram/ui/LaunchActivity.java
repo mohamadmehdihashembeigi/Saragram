@@ -7298,6 +7298,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         checkAppUpdate(false, null);
         org.telegram.saragram.SaragramUpdater.checkForUpdates(this, false);
+        org.telegram.saragram.SaragramProxyManager.onAppResume(UserConfig.selectedAccount);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

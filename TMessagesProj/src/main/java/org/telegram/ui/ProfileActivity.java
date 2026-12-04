@@ -670,8 +670,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int noteRow;
     private int locationRow;
     private int userInfoRow;
+    private String getSaragramProfileIdText() {
+        if (userId != 0) {
+            return String.valueOf(userId);
+        }
+        if (chatId != 0) {
+            if (currentChat != null && ChatObject.isChannel(currentChat)) {
+                return "-100" + chatId;
+            }
+            return "-" + chatId;
+        }
+        return "";
+    }
+
     private int channelInfoRow;
     private int usernameRow;
+    private int saragramIdRow;
     private int notificationsDividerRow;
     private int notificationsRow;
     private int bizHoursRow;
@@ -4465,6 +4479,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 openAddMember();
             } else if (position == usernameRow) {
                 processOnClickOrPress(position, view, x, y);
+            } else if (position == saragramIdRow) {
+                String idStr = getSaragramProfileIdText();
+                if (!TextUtils.isEmpty(idStr)) {
+                    AndroidUtilities.addToClipboard(idStr);
+                    BulletinFactory.of(ProfileActivity.this).createCopyBulletin(org.telegram.saragram.SaragramStrings.get("profile_id_copied")).show();
+                    org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.get("profile_id_copied"));
+                }
             } else if (position == linkedCommunityRow) {
                 if (currentChat != null) {
                     showDialog(new CommunitySheet(this, currentChat.linked_community_id));
@@ -10905,6 +10926,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
+        saragramIdRow = -1;
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -11101,6 +11123,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
                 }
+                if (org.telegram.saragram.SaragramConfig.isShowIdInProfile() && userId != 0) {
+                    saragramIdRow = rowCount++;
+                }
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
@@ -11264,6 +11289,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (ChatObject.isPublic(currentChat)) {
                     usernameRow = rowCount++;
                 }
+            }
+            if (org.telegram.saragram.SaragramConfig.isShowIdInProfile()) {
+                if (emptyRow < 0 && emptyRow2 < 0) {
+                    if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
+                        emptyRow2 = rowCount++;
+                    } else {
+                        emptyRow = rowCount++;
+                    }
+                }
+                if (actionsView == null && infoHeaderRow == -1) {
+                    infoHeaderRow = rowCount++;
+                }
+                saragramIdRow = rowCount++;
             }
             if (emptyRow < 0 && emptyRow2 < 0) {
                 if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
@@ -13698,6 +13736,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
                         detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
+                    } else if (position == saragramIdRow) {
+                        detailCell.setTextAndValue(getSaragramProfileIdText(), org.telegram.saragram.SaragramStrings.get("profile_id_label"), false);
                     } else if (position == noteRow) {
                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
                         if (userInfo == null) return;
@@ -14546,7 +14586,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
+            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == saragramIdRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -15876,6 +15916,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, userInfoRow, sparseIntArray);
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
+            put(++pointer, saragramIdRow, sparseIntArray);
             put(++pointer, notificationsDividerRow, sparseIntArray);
             put(++pointer, reportDividerRow, sparseIntArray);
             put(++pointer, notificationsRow, sparseIntArray);

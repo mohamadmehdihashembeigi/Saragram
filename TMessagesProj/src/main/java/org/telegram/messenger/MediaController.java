@@ -2080,6 +2080,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             return;
         }
         if (event.sensor.getType() == Sensor.TYPE_PROXIMITY) {
+            if (org.telegram.saragram.SaragramConfig.isDisableProximitySensor() && !isRecordingAudio()) {
+                proximityTouched = false;
+                return;
+            }
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("proximity changed to " + event.values[0] + " max value = " + event.sensor.getMaximumRange());
             }
@@ -2420,6 +2424,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
     public void startRaiseToEarSensors(ChatActivity chatActivity) {
         if (chatActivity == null || accelerometerSensor == null && (gravitySensor == null || linearAcceleration == null) || proximitySensor == null) {
+            return;
+        }
+        if (org.telegram.saragram.SaragramConfig.isDisableProximitySensor() && !SharedConfig.enabledRaiseTo(false)) {
             return;
         }
         if (!SharedConfig.enabledRaiseTo(false) && (playingMessageObject == null || !playingMessageObject.isVoice() && !playingMessageObject.isRoundVideo())) {

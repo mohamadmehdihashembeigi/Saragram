@@ -16727,17 +16727,29 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     return;
                 }
-                if (stickersExpanded) {
-                    if (searchingType != 0) {
-                        setSearchingTypeInternal(0, true);
-                        emojiView.closeSearch(true, MessageObject.getStickerSetId(sticker));
-                        emojiView.hideSearchKeyboard();
+                Runnable sendStickerAction = () -> {
+                    if (stickersExpanded) {
+                        if (searchingType != 0) {
+                            setSearchingTypeInternal(0, true);
+                            emojiView.closeSearch(true, MessageObject.getStickerSetId(sticker));
+                            emojiView.hideSearchKeyboard();
+                        }
+                        setStickersExpanded(false, true, false);
                     }
-                    setStickersExpanded(false, true, false);
-                }
-                ChatActivityEnterView.this.onStickerSelected(sticker, query, parent, sendAnimationData, false, notify, scheduleDate, 0);
-                if (DialogObject.isEncryptedDialog(dialog_id) && MessageObject.isGifDocument(sticker)) {
-                    accountInstance.getMessagesController().saveGif(parent, sticker);
+                    ChatActivityEnterView.this.onStickerSelected(sticker, query, parent, sendAnimationData, false, notify, scheduleDate, 0);
+                    if (DialogObject.isEncryptedDialog(dialog_id) && MessageObject.isGifDocument(sticker)) {
+                        accountInstance.getMessagesController().saveGif(parent, sticker);
+                    }
+                };
+                if (org.telegram.saragram.SaragramConfig.isConfirmBeforeStickerGif() && parentActivity != null) {
+                    AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
+                    builder.setTitle(org.telegram.saragram.SaragramStrings.get("confirm_sticker_title"));
+                    builder.setMessage(org.telegram.saragram.SaragramStrings.get("confirm_sticker_msg"));
+                    builder.setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> sendStickerAction.run());
+                    builder.setNegativeButton(org.telegram.saragram.SaragramStrings.get("cancel"), null);
+                    builder.show();
+                } else {
+                    sendStickerAction.run();
                 }
             }
 
@@ -17115,8 +17127,20 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 delegate.onMessageSend(null, notify, scheduleDate, 0, 0);
                             }
                         };
-                        if (!showConfirmAlert(runnable)) {
-                            runnable.run();
+                        Runnable confirmThenRun = () -> {
+                            if (org.telegram.saragram.SaragramConfig.isConfirmBeforeStickerGif() && parentActivity != null) {
+                                AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
+                                builder.setTitle(org.telegram.saragram.SaragramStrings.get("confirm_gif_title"));
+                                builder.setMessage(org.telegram.saragram.SaragramStrings.get("confirm_gif_msg"));
+                                builder.setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> runnable.run());
+                                builder.setNegativeButton(org.telegram.saragram.SaragramStrings.get("cancel"), null);
+                                builder.show();
+                            } else {
+                                runnable.run();
+                            }
+                        };
+                        if (!showConfirmAlert(confirmThenRun)) {
+                            confirmThenRun.run();
                         }
                     });
                 }

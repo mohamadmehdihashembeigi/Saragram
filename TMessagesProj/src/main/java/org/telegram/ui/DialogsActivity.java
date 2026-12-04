@@ -12691,6 +12691,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             onlySelfStories = getStoriesController().hasOnlySelfStories();
         }
 
+        if (org.telegram.saragram.SaragramConfig.isHideStories()) {
+            onlySelfStories = false;
+            newVisibility = false;
+        }
+
         hasOnlySlefStories = onlySelfStories;
 
         boolean oldStoriesCellVisibility = dialogStoriesCellVisible;

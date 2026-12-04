@@ -103,23 +103,43 @@ public class VoIPHelper {
 			return;
 		}
 
-		if (Build.VERSION.SDK_INT >= 23) {
-			int code;
-			ArrayList<String> permissions = new ArrayList<>();
-			if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-				permissions.add(Manifest.permission.RECORD_AUDIO);
-			}
-			if (videoCall && activity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-				permissions.add(Manifest.permission.CAMERA);
-			}
-			if (permissions.isEmpty()) {
-				initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
+		Runnable proceed = () -> {
+			if (Build.VERSION.SDK_INT >= 23) {
+				int code;
+				ArrayList<String> permissions = new ArrayList<>();
+				if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+					permissions.add(Manifest.permission.RECORD_AUDIO);
+				}
+				if (videoCall && activity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+					permissions.add(Manifest.permission.CAMERA);
+				}
+				if (permissions.isEmpty()) {
+					initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
+				} else {
+					activity.requestPermissions(permissions.toArray(new String[0]), videoCall ? 102 : 101);
+				}
 			} else {
-				activity.requestPermissions(permissions.toArray(new String[0]), videoCall ? 102 : 101);
+				initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
 			}
-		} else {
-			initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
+		};
+
+		if (org.telegram.saragram.SaragramConfig.isConfirmBeforeCall() && activity != null) {
+			String targetName = user != null ? org.telegram.messenger.UserObject.getUserName(user) : "";
+			String msgKey = videoCall ? "confirm_video_call_msg_fmt" : "confirm_call_msg_fmt";
+			try {
+				new AlertDialog.Builder(activity)
+						.setTitle(org.telegram.saragram.SaragramStrings.get("confirm_call_title"))
+						.setMessage(org.telegram.saragram.SaragramStrings.format(msgKey, targetName))
+						.setPositiveButton(org.telegram.saragram.SaragramStrings.get("call_action"), (d, w) -> proceed.run())
+						.setNegativeButton(org.telegram.saragram.SaragramStrings.get("cancel"), null)
+						.show();
+			} catch (Exception e) {
+				FileLog.e(e);
+				proceed.run();
+			}
+			return;
 		}
+		proceed.run();
 	}
 
 	public static void startCall(TLRPC.Chat chat, TLRPC.InputPeer peer, String hash, boolean createCall, Activity activity, BaseFragment fragment, AccountInstance accountInstance) {
@@ -146,6 +166,22 @@ public class VoIPHelper {
 				bldr.show();
 			} catch (Exception e) {
 				FileLog.e(e);
+			}
+			return;
+		}
+
+		if (org.telegram.saragram.SaragramConfig.isConfirmBeforeCall()) {
+			String chatName = chat != null && chat.title != null ? chat.title : "";
+			try {
+				new AlertDialog.Builder(activity)
+						.setTitle(org.telegram.saragram.SaragramStrings.get("confirm_call_title"))
+						.setMessage(org.telegram.saragram.SaragramStrings.format("confirm_group_call_msg_fmt", chatName))
+						.setPositiveButton(org.telegram.saragram.SaragramStrings.get("call_action"), (d, w) -> initiateCall(null, chat, hash, false, false, createCall, checkJoiner, activity, fragment, accountInstance))
+						.setNegativeButton(org.telegram.saragram.SaragramStrings.get("cancel"), null)
+						.show();
+			} catch (Exception e) {
+				FileLog.e(e);
+				initiateCall(null, chat, hash, false, false, createCall, checkJoiner, activity, fragment, accountInstance);
 			}
 			return;
 		}

@@ -2499,6 +2499,22 @@ public class AndroidUtilities {
     }
 
     public static Typeface getTypeface(String assetPath) {
+        if (org.telegram.saragram.SaragramConfig.isUseSystemFont()) {
+            String path = assetPath == null ? "" : assetPath.toLowerCase(Locale.US);
+            if (path.contains("rmono") || path.contains("mono")) {
+                return Typeface.MONOSPACE;
+            }
+            boolean bold = path.contains("medium") || path.contains("bold");
+            boolean italic = path.contains("italic");
+            if (bold && italic) {
+                return Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC);
+            } else if (bold) {
+                return Typeface.DEFAULT_BOLD;
+            } else if (italic) {
+                return Typeface.create(Typeface.DEFAULT, Typeface.ITALIC);
+            }
+            return Typeface.DEFAULT;
+        }
         synchronized (typefaceCache) {
             if (!typefaceCache.containsKey(assetPath)) {
                 try {
