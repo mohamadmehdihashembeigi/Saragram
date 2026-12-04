@@ -960,6 +960,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private Runnable onUserLeaveHintListener = this::onUserLeaveHint;
 
     private float currentVideoSpeed;
+    private int saragramGestureMode = 0;
+    private float saragramGestureStartY = 0f;
+    private float saragramGestureStartVal = 0f;
+    private android.widget.Toast saragramGestureToast;
 
     private long lastPhotoSetTime;
 
@@ -14212,9 +14216,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         if (messageObject != null) {
             SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("playback_speed", Activity.MODE_PRIVATE);
-            currentVideoSpeed = preferences.getFloat("speed" + messageObject.getDialogId() + "_" + messageObject.getId(), 1.0f);
+            float defaultSpd = org.telegram.saragram.SaragramConfig.isRememberVideoSpeed()
+                    ? org.telegram.saragram.SaragramConfig.getSavedVideoSpeed()
+                    : 1.0f;
+            currentVideoSpeed = preferences.getFloat("speed" + messageObject.getDialogId() + "_" + messageObject.getId(), defaultSpd);
         } else {
-            currentVideoSpeed = 1.0f;
+            currentVideoSpeed = org.telegram.saragram.SaragramConfig.isRememberVideoSpeed()
+                    ? org.telegram.saragram.SaragramConfig.getSavedVideoSpeed()
+                    : 1.0f;
         }
         setMenuItemIcon(false, true);
 
@@ -19202,6 +19211,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         dragY = moveStartY = ev.getY();
                         draggingDown = false;
                         canDragDown = true;
+                        saragramGestureMode = 0;
                         if (velocityTracker != null) {
                             velocityTracker.clear();
                         }
@@ -19277,6 +19287,51 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         return true;
                     }
                 }
+                if (saragramGestureMode != 0) {
+                    float delta = (saragramGestureStartY - ev.getY()) / Math.max(dp(220), getContainerViewHeight() * 0.45f);
+                    if (saragramGestureMode == 1 && parentActivity != null && parentActivity.getWindow() != null) {
+                        float b = Math.max(0.02f, Math.min(1.0f, saragramGestureStartVal + delta));
+                        WindowManager.LayoutParams wlp = parentActivity.getWindow().getAttributes();
+                        wlp.screenBrightness = b;
+                        parentActivity.getWindow().setAttributes(wlp);
+                        showSaragramGestureHint(org.telegram.saragram.SaragramStrings.format("gesture_brightness_fmt", Math.round(b * 100f)));
+                    } else if (saragramGestureMode == 2 && activityContext != null) {
+                        AudioManager am = (AudioManager) activityContext.getSystemService(Context.AUDIO_SERVICE);
+                        if (am != null) {
+                            int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                            int targetVol = Math.max(0, Math.min(maxVol, Math.round(saragramGestureStartVal + delta * maxVol)));
+                            am.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, AudioManager.FLAG_SHOW_UI);
+                        }
+                    }
+                    return true;
+                }
+                if (org.telegram.saragram.SaragramConfig.isVideoSwipeGestures()
+                        && videoPlayer != null
+                        && scale == 1f
+                        && currentEditMode == EDIT_MODE_NONE
+                        && !draggingDown
+                        && !moving
+                        && dy >= dp(24)
+                        && dy > dx * 1.5f) {
+                    int cw = getContainerViewWidth();
+                    if (cw > 0 && moveStartX < cw * 0.33f && parentActivity != null && parentActivity.getWindow() != null) {
+                        saragramGestureMode = 1;
+                        saragramGestureStartY = ev.getY();
+                        float curB = parentActivity.getWindow().getAttributes().screenBrightness;
+                        saragramGestureStartVal = curB >= 0f ? curB : 0.5f;
+                        canDragDown = false;
+                        return true;
+                    } else if (cw > 0 && moveStartX > cw * 0.67f && activityContext != null) {
+                        AudioManager am = (AudioManager) activityContext.getSystemService(Context.AUDIO_SERVICE);
+                        if (am != null) {
+                            saragramGestureMode = 2;
+                            saragramGestureStartY = ev.getY();
+                            saragramGestureStartVal = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                            canDragDown = false;
+                            return true;
+                        }
+                    }
+                }
                 if (placeProvider.canScrollAway() && currentEditMode == EDIT_MODE_NONE && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER && canDragDown && !draggingDown && scale == 1 && dy >= dp(30) && dy / 2 > dx) {
                     draggingDown = true;
                     hidePressedDrawables();
@@ -19341,6 +19396,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         } else if (ev.getActionMasked() == MotionEvent.ACTION_CANCEL || ev.getActionMasked() == MotionEvent.ACTION_UP || ev.getActionMasked() == MotionEvent.ACTION_POINTER_UP) {
             hidePressedDrawables();
             AndroidUtilities.cancelRunOnUIThread(longPressRunnable);
+            if (saragramGestureMode != 0) {
+                saragramGestureMode = 0;
+                return true;
+            }
             if (paintViewTouched == 1) {
                 if (photoPaintView != null) {
                     View v = photoPaintView.getView();
@@ -19367,7 +19426,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             maskPaintViewTouched = 0;
             if (zooming) {
                 invalidCoords = true;
-                float maxScale = sendPhotoType == SELECT_TYPE_STICKER ? 10.0f : 3.0f;
+                float maxScale = (sendPhotoType == SELECT_TYPE_STICKER || org.telegram.saragram.SaragramConfig.isUnlimitedPhotoZoom()) ? 10.0f : 3.0f;
                 float minScale = sendPhotoType == SELECT_TYPE_STICKER ? 0.33f : 1f;
                 if (scale < minScale) {
                     updateMinMax(minScale);
@@ -23373,9 +23432,26 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         });
     }
 
+    private void showSaragramGestureHint(String text) {
+        if (activityContext == null) {
+            return;
+        }
+        try {
+            if (saragramGestureToast != null) {
+                saragramGestureToast.cancel();
+            }
+            saragramGestureToast = android.widget.Toast.makeText(activityContext, text, android.widget.Toast.LENGTH_SHORT);
+            saragramGestureToast.show();
+        } catch (Throwable ignore) {
+        }
+    }
+
     private void chooseSpeed(float speed, boolean isFinal, boolean closeMenu) {
         if (speed != currentVideoSpeed) {
             currentVideoSpeed = speed;
+            if (org.telegram.saragram.SaragramConfig.isRememberVideoSpeed()) {
+                org.telegram.saragram.SaragramConfig.setSavedVideoSpeed(speed);
+            }
             if (currentMessageObject != null) {
                 SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("playback_speed", Activity.MODE_PRIVATE);
                 if (Math.abs(currentVideoSpeed - 1.0f) < 0.001f) {

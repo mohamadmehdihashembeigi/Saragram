@@ -312,6 +312,78 @@ public final class SaragramStrings {
         put("vc_echo", "اکو / سالن", "Echo / Hall");
         put("vc_radio", "رادیو / تلفن", "Radio / Phone");
         put("vc_selected_fmt", "تغییر صدا: %s", "Voice Changer: %s");
+
+        // Phase 6 Studio Voice Quality & 20 New Features
+        put("voice_quality", "کیفیت ضبط ویس", "Voice recording quality");
+        put("vq_standard", "عادی (30 kbps)", "Standard (30 kbps)");
+        put("vq_hd", "باکیفیت (64 kbps)", "HD (64 kbps)");
+        put("vq_studio", "استودیویی (96 kbps)", "Studio (96 kbps)");
+        put("clean_mic_source", "ضبط شفاف میکروفون (بدون فیلتر خفه‌کننده)", "Clean microphone capture");
+        put("voice_noise_suppression", "حذف نویز هوشمند (RNNoise)", "Noise suppression (RNNoise)");
+        put("use_legacy_voice_recorder", "استفاده از موتور ضبط کلاسیک ویس", "Use classic voice recorder");
+
+        put("qr_login_btn", "ورود سریع با کد QR", "Log in with QR Code");
+        put("qr_login_title", "ورود با کد QR", "QR Code Login");
+        put("qr_login_loading", "در حال ساخت کد QR...", "Generating QR code...");
+        put("qr_login_hint", "در دستگاه دیگر (گوشی یا کامپیوتر) وارد تنظیمات ← دستگاه‌ها ← اتصال دستگاه جدید شوید و این کد را اسکن کنید.", "On another logged-in device, open Settings > Devices > Link Desktop Device and scan this code.");
+        put("qr_login_2fa_note", "رمز دوم (تأیید دو مرحله‌ای) فعال است؛ لطفاً با شماره وارد شوید.", "Two-step password is enabled; please sign in using your phone number.");
+        put("qr_login_failed", "ساخت کد QR ناموفق بود. اتصال اینترنت یا پروکسی را بررسی کنید.", "Failed to generate QR code. Check connection or proxy.");
+        put("login_app_code_tip", "نکته: کد ورود به پیام‌های تلگرام شما در دستگاه یا نسخه دیگر ارسال شده است.", "Note: The code was sent to your Telegram messages on another active session.");
+
+        put("show_mention_all", "گزینه «منشن همه (@all)» در گروه‌ها", "\"Mention all (@all)\" in group menu");
+        put("mention_all_action", "منشن همه اعضا (@all)", "Mention all (@all)");
+        put("mention_all_no_members", "لیست اعضای گروه هنوز بارگذاری نشده است", "Group members list is not loaded yet");
+        put("mention_all_inserted_fmt", "%d عضو در کادر پیام منشن شدند", "Inserted mentions for %d members");
+
+        put("enable_profile_notes", "یادداشت شخصی محلی در پروفایل چت‌ها", "Local private notes in profiles");
+        put("profile_note_label", "یادداشت شخصی", "Personal Note");
+        put("profile_note_empty", "افزودن یادداشت...", "Add a note...");
+        put("profile_note_hint", "یادداشت خصوصی (فقط روی گوشی شما ذخیره می‌شود)", "Private note (stored locally on your device)");
+        put("profile_note_saved", "یادداشت ذخیره شد", "Note saved");
+
+        put("remember_video_speed", "حفظ سرعت پخش ویدیو برای ویدیوهای بعدی", "Remember video playback speed");
+        put("video_swipe_gestures", "تنظیم نور و صدا با کشیدن روی صفحه ویدیو", "Swipe for brightness & volume on videos");
+        put("gesture_brightness_fmt", "روشنایی: %d%%", "Brightness: %d%%");
+        put("gesture_volume_fmt", "صدا: %d%%", "Volume: %d%%");
+
+        put("disable_swipe_reply", "غیرفعال کردن کشیدن پیام برای پاسخ", "Disable swipe to reply");
+        put("disable_haptic_feedback", "غیرفعال کردن لرزش و ویبره دکمه‌ها", "Disable haptic vibration");
+
+        put("show_jump_msg_id", "گزینه «پرش به شماره پیام» در منوی چت", "\"Jump to message ID\" in chat menu");
+        put("jump_msg_id_action", "پرش به شماره پیام", "Jump to message ID");
+        put("jump_msg_id_hint", "شماره پیام (مثلاً 1250)", "Message ID (e.g. 1250)");
+        put("jump_action", "برو", "Go");
+
+        put("hide_join_leave_msgs", "مخفی کردن پیام‌های عضویت و خروج در گروه‌ها", "Hide join & leave messages in groups");
+        put("show_save_voice_downloads", "گزینه «ذخیره ویس/ویدیومسیج در Downloads»", "\"Save voice/video note\" in menu");
+        put("save_voice_action", "ذخیره در Downloads", "Save to Downloads");
+        put("save_voice_not_downloaded", "ابتدا ویس یا ویدیومسیج را دانلود کنید", "Please download the voice/video note first");
+        put("save_voice_done_fmt", "ذخیره شد: %s", "Saved: %s");
+        put("save_voice_failed", "ذخیره فایل ناموفق بود", "Failed to save file");
+
+        put("hide_keyboard_on_scroll", "مخفی کردن خودکار کیبورد هنگام اسکرول چت", "Hide keyboard when scrolling chat");
+        put("confirm_external_links", "تأیید و نمایش دامنه قبل از باز کردن لینک خارجی", "Confirm external links (anti-phishing)");
+        put("confirm_link_title", "باز کردن لینک خارجی", "Open External Link");
+        put("confirm_link_msg_fmt", "دامنه: %s\n\nآدرس کامل:\n%s", "Domain: %s\n\nFull URL:\n%s");
+        put("open_link_action", "باز کردن", "Open");
+
+        put("unlimited_photo_zoom", "زوم نامحدود عکس‌ها (تا ۱۰ برابر)", "Unlimited photo zoom (up to 10x)");
+        put("show_weekday_dates", "نمایش نام روز هفته در تاریخ جداکننده چت‌ها", "Show weekday in chat date headers");
+        put("always_show_proxy_icon", "نمایش دائمی آیکون پروکسی در نوار بالا", "Always show proxy icon in header");
+
+        put("sticker_size", "اندازه استیکرها در چت", "Sticker size in chats");
+        put("sticker_size_normal", "عادی (۱۰۰٪)", "Normal (100%)");
+        put("sticker_size_medium", "متوسط (۷۸٪)", "Medium (78%)");
+        put("sticker_size_small", "کوچک (۶۰٪)", "Small (60%)");
+        put("disable_big_emojis", "غیرفعال کردن بزرگ‌نمایی ایموجی‌های تکی", "Disable big single emojis");
+        put("hide_similar_channels", "مخفی کردن باکس «کانال‌های مشابه»", "Hide \"Similar Channels\" box");
+        put("disable_video_gif_autoplay", "توقف پخش خودکار ویدیوها و گیف‌ها", "Disable video & GIF autoplay");
+
+        put("quick_cache_clean", "پاکسازی سریع کش", "Quick cache cleaner");
+        put("cache_calculating", "در حال محاسبه...", "Calculating...");
+        put("cache_clean_confirm_fmt", "حدود %s فایل کش موقت پاک شود؟ (پیام‌ها و حساب کاربری شما دست نمی‌خورند.)", "Clear approximately %s of temporary cache? (Your messages and accounts remain intact.)");
+        put("cache_clean_done_fmt", "%s فضای خالی آزاد شد", "Freed %s of storage");
+        put("cache_already_clean", "کش برنامه خالی است", "Cache is already clean");
     }
 
     private SaragramStrings() {

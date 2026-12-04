@@ -363,6 +363,8 @@ public class Browser {
         openUrl(context, uri, _allowCustom, tryTelegraph, forceNotInternalForApps, inCaseLoading, browser, allowIntent, allowInAppBrowser, forceRequest, false);
     }
 
+    private static volatile String saragramConfirmedUrl;
+
     public static void openUrl(final Context context, Uri uri, boolean _allowCustom, boolean tryTelegraph, boolean forceNotInternalForApps, Progress inCaseLoading, String browser, boolean allowIntent, boolean allowInAppBrowser, boolean forceRequest, boolean keepWebAuthTokens) {
         if (context == null || uri == null) {
             return;
@@ -377,6 +379,33 @@ public class Browser {
         final int currentAccount = UserConfig.selectedAccount;
         boolean[] forceBrowser = new boolean[]{false};
         boolean internalUri = isInternalUri(uri, forceBrowser);
+        if (!internalUri && uri != null && org.telegram.saragram.SaragramConfig.isConfirmExternalLinks()) {
+            String extSchemeCheck = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+            String rawUrlStr = uri.toString();
+            if (("http".equals(extSchemeCheck) || "https".equals(extSchemeCheck)) && !rawUrlStr.equals(saragramConfirmedUrl)) {
+                final Uri fUri = uri;
+                final boolean fAllowCustom = _allowCustom;
+                final boolean fTryTelegraph = tryTelegraph;
+                final boolean fForceNotInternal = forceNotInternalForApps;
+                final Progress fLoading = inCaseLoading;
+                final String fBrowser = browser;
+                final boolean fAllowIntent = allowIntent;
+                final boolean fAllowInApp = allowInAppBrowser;
+                final boolean fForceReq = forceRequest;
+                final boolean fKeepTokens = keepWebAuthTokens;
+                boolean shown = org.telegram.saragram.SaragramLinkConfirmHelper.showIfNeeded(context, fUri, () -> {
+                    saragramConfirmedUrl = rawUrlStr;
+                    try {
+                        openUrl(context, fUri, fAllowCustom, fTryTelegraph, fForceNotInternal, fLoading, fBrowser, fAllowIntent, fAllowInApp, fForceReq, fKeepTokens);
+                    } finally {
+                        saragramConfirmedUrl = null;
+                    }
+                });
+                if (shown) {
+                    return;
+                }
+            }
+        }
         if (org.telegram.saragram.SaragramConfig.isOpenLinksExternal() && !internalUri && uri != null) {
             String extScheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
             if ("http".equals(extScheme) || "https".equals(extScheme)) {

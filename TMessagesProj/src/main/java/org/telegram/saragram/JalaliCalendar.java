@@ -19,6 +19,14 @@ public final class JalaliCalendar {
             "Dey", "Bahman", "Esfand"
     };
 
+    private static final String[] WEEKDAYS_FA = {
+            "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه"
+    };
+
+    private static final String[] WEEKDAYS_EN = {
+            "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+    };
+
     private JalaliCalendar() {
     }
 
@@ -93,11 +101,23 @@ public final class JalaliCalendar {
         return SaragramStrings.isPersian() ? SaragramStrings.toPersianDigits(text) : text;
     }
 
+    public static String formatWeekday(long millis) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(millis);
+        int dow = cal.get(Calendar.DAY_OF_WEEK); // 1=Sun .. 7=Sat
+        int idx = Math.max(0, Math.min(6, dow - 1));
+        return SaragramStrings.isPersian() ? WEEKDAYS_FA[idx] : WEEKDAYS_EN[idx];
+    }
+
     public static String formatDateChat(long millis, boolean checkYear) {
         long now = System.currentTimeMillis();
         boolean samePeriod = checkYear
                 ? isSameJalaliYear(now, millis)
                 : Math.abs(now - millis) < 31536000000L && isSameJalaliYear(now, millis);
-        return samePeriod ? formatDayMonth(millis) : formatFullDate(millis);
+        String base = samePeriod ? formatDayMonth(millis) : formatFullDate(millis);
+        if (SaragramConfig.isShowWeekdayInDates()) {
+            return formatWeekday(millis) + " " + base;
+        }
+        return base;
     }
 }

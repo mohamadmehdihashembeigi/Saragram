@@ -213,6 +213,10 @@ public class LiteMode {
                 && (flag & (FLAG_CHAT_BLUR | FLAG_LIQUID_GLASS)) != 0) {
             return false;
         }
+        if (org.telegram.saragram.SaragramConfig.isDisableVideoGifAutoplay()
+                && (flag & (FLAG_AUTOPLAY_VIDEOS | FLAG_AUTOPLAY_GIFS)) != 0) {
+            return false;
+        }
         if (flag == FLAG_CHAT_FORUM_TWOCOLUMN && AndroidUtilities.isTablet()) {
             // always enabled for tablets
             return true;

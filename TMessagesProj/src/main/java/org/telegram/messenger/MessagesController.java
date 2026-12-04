@@ -22062,6 +22062,9 @@ public class MessagesController extends BaseController implements NotificationCe
         public int more;
 
         public static boolean hasRecommendations(ChannelRecommendations rec) {
+            if (org.telegram.saragram.SaragramConfig.isHideSimilarChannels()) {
+                return false;
+            }
             return rec != null && !rec.chats.isEmpty();
         }
 
@@ -22079,6 +22082,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public ChannelRecommendations getChannelRecommendations(long dialogId) {
+        if (org.telegram.saragram.SaragramConfig.isHideSimilarChannels()) {
+            return null;
+        }
         if (cachedChannelRecommendations == null) {
             cachedChannelRecommendations = new HashMap<>();
         }

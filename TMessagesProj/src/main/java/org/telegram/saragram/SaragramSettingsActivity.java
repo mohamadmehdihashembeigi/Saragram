@@ -6,9 +6,11 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.browser.Browser;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
@@ -29,6 +31,10 @@ public class SaragramSettingsActivity extends UniversalFragment {
 
     private static final int ID_BACKUP_EXPORT = 30;
     private static final int ID_BACKUP_IMPORT = 31;
+    private static final int ID_QUICK_CACHE_CLEAN = 32;
+
+    private long cachedSizeBytes = -1L;
+    private boolean cleaningCache = false;
 
     private static final int ID_AUTO_CHECK_UPDATES = 40;
     private static final int ID_CHECK_UPDATES_NOW = 41;
@@ -52,9 +58,22 @@ public class SaragramSettingsActivity extends UniversalFragment {
     @Override
     public void onResume() {
         super.onResume();
+        refreshCacheSize();
         if (listView != null && listView.adapter != null) {
             listView.adapter.update(false);
         }
+    }
+
+    private void refreshCacheSize() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        SaragramCacheCleaner.computeCacheSizeAsync(getParentActivity(), bytes -> {
+            cachedSizeBytes = bytes;
+            if (listView != null && listView.adapter != null) {
+                listView.adapter.update(true);
+            }
+        });
     }
 
     @Override
@@ -82,6 +101,10 @@ public class SaragramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(SaragramStrings.get("sec_categories_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_backup")));
+        String cacheVal = (cachedSizeBytes < 0 || cleaningCache)
+                ? SaragramStrings.get("cache_calculating")
+                : AndroidUtilities.formatFileSize(cachedSizeBytes);
+        items.add(UItem.asButton(ID_QUICK_CACHE_CLEAN, SaragramStrings.get("quick_cache_clean"), cacheVal));
         items.add(UItem.asButton(ID_BACKUP_EXPORT, SaragramStrings.get("backup_export")));
         items.add(UItem.asButton(ID_BACKUP_IMPORT, SaragramStrings.get("backup_import")));
 
@@ -118,6 +141,9 @@ public class SaragramSettingsActivity extends UniversalFragment {
             case ID_BACKUP_IMPORT:
                 launchBackupImport();
                 return;
+            case ID_QUICK_CACHE_CLEAN:
+                confirmAndCleanCache();
+                return;
             case ID_AUTO_CHECK_UPDATES:
                 SaragramConfig.setAutoCheckUpdatesEnabled(!SaragramConfig.isAutoCheckUpdatesEnabled());
                 listView.adapter.update(true);
@@ -136,6 +162,40 @@ public class SaragramSettingsActivity extends UniversalFragment {
             default:
                 return;
         }
+    }
+
+    private void confirmAndCleanCache() {
+        if (getParentActivity() == null || cleaningCache) {
+            return;
+        }
+        if (cachedSizeBytes == 0L) {
+            BulletinFactory.of(this).createSimpleBulletin(
+                    org.telegram.messenger.R.raw.contact_check,
+                    SaragramStrings.get("cache_already_clean")
+            ).show();
+            return;
+        }
+        String sizeStr = cachedSizeBytes > 0 ? AndroidUtilities.formatFileSize(cachedSizeBytes) : "...";
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("quick_cache_clean"));
+        builder.setMessage(SaragramStrings.format("cache_clean_confirm_fmt", sizeStr));
+        builder.setPositiveButton(SaragramStrings.get("clear"), (d, w) -> {
+            cleaningCache = true;
+            if (listView != null && listView.adapter != null) {
+                listView.adapter.update(true);
+            }
+            SaragramCacheCleaner.clearCacheAsync(getParentActivity(), freed -> {
+                cleaningCache = false;
+                refreshCacheSize();
+                String msg = freed > 0
+                        ? SaragramStrings.format("cache_clean_done_fmt", AndroidUtilities.formatFileSize(freed))
+                        : SaragramStrings.get("cache_already_clean");
+                BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, msg).show();
+                SaragramAccessibility.announce(msg);
+            });
+        });
+        builder.setNegativeButton(SaragramStrings.get("cancel"), null);
+        showDialog(builder.create());
     }
 
     private void launchBackupExport() {

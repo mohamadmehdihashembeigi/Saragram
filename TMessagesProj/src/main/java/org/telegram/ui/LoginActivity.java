@@ -2538,6 +2538,23 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 });
             }
 
+            if (activityMode == MODE_LOGIN) {
+                TextView qrLoginBtn = new TextView(context);
+                qrLoginBtn.setText(org.telegram.saragram.SaragramStrings.get("qr_login_btn"));
+                qrLoginBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                qrLoginBtn.setTypeface(AndroidUtilities.bold());
+                qrLoginBtn.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
+                qrLoginBtn.setGravity(Gravity.CENTER);
+                qrLoginBtn.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(10), AndroidUtilities.dp(16), AndroidUtilities.dp(10));
+                qrLoginBtn.setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector), 2));
+                qrLoginBtn.setOnClickListener(v -> org.telegram.saragram.SaragramQrLoginHelper.showQrLoginDialog(
+                        LoginActivity.this,
+                        currentAccount,
+                        auth -> onAuthSuccess(auth)
+                ));
+                addView(qrLoginBtn, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 16, 12, 16, 4));
+            }
+
             if (bottomMargin > 0 && !AndroidUtilities.isSmallScreen()) {
                 Space bottomSpacer = new Space(context);
                 bottomSpacer.setMinimumHeight(AndroidUtilities.dp(bottomMargin));
@@ -4650,7 +4667,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 str = spanned;
             } else {
                 if (currentType == AUTH_TYPE_MESSAGE) {
-                    str = AndroidUtilities.replaceTags(LocaleController.formatString("SentAppCodeWithPhone", R.string.SentAppCodeWithPhone, LocaleController.addNbsp(number)));
+                    CharSequence baseCodeText = AndroidUtilities.replaceTags(LocaleController.formatString("SentAppCodeWithPhone", R.string.SentAppCodeWithPhone, LocaleController.addNbsp(number)));
+                    str = TextUtils.concat(baseCodeText, "\n\n", org.telegram.saragram.SaragramStrings.get("login_app_code_tip"));
                 } else if (currentType == AUTH_TYPE_SMS) {
                     str = AndroidUtilities.replaceTags(LocaleController.formatString("SentSmsCode", R.string.SentSmsCode, LocaleController.addNbsp(number)));
                 } else if (currentType == AUTH_TYPE_FLASH_CALL) {

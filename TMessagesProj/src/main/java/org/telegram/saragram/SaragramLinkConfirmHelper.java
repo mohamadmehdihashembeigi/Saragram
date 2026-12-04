@@ -1,0 +1,49 @@
+package org.telegram.saragram;
+
+import android.app.Activity;
+import android.content.Context;
+import android.net.Uri;
+import android.text.TextUtils;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.ui.ActionBar.AlertDialog;
+
+public final class SaragramLinkConfirmHelper {
+
+    private SaragramLinkConfirmHelper() {
+    }
+
+    public static boolean showIfNeeded(Context context, Uri uri, Runnable onProceed) {
+        if (!SaragramConfig.isConfirmExternalLinks() || context == null || uri == null || onProceed == null) {
+            return false;
+        }
+        if (!(context instanceof Activity)) {
+            return false;
+        }
+        Activity act = (Activity) context;
+        if (act.isFinishing()) {
+            return false;
+        }
+        String host = uri.getHost();
+        String fullUrl = uri.toString();
+        String msg = !TextUtils.isEmpty(host)
+                ? SaragramStrings.format("confirm_link_msg_fmt", host, fullUrl)
+                : fullUrl;
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(act);
+        builder.setTitle(SaragramStrings.get("confirm_link_title"));
+        builder.setMessage(msg);
+        builder.setPositiveButton(SaragramStrings.get("open_link_action"), (d, w) -> onProceed.run());
+        builder.setNeutralButton(SaragramStrings.get("copy_action"), (d, w) -> {
+            AndroidUtilities.addToClipboard(fullUrl);
+            SaragramAccessibility.announce(SaragramStrings.get("profile_id_copied"));
+        });
+        builder.setNegativeButton(SaragramStrings.get("cancel"), null);
+        try {
+            builder.show();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

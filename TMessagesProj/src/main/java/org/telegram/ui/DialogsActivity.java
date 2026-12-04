@@ -513,6 +513,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuItem doneItem;
     private ProxyDrawable proxyDrawable;
     private ActionBarMenuSubItem proxyMenuSubItem;
+    private ActionBarMenuItem saragramProxyHeaderItem;
+    private ProxyDrawable saragramHeaderProxyDrawable;
     private HintView2 storyHint;
     private HintView2 storyPremiumHint;
     private boolean canShowStoryHint;
@@ -3220,6 +3222,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
             passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
+
+            saragramHeaderProxyDrawable = new ProxyDrawable(context);
+            saragramProxyHeaderItem = menu.addItem(-48, saragramHeaderProxyDrawable);
+            saragramProxyHeaderItem.setContentDescription(getString(R.string.ProxySettings));
+            saragramProxyHeaderItem.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
+            saragramProxyHeaderItem.setOnLongClickListener(v -> {
+                presentFragment(new org.telegram.saragram.SaragramProxySettingsActivity());
+                return true;
+            });
+            saragramProxyHeaderItem.setVisibility(org.telegram.saragram.SaragramConfig.isAlwaysShowProxyIcon() ? View.VISIBLE : View.GONE);
 
             downloadsItem = menu.addItem(3, new ColorDrawable(Color.TRANSPARENT));
             downloadsItem.addView(downloadProgressIcon = new DownloadProgressIcon(currentAccount, context));
@@ -10459,6 +10471,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final boolean connected = currentConnectionState == ConnectionsManager.ConnectionStateConnected || currentConnectionState == ConnectionsManager.ConnectionStateUpdating;
         proxyMenuSubItem.setSubtext(getString(proxyEnabled ? (connected ? R.string.MenuProxyConnected : R.string.MenuProxyConnecting) : R.string.MenuProxyDisabled));
         proxyDrawable.setConnected(proxyEnabled, connected, animated);
+        if (saragramProxyHeaderItem != null && saragramHeaderProxyDrawable != null) {
+            saragramProxyHeaderItem.setVisibility(org.telegram.saragram.SaragramConfig.isAlwaysShowProxyIcon() ? View.VISIBLE : View.GONE);
+            saragramHeaderProxyDrawable.setConnected(proxyEnabled, connected, animated);
+        }
     }
 
     private AnimatorSet doneItemAnimator;
@@ -13764,7 +13780,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final String proxyAddress = preferences.getString("proxy_ip", "");
             final boolean proxyEnabled = preferences.getBoolean("proxy_enabled", false);
             final boolean proxyVisible = proxyEnabled && !TextUtils.isEmpty(proxyAddress)
-                    || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty();
+                    || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty()
+                    || org.telegram.saragram.SaragramConfig.isAlwaysShowProxyIcon();
 
             if (proxyVisible) {
                 io.addGap();

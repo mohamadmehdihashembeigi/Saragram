@@ -4418,17 +4418,23 @@ public class ChatActivityEnterView extends FrameLayout implements
                                             .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
                                             .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
                                             .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
-                                                delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, savedEffectId, 0);
-                                                sendButton.setEffect(effectId = 0);
-                                                recordingAudioVideo = false;
-                                                messageTransitionIsRunning = false;
-                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                if (videoToSendMessageObject != null || audioToSendMessageObject != null) {
+                                                    sendMessageInternal(true, 0, 0, 0, false);
+                                                } else {
+                                                    delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, savedEffectId, 0);
+                                                    sendButton.setEffect(effectId = 0);
+                                                    recordingAudioVideo = false;
+                                                    messageTransitionIsRunning = false;
+                                                    updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                }
                                             })
                                             .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
                                                 delegate.needStartRecordVideo(0, false, 0, 0, 0, 0, 0);
                                                 recordingAudioVideo = false;
                                                 messageTransitionIsRunning = false;
+                                                hideRecordedAudioPanel(false);
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                                checkSendButton(true);
                                             })
                                             .show().setCancelable(false);
                                     return true;
@@ -4473,16 +4479,22 @@ public class ChatActivityEnterView extends FrameLayout implements
                                             .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
                                             .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
                                             .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
-                                                MediaController.getInstance().stopRecording(1, true, 0, voiceOnce, 0);
-                                                recordingAudioVideo = false;
-                                                messageTransitionIsRunning = false;
-                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                if (audioToSendMessageObject != null || videoToSendMessageObject != null) {
+                                                    sendMessageInternal(true, 0, 0, 0, false);
+                                                } else {
+                                                    MediaController.getInstance().stopRecording(1, true, 0, voiceOnce, 0);
+                                                    recordingAudioVideo = false;
+                                                    messageTransitionIsRunning = false;
+                                                    updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                }
                                             })
                                             .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
                                                 MediaController.getInstance().stopRecording(0, false, 0, voiceOnce, 0);
                                                 recordingAudioVideo = false;
                                                 messageTransitionIsRunning = false;
+                                                hideRecordedAudioPanel(false);
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                                checkSendButton(true);
                                             })
                                             .show().setCancelable(false);
                                     return true;
@@ -4617,17 +4629,23 @@ public class ChatActivityEnterView extends FrameLayout implements
                                             .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
                                             .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
                                             .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
-                                                delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, savedEffectId, 0);
-                                                sendButton.setEffect(effectId = 0);
-                                                recordingAudioVideo = false;
-                                                messageTransitionIsRunning = false;
-                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                if (videoToSendMessageObject != null || audioToSendMessageObject != null) {
+                                                    sendMessageInternal(true, 0, 0, 0, false);
+                                                } else {
+                                                    delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, savedEffectId, 0);
+                                                    sendButton.setEffect(effectId = 0);
+                                                    recordingAudioVideo = false;
+                                                    messageTransitionIsRunning = false;
+                                                    updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                }
                                             })
                                             .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
                                                 delegate.needStartRecordVideo(0, false, 0, 0, 0, 0, 0);
                                                 recordingAudioVideo = false;
                                                 messageTransitionIsRunning = false;
+                                                hideRecordedAudioPanel(false);
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                                checkSendButton(true);
                                             })
                                             .show().setCancelable(false);
                                     return true;
@@ -4668,16 +4686,22 @@ public class ChatActivityEnterView extends FrameLayout implements
                                             .setTitle(org.telegram.saragram.SaragramStrings.get("confirm_voice_title"))
                                             .setMessage(org.telegram.saragram.SaragramStrings.get("confirm_voice_msg"))
                                             .setPositiveButton(org.telegram.saragram.SaragramStrings.get("send_action"), (d, w) -> {
-                                                MediaController.getInstance().stopRecording(1, true, 0, voiceOnce, 0);
-                                                recordingAudioVideo = false;
-                                                messageTransitionIsRunning = false;
-                                                updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                if (audioToSendMessageObject != null || videoToSendMessageObject != null) {
+                                                    sendMessageInternal(true, 0, 0, 0, false);
+                                                } else {
+                                                    MediaController.getInstance().stopRecording(1, true, 0, voiceOnce, 0);
+                                                    recordingAudioVideo = false;
+                                                    messageTransitionIsRunning = false;
+                                                    updateRecordInterface(RECORD_STATE_SENDING, true);
+                                                }
                                             })
                                             .setNegativeButton(org.telegram.saragram.SaragramStrings.get("discard_action"), (d, w) -> {
                                                 MediaController.getInstance().stopRecording(0, false, 0, voiceOnce, 0);
                                                 recordingAudioVideo = false;
                                                 messageTransitionIsRunning = false;
+                                                hideRecordedAudioPanel(false);
                                                 updateRecordInterface(RECORD_STATE_CANCEL, true);
+                                                checkSendButton(true);
                                             })
                                             .show().setCancelable(false);
                                     return true;

@@ -223,6 +223,8 @@ static int writeOggPage(ogg_page *page, FILE *os) {
 }
 
 const opus_int32 bitrate = 30 * 1024;
+static volatile opus_int32 saragram_opus_bitrate = 96 * 1024;
+static volatile opus_int32 saragram_opus_complexity = 10;
 static const int opus_application = OPUS_APPLICATION_AUDIO;
 const opus_int32 frame_size = 960;
 const int with_cvbr = 1;
@@ -353,8 +355,11 @@ int initRecorder(const char *path, opus_int32 sampleRate) {
     min_bytes = max_frame_bytes = (1275 * 3 + 7) * header.nb_streams;
     _packet = malloc(max_frame_bytes);
     
-    result = opus_encoder_ctl(_encoder, OPUS_SET_BITRATE(bitrate));
-    //result = opus_encoder_ctl(_encoder, OPUS_SET_COMPLEXITY(10));
+    opus_int32 active_bitrate = saragram_opus_bitrate > 0 ? saragram_opus_bitrate : bitrate;
+    result = opus_encoder_ctl(_encoder, OPUS_SET_BITRATE(active_bitrate));
+    if (result == OPUS_OK && saragram_opus_complexity > 0) {
+        opus_encoder_ctl(_encoder, OPUS_SET_COMPLEXITY(saragram_opus_complexity));
+    }
     if (result != OPUS_OK) {
         LOGE("Error OPUS_SET_BITRATE returned: %s", opus_strerror(result));
         return 0;
@@ -513,6 +518,15 @@ int writeFrame(uint8_t *framePcmBytes, uint32_t frameByteCount, int end) {
     }
     
     return 1;
+}
+
+JNIEXPORT void JNICALL Java_org_telegram_saragram_SaragramVoiceQuality_nSetOpusConfig(JNIEnv *env, jclass clazz, jint newBitrate, jint newComplexity) {
+    if (newBitrate >= 16 * 1024 && newBitrate <= 128 * 1024) {
+        saragram_opus_bitrate = (opus_int32) newBitrate;
+    }
+    if (newComplexity >= 0 && newComplexity <= 10) {
+        saragram_opus_complexity = (opus_int32) newComplexity;
+    }
 }
 
 JNIEXPORT jint Java_org_telegram_messenger_MediaController_startRecord(JNIEnv *env, jclass class, jstring path, jint sampleRate) {
@@ -1334,8 +1348,11 @@ static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_i
         return NULL;
     }
 
-    result = opus_encoder_ctl(recorder->encoder, OPUS_SET_BITRATE(bitrate));
-    //result = opus_encoder_ctl(_encoder, OPUS_SET_COMPLEXITY(10));
+    opus_int32 active_bitrate = saragram_opus_bitrate > 0 ? saragram_opus_bitrate : bitrate;
+    result = opus_encoder_ctl(recorder->encoder, OPUS_SET_BITRATE(active_bitrate));
+    if (result == OPUS_OK && saragram_opus_complexity > 0) {
+        opus_encoder_ctl(recorder->encoder, OPUS_SET_COMPLEXITY(saragram_opus_complexity));
+    }
     if (result != OPUS_OK) {
         LOGE("Error OPUS_SET_BITRATE returned: %s", opus_strerror(result));
         destroyAudioRecorderContext(recorder);

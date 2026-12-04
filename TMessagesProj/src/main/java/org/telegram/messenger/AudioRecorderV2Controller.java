@@ -62,7 +62,11 @@ final class AudioRecorderV2Controller {
                 .setOutputDirectory(outputDirectory)
                 .setMinimumDurationMs(700L)
                 .setMaximumDurationMs(0L)
-                .setNoiseSuppression(SharedSettings.audioRecorderNoiseSuppression.get())
+                .setNoiseSuppression(
+                org.telegram.saragram.SaragramConfig.isVoiceNoiseSuppression()
+                    ? AudioRecordingSession.NoiseSuppression.RNNOISE
+                    : SharedSettings.audioRecorderNoiseSuppression.get()
+            )
                 .setPreviewPlaybackEnabled(false)
                 .setListener(new AudioRecordingSession.Listener() {
                     @Override

@@ -140,7 +140,9 @@ final class AudioCapture {
             }
             int audioRecordBufferSize = Math.max(minimumBufferSize * 2, FRAME_BYTES * 4);
             audioRecord = new AudioRecord(
-                    MediaRecorder.AudioSource.DEFAULT,
+                    org.telegram.saragram.SaragramConfig.isCleanMicSource()
+                            ? MediaRecorder.AudioSource.MIC
+                            : MediaRecorder.AudioSource.DEFAULT,
                     SAMPLE_RATE,
                     AudioFormat.CHANNEL_IN_MONO,
                     AudioFormat.ENCODING_PCM_16BIT,
@@ -229,6 +231,7 @@ final class AudioCapture {
     }
 
     private void startEncoder() {
+        org.telegram.saragram.SaragramVoiceQuality.syncNative();
         org.telegram.saragram.SaragramVoiceChanger.reset();
         try {
             long startedAtMs = SystemClock.elapsedRealtime();

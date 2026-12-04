@@ -108,6 +108,32 @@ public final class SaragramConfig {
     private static final String KEY_VOICE_CHANGER_MODE = "voice_changer_mode";
     private static final String KEY_SHOW_VOICE_CHANGER_MENU = "show_voice_changer_menu";
 
+    // Phase 6 studio voice quality & 20 new features
+    private static final String KEY_VOICE_QUALITY_MODE = "voice_quality_mode";
+    private static final String KEY_CLEAN_MIC_SOURCE = "clean_mic_source";
+    private static final String KEY_VOICE_NOISE_SUPPRESSION = "voice_noise_suppression";
+    private static final String KEY_USE_LEGACY_VOICE_RECORDER = "use_legacy_voice_recorder";
+
+    private static final String KEY_SHOW_MENTION_ALL = "show_mention_all";
+    private static final String KEY_ENABLE_PROFILE_NOTES = "enable_profile_notes";
+    private static final String KEY_REMEMBER_VIDEO_SPEED = "remember_video_speed";
+    private static final String KEY_SAVED_VIDEO_SPEED = "saved_video_speed";
+    private static final String KEY_VIDEO_SWIPE_GESTURES = "video_swipe_gestures";
+    private static final String KEY_DISABLE_SWIPE_REPLY = "disable_swipe_reply";
+    private static final String KEY_DISABLE_HAPTIC = "disable_haptic";
+    private static final String KEY_SHOW_JUMP_MSG_ID = "show_jump_msg_id";
+    private static final String KEY_HIDE_JOIN_LEAVE_MSGS = "hide_join_leave_msgs";
+    private static final String KEY_SHOW_SAVE_VOICE_DOWNLOADS = "show_save_voice_downloads";
+    private static final String KEY_HIDE_KEYBOARD_ON_SCROLL = "hide_keyboard_on_scroll";
+    private static final String KEY_CONFIRM_EXTERNAL_LINKS = "confirm_external_links";
+    private static final String KEY_UNLIMITED_PHOTO_ZOOM = "unlimited_photo_zoom";
+    private static final String KEY_SHOW_WEEKDAY_DATES = "show_weekday_dates";
+    private static final String KEY_ALWAYS_SHOW_PROXY_ICON = "always_show_proxy_icon";
+    private static final String KEY_STICKER_SIZE_MODE = "sticker_size_mode";
+    private static final String KEY_DISABLE_BIG_EMOJIS = "disable_big_emojis";
+    private static final String KEY_HIDE_SIMILAR_CHANNELS = "hide_similar_channels";
+    private static final String KEY_DISABLE_VIDEO_GIF_AUTOPLAY = "disable_video_gif_autoplay";
+
     private static volatile SharedPreferences prefs;
 
     // Incremented when TalkBack formatting toggles change so cached message accessibility text invalidates immediately.
@@ -987,6 +1013,299 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putBoolean(KEY_SHOW_VOICE_CHANGER_MENU, value).apply();
+        }
+    }
+
+    // --- Phase 6 Studio Voice Quality (Studio 96kbps + Clean Mic default ON; RNNoise default OFF) ---
+
+    public static int getVoiceQualityMode() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_VOICE_QUALITY_MODE, SaragramVoiceQuality.QUALITY_STUDIO) : SaragramVoiceQuality.QUALITY_STUDIO;
+    }
+
+    public static void setVoiceQualityMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_VOICE_QUALITY_MODE, mode).apply();
+        }
+        SaragramVoiceQuality.syncNative();
+    }
+
+    public static boolean isCleanMicSource() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_CLEAN_MIC_SOURCE, true);
+    }
+
+    public static void setCleanMicSource(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CLEAN_MIC_SOURCE, value).apply();
+        }
+    }
+
+    public static boolean isVoiceNoiseSuppression() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_VOICE_NOISE_SUPPRESSION, false);
+    }
+
+    public static void setVoiceNoiseSuppression(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_VOICE_NOISE_SUPPRESSION, value).apply();
+        }
+    }
+
+    public static boolean isUseLegacyVoiceRecorder() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_USE_LEGACY_VOICE_RECORDER, false);
+    }
+
+    public static void setUseLegacyVoiceRecorder(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_USE_LEGACY_VOICE_RECORDER, value).apply();
+        }
+    }
+
+    // --- Phase 6 Power Features (all strictly default OFF / Normal) ---
+
+    public static boolean isShowMentionAll() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_MENTION_ALL, false);
+    }
+
+    public static void setShowMentionAll(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_MENTION_ALL, value).apply();
+        }
+    }
+
+    public static boolean isEnableProfileNotes() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ENABLE_PROFILE_NOTES, false);
+    }
+
+    public static void setEnableProfileNotes(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ENABLE_PROFILE_NOTES, value).apply();
+        }
+    }
+
+    public static boolean isRememberVideoSpeed() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_REMEMBER_VIDEO_SPEED, false);
+    }
+
+    public static void setRememberVideoSpeed(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_REMEMBER_VIDEO_SPEED, value).apply();
+        }
+    }
+
+    public static float getSavedVideoSpeed() {
+        SharedPreferences p = getPrefs();
+        float s = p != null ? p.getFloat(KEY_SAVED_VIDEO_SPEED, 1.0f) : 1.0f;
+        return (s >= 0.25f && s <= 2.5f) ? s : 1.0f;
+    }
+
+    public static void setSavedVideoSpeed(float speed) {
+        SharedPreferences p = getPrefs();
+        if (p != null && speed >= 0.25f && speed <= 2.5f) {
+            p.edit().putFloat(KEY_SAVED_VIDEO_SPEED, speed).apply();
+        }
+    }
+
+    public static boolean isVideoSwipeGestures() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_VIDEO_SWIPE_GESTURES, false);
+    }
+
+    public static void setVideoSwipeGestures(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_VIDEO_SWIPE_GESTURES, value).apply();
+        }
+    }
+
+    public static boolean isDisableSwipeToReply() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_SWIPE_REPLY, false);
+    }
+
+    public static void setDisableSwipeToReply(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_SWIPE_REPLY, value).apply();
+        }
+    }
+
+    public static boolean isDisableHapticFeedback() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_HAPTIC, false);
+    }
+
+    public static void setDisableHapticFeedback(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_HAPTIC, value).apply();
+        }
+    }
+
+    public static boolean isShowJumpToMessageId() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_JUMP_MSG_ID, false);
+    }
+
+    public static void setShowJumpToMessageId(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_JUMP_MSG_ID, value).apply();
+        }
+    }
+
+    public static boolean isHideJoinLeaveMessages() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_JOIN_LEAVE_MSGS, false);
+    }
+
+    public static void setHideJoinLeaveMessages(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_JOIN_LEAVE_MSGS, value).apply();
+        }
+    }
+
+    public static boolean isShowSaveVoiceDownloads() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_SAVE_VOICE_DOWNLOADS, false);
+    }
+
+    public static void setShowSaveVoiceDownloads(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_SAVE_VOICE_DOWNLOADS, value).apply();
+        }
+    }
+
+    public static boolean isHideKeyboardOnScroll() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_KEYBOARD_ON_SCROLL, false);
+    }
+
+    public static void setHideKeyboardOnScroll(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_KEYBOARD_ON_SCROLL, value).apply();
+        }
+    }
+
+    public static boolean isConfirmExternalLinks() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_CONFIRM_EXTERNAL_LINKS, false);
+    }
+
+    public static void setConfirmExternalLinks(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CONFIRM_EXTERNAL_LINKS, value).apply();
+        }
+    }
+
+    public static boolean isUnlimitedPhotoZoom() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_UNLIMITED_PHOTO_ZOOM, false);
+    }
+
+    public static void setUnlimitedPhotoZoom(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_UNLIMITED_PHOTO_ZOOM, value).apply();
+        }
+    }
+
+    public static boolean isShowWeekdayInDates() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_WEEKDAY_DATES, false);
+    }
+
+    public static void setShowWeekdayInDates(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_WEEKDAY_DATES, value).apply();
+        }
+    }
+
+    public static boolean isAlwaysShowProxyIcon() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ALWAYS_SHOW_PROXY_ICON, false);
+    }
+
+    public static void setAlwaysShowProxyIcon(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ALWAYS_SHOW_PROXY_ICON, value).apply();
+        }
+    }
+
+    public static int getStickerSizeMode() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_STICKER_SIZE_MODE, 0) : 0;
+    }
+
+    public static void setStickerSizeMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_STICKER_SIZE_MODE, mode).apply();
+        }
+    }
+
+    public static float getStickerScaleFactor() {
+        switch (getStickerSizeMode()) {
+            case 1:
+                return 0.78f;
+            case 2:
+                return 0.60f;
+            default:
+                return 1.0f;
+        }
+    }
+
+    public static boolean isDisableBigEmojis() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_BIG_EMOJIS, false);
+    }
+
+    public static void setDisableBigEmojis(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_BIG_EMOJIS, value).apply();
+        }
+    }
+
+    public static boolean isHideSimilarChannels() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_SIMILAR_CHANNELS, false);
+    }
+
+    public static void setHideSimilarChannels(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_SIMILAR_CHANNELS, value).apply();
+        }
+    }
+
+    public static boolean isDisableVideoGifAutoplay() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_VIDEO_GIF_AUTOPLAY, false);
+    }
+
+    public static void setDisableVideoGifAutoplay(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_VIDEO_GIF_AUTOPLAY, value).apply();
         }
     }
 }

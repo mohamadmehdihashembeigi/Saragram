@@ -27,29 +27,37 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
 
     private static final int ID_JALALI_MODE = 10;
     private static final int ID_SHOW_TIME_SECONDS = 11;
+    private static final int ID_SHOW_WEEKDAY_DATES = 12;
 
     private static final int ID_SHOW_NAME_HEADER = 20;
-    private static final int ID_HIDE_STORIES = 21;
-    private static final int ID_HIDE_FAB = 22;
-    private static final int ID_DISABLE_SWIPE_ARCHIVE = 23;
-    private static final int ID_DISABLE_FOLDER_SWIPE = 24;
-    private static final int ID_HIDE_ALL_CHATS_TAB = 25;
-    private static final int ID_SHOW_DIRECT_PHONE = 26;
-    private static final int ID_SHOW_MARK_ALL_READ = 27;
+    private static final int ID_ALWAYS_SHOW_PROXY_ICON = 21;
+    private static final int ID_HIDE_STORIES = 22;
+    private static final int ID_HIDE_FAB = 23;
+    private static final int ID_DISABLE_SWIPE_ARCHIVE = 24;
+    private static final int ID_DISABLE_FOLDER_SWIPE = 25;
+    private static final int ID_HIDE_ALL_CHATS_TAB = 26;
+    private static final int ID_SHOW_DIRECT_PHONE = 27;
+    private static final int ID_SHOW_MARK_ALL_READ = 28;
 
     private static final int ID_HIDE_PHONE_SETTINGS = 30;
     private static final int ID_HIDE_PHONE_PROFILE = 31;
     private static final int ID_SHOW_ID_PROFILE = 32;
     private static final int ID_SHOW_DC_PROFILE = 33;
     private static final int ID_SHOW_ACCOUNT_AGE = 34;
-    private static final int ID_HIDE_CHAT_AVATARS = 35;
-    private static final int ID_DISABLE_STICKER_AUTOPLAY = 36;
-    private static final int ID_DISABLE_HEAVY_BLUR = 37;
-    private static final int ID_EXACT_FILE_SIZE = 38;
-    private static final int ID_CONFIRM_EXIT_APP = 39;
+    private static final int ID_ENABLE_PROFILE_NOTES = 35;
+    private static final int ID_HIDE_CHAT_AVATARS = 36;
+    private static final int ID_STICKER_SIZE = 37;
+    private static final int ID_DISABLE_BIG_EMOJIS = 38;
+    private static final int ID_DISABLE_STICKER_AUTOPLAY = 39;
+    private static final int ID_DISABLE_HEAVY_BLUR = 40;
+    private static final int ID_DISABLE_HAPTIC = 41;
+    private static final int ID_UNLIMITED_PHOTO_ZOOM = 42;
+    private static final int ID_EXACT_FILE_SIZE = 43;
+    private static final int ID_CONFIRM_EXIT_APP = 44;
 
-    private static final int ID_OPEN_LINKS_EXTERNAL = 40;
-    private static final int ID_CLEAN_TRACKING_LINKS = 41;
+    private static final int ID_OPEN_LINKS_EXTERNAL = 50;
+    private static final int ID_CLEAN_TRACKING_LINKS = 51;
+    private static final int ID_CONFIRM_EXTERNAL_LINKS = 52;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -91,11 +99,15 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_JALALI_MODE, SaragramStrings.get("jalali_mode"), getJalaliModeLabel()));
         items.add(UItem.asCheck(ID_SHOW_TIME_SECONDS, SaragramStrings.get("show_time_seconds"))
                 .setChecked(SaragramConfig.isShowTimeSeconds()));
+        items.add(UItem.asCheck(ID_SHOW_WEEKDAY_DATES, SaragramStrings.get("show_weekday_dates"))
+                .setChecked(SaragramConfig.isShowWeekdayInDates()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_calendar_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_header_chatlist")));
         items.add(UItem.asCheck(ID_SHOW_NAME_HEADER, SaragramStrings.get("show_name_in_header"))
                 .setChecked(SaragramConfig.isShowNameInHeader()));
+        items.add(UItem.asCheck(ID_ALWAYS_SHOW_PROXY_ICON, SaragramStrings.get("always_show_proxy_icon"))
+                .setChecked(SaragramConfig.isAlwaysShowProxyIcon()));
         items.add(UItem.asCheck(ID_HIDE_STORIES, SaragramStrings.get("hide_stories"))
                 .setChecked(SaragramConfig.isHideStories()));
         items.add(UItem.asCheck(ID_HIDE_FAB, SaragramStrings.get("hide_fab"))
@@ -122,12 +134,21 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isShowDcInProfile()));
         items.add(UItem.asCheck(ID_SHOW_ACCOUNT_AGE, SaragramStrings.get("show_account_age"))
                 .setChecked(SaragramConfig.isShowAccountAgeInProfile()));
+        items.add(UItem.asCheck(ID_ENABLE_PROFILE_NOTES, SaragramStrings.get("enable_profile_notes"))
+                .setChecked(SaragramConfig.isEnableProfileNotes()));
         items.add(UItem.asCheck(ID_HIDE_CHAT_AVATARS, SaragramStrings.get("hide_chat_avatars"))
                 .setChecked(SaragramConfig.isHideChatAvatars()));
+        items.add(UItem.asButton(ID_STICKER_SIZE, SaragramStrings.get("sticker_size"), getStickerSizeLabel()));
+        items.add(UItem.asCheck(ID_DISABLE_BIG_EMOJIS, SaragramStrings.get("disable_big_emojis"))
+                .setChecked(SaragramConfig.isDisableBigEmojis()));
         items.add(UItem.asCheck(ID_DISABLE_STICKER_AUTOPLAY, SaragramStrings.get("disable_sticker_emoji_autoplay"))
                 .setChecked(SaragramConfig.isDisableStickerEmojiAutoplay()));
         items.add(UItem.asCheck(ID_DISABLE_HEAVY_BLUR, SaragramStrings.get("disable_heavy_blur"))
                 .setChecked(SaragramConfig.isDisableHeavyBlur()));
+        items.add(UItem.asCheck(ID_DISABLE_HAPTIC, SaragramStrings.get("disable_haptic_feedback"))
+                .setChecked(SaragramConfig.isDisableHapticFeedback()));
+        items.add(UItem.asCheck(ID_UNLIMITED_PHOTO_ZOOM, SaragramStrings.get("unlimited_photo_zoom"))
+                .setChecked(SaragramConfig.isUnlimitedPhotoZoom()));
         items.add(UItem.asCheck(ID_EXACT_FILE_SIZE, SaragramStrings.get("exact_file_size"))
                 .setChecked(SaragramConfig.isExactFileSize()));
         items.add(UItem.asCheck(ID_CONFIRM_EXIT_APP, SaragramStrings.get("confirm_exit_app"))
@@ -139,6 +160,8 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isOpenLinksExternal()));
         items.add(UItem.asCheck(ID_CLEAN_TRACKING_LINKS, SaragramStrings.get("clean_tracking_links"))
                 .setChecked(SaragramConfig.isCleanTrackingLinks()));
+        items.add(UItem.asCheck(ID_CONFIRM_EXTERNAL_LINKS, SaragramStrings.get("confirm_external_links"))
+                .setChecked(SaragramConfig.isConfirmExternalLinks()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_links_info")));
     }
 
@@ -159,9 +182,17 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 LocaleController.getInstance().recreateFormatters();
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
+            case ID_SHOW_WEEKDAY_DATES:
+                SaragramConfig.setShowWeekdayInDates(!SaragramConfig.isShowWeekdayInDates());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
             case ID_SHOW_NAME_HEADER:
                 SaragramConfig.setShowNameInHeader(!SaragramConfig.isShowNameInHeader());
                 getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
+                break;
+            case ID_ALWAYS_SHOW_PROXY_ICON:
+                SaragramConfig.setAlwaysShowProxyIcon(!SaragramConfig.isAlwaysShowProxyIcon());
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
                 break;
             case ID_HIDE_STORIES:
                 SaragramConfig.setHideStories(!SaragramConfig.isHideStories());
@@ -203,9 +234,18 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_SHOW_ACCOUNT_AGE:
                 SaragramConfig.setShowAccountAgeInProfile(!SaragramConfig.isShowAccountAgeInProfile());
                 break;
+            case ID_ENABLE_PROFILE_NOTES:
+                SaragramConfig.setEnableProfileNotes(!SaragramConfig.isEnableProfileNotes());
+                break;
             case ID_HIDE_CHAT_AVATARS:
                 SaragramConfig.setHideChatAvatars(!SaragramConfig.isHideChatAvatars());
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_STICKER_SIZE:
+                showStickerSizeDialog();
+                return;
+            case ID_DISABLE_BIG_EMOJIS:
+                SaragramConfig.setDisableBigEmojis(!SaragramConfig.isDisableBigEmojis());
                 break;
             case ID_DISABLE_STICKER_AUTOPLAY:
                 SaragramConfig.setDisableStickerEmojiAutoplay(!SaragramConfig.isDisableStickerEmojiAutoplay());
@@ -213,6 +253,12 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_DISABLE_HEAVY_BLUR:
                 SaragramConfig.setDisableHeavyBlur(!SaragramConfig.isDisableHeavyBlur());
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_DISABLE_HAPTIC:
+                SaragramConfig.setDisableHapticFeedback(!SaragramConfig.isDisableHapticFeedback());
+                break;
+            case ID_UNLIMITED_PHOTO_ZOOM:
+                SaragramConfig.setUnlimitedPhotoZoom(!SaragramConfig.isUnlimitedPhotoZoom());
                 break;
             case ID_EXACT_FILE_SIZE:
                 SaragramConfig.setExactFileSize(!SaragramConfig.isExactFileSize());
@@ -226,6 +272,9 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 break;
             case ID_CLEAN_TRACKING_LINKS:
                 SaragramConfig.setCleanTrackingLinks(!SaragramConfig.isCleanTrackingLinks());
+                break;
+            case ID_CONFIRM_EXTERNAL_LINKS:
+                SaragramConfig.setConfirmExternalLinks(!SaragramConfig.isConfirmExternalLinks());
                 break;
             default:
                 return;
@@ -323,6 +372,36 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 }
             }
         }
+    }
+
+    private String getStickerSizeLabel() {
+        switch (SaragramConfig.getStickerSizeMode()) {
+            case 1:
+                return SaragramStrings.get("sticker_size_medium");
+            case 2:
+                return SaragramStrings.get("sticker_size_small");
+            default:
+                return SaragramStrings.get("sticker_size_normal");
+        }
+    }
+
+    private void showStickerSizeDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        CharSequence[] choices = new CharSequence[]{
+                SaragramStrings.get("sticker_size_normal"),
+                SaragramStrings.get("sticker_size_medium"),
+                SaragramStrings.get("sticker_size_small")
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("sticker_size"));
+        builder.setItems(choices, (dialog, which) -> {
+            SaragramConfig.setStickerSizeMode(which);
+            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            listView.adapter.update(true);
+        });
+        showDialog(builder.create());
     }
 
     private String getJalaliModeLabel() {
