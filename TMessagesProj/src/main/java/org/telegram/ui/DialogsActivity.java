@@ -13782,7 +13782,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         int activeType = (viewPages != null && viewPages.length > 0 && viewPages[0] != null)
                 ? viewPages[0].dialogsType
-                : dialogsType;
+                : initialDialogsType;
         ArrayList<TLRPC.Dialog> current = new ArrayList<>(getDialogsArray(currentAccount, activeType, folderId, false));
         ArrayList<TLRPC.Dialog> unread = new ArrayList<>();
         for (TLRPC.Dialog d : current) {
