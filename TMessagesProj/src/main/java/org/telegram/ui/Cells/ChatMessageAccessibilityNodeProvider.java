@@ -230,7 +230,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         if (org.telegram.saragram.SaragramConfig.isShowProgressPercent()) {
                             float frac = cell.lastLoadingSizeTotal > 0 ? (float) cell.currentMessageObject.loadedFileSize / (float) cell.lastLoadingSizeTotal : (cell.radialProgress != null ? cell.radialProgress.getProgress() : 0f);
                             int pct = Math.max(0, Math.min(100, Math.round(frac * 100f)));
-                            sb.append(" (").append(pct).append("%)");
+                            sb.append(" (").append(String.valueOf(pct)).append("%)");
                         }
                         saragramProgressAppended = true;
                     }
@@ -333,7 +333,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         }
                         if (sendingProgress > 0f || (org.telegram.saragram.SaragramConfig.isShowProgressPercent() && cell.buttonState == 1)) {
                             int pct = Math.max(0, Math.min(99, Math.round(sendingProgress * 100f)));
-                            sb.append(" ").append(pct).append("%");
+                            sb.append(" ").append(String.valueOf(pct)).append("%");
                         }
                     } else if (cell.currentMessageObject.isSendError()) {
                         sb.append("\n");

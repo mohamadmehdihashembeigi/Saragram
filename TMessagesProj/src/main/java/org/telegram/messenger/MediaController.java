@@ -6080,13 +6080,15 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
             new Thread(() -> {
                 try {
-                    Uri uri = null;
-                    boolean result = true;
+                    Uri customSavedUri = null;
                     if (!TextUtils.isEmpty(org.telegram.saragram.SaragramConfig.getCustomDownloadDirUri())) {
                         String customName = !TextUtils.isEmpty(name) ? name : sourceFile.getName();
-                        uri = org.telegram.saragram.SaragramMediaSaver.copyToCustomDirectory(context, sourceFile, customName, mime);
+                        customSavedUri = org.telegram.saragram.SaragramMediaSaver.copyToCustomDirectory(context, sourceFile, customName, mime);
                     }
-                    if (uri != null) {
+                    final Uri uri;
+                    boolean result = true;
+                    if (customSavedUri != null) {
+                        uri = customSavedUri;
                         result = true;
                     } else if (Build.VERSION.SDK_INT >= 29) {
                         uri = saveFileInternal(type, sourceFile, org.telegram.saragram.SaragramConfig.isKeepOriginalFilename() && !TextUtils.isEmpty(name) ? name : null);
