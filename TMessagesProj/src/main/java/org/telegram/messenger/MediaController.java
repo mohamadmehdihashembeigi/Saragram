@@ -2510,6 +2510,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
     public void cleanupPlayer(boolean notify, boolean stopService, boolean byVoiceEnd, boolean transferPlayerToPhotoViewer) {
         org.telegram.saragram.SaragramAudioBoost.release();
+        org.telegram.saragram.SaragramEqualizer.release();
         if (stopService && restoreMusicPlaylistState()) {
             return;
         }
@@ -3429,9 +3430,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
         }
         if (audioPlayer != null) {
-            audioPlayer.setPlaybackSpeed(Math.round(speed * 10f) / 10f);
+            audioPlayer.setPlaybackSpeed(org.telegram.saragram.SaragramConfig.isPrecisionPlaybackSpeeds() ? Math.round(speed * 20f) / 20f : Math.round(speed * 10f) / 10f);
         } else if (videoPlayer != null) {
-            videoPlayer.setPlaybackSpeed(Math.round(speed * 10f) / 10f);
+            videoPlayer.setPlaybackSpeed(org.telegram.saragram.SaragramConfig.isPrecisionPlaybackSpeeds() ? Math.round(speed * 20f) / 20f : Math.round(speed * 10f) / 10f);
         }
         MessagesController.getGlobalMainSettings().edit()
                 .putFloat(music ? "musicPlaybackSpeed" : "playbackSpeed", speed)
@@ -3908,7 +3909,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             if (messageObject.isRoundVideo()) {
                 videoPlayer.setStreamType(useFrontSpeaker ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
                 if (Math.abs(currentPlaybackSpeed - 1.0f) > 0.001f) {
-                    videoPlayer.setPlaybackSpeed(Math.round(currentPlaybackSpeed * 10f) / 10f);
+                    videoPlayer.setPlaybackSpeed(org.telegram.saragram.SaragramConfig.isPrecisionPlaybackSpeeds() ? Math.round(currentPlaybackSpeed * 20f) / 20f : Math.round(currentPlaybackSpeed * 10f) / 10f);
                 }
 
                 if (messageObject.forceSeekTo >= 0) {
@@ -3950,6 +3951,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         }
                         if (audioPlayer != null && playbackState == ExoPlayer.STATE_READY) {
                             org.telegram.saragram.SaragramAudioBoost.attach(audioPlayer.getAudioSessionId(), messageObject.isVoice() || messageObject.isRoundVideo());
+                            org.telegram.saragram.SaragramEqualizer.attach(audioPlayer.getAudioSessionId());
                         }
                         if (audioPlayer != null && CastSync.isActive()) {
                             audioPlayer.setMute(true);
@@ -4014,7 +4016,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         shouldSavePositionForCurrentAudio = name;
                     }
                     if (Math.abs(currentPlaybackSpeed - 1.0f) > 0.001f) {
-                        audioPlayer.setPlaybackSpeed(Math.round(currentPlaybackSpeed * 10f) / 10f);
+                        audioPlayer.setPlaybackSpeed(org.telegram.saragram.SaragramConfig.isPrecisionPlaybackSpeeds() ? Math.round(currentPlaybackSpeed * 20f) / 20f : Math.round(currentPlaybackSpeed * 10f) / 10f);
                     }
                     audioInfo = null;
                     if (!saved) {
@@ -4035,7 +4037,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         }
                         shouldSavePositionForCurrentAudio = name;
                         if (Math.abs(currentMusicPlaybackSpeed - 1.0f) > 0.001f) {
-                            audioPlayer.setPlaybackSpeed(Math.round(currentMusicPlaybackSpeed * 10f) / 10f);
+                            audioPlayer.setPlaybackSpeed(org.telegram.saragram.SaragramConfig.isPrecisionPlaybackSpeeds() ? Math.round(currentMusicPlaybackSpeed * 20f) / 20f : Math.round(currentMusicPlaybackSpeed * 10f) / 10f);
                         }
                     }
                 }

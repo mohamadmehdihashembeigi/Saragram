@@ -1081,7 +1081,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     }
 
     private int getCollapsedHeight() {
-        int height = dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? heightThreeLines : heightDefault);
+        boolean compact = org.telegram.saragram.SaragramConfig.isCompactDialogList();
+        int baseDp = (useForceThreeLines || SharedConfig.useThreeLinesLayout)
+                ? (compact ? Math.max(58, heightThreeLines - 14) : heightThreeLines)
+                : (compact ? Math.max(54, heightDefault - 14) : heightDefault);
+        int height = dp(baseDp);
         if (useSeparator || true) {
             height += 1;
         }

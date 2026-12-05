@@ -548,6 +548,210 @@ public final class SaragramStrings {
         put("cache_cat_audio", "فقط ویس‌ها و صداها", "Voices & audio only");
         put("cache_cat_docs", "فقط اسناد و فایل‌ها", "Documents & files only");
         put("cache_cat_older_7d", "فایل‌های کش قدیمی‌تر از ۷ روز", "Cached files older than 7 days");
+
+        // Phase 8 — Biometric Chat Lock, 30 World-Class Features, 1000-Select & Local GIFs
+        put("chat_lock_biometric", "باز کردن قفل چت با اثر انگشت", "Unlock chat lock with fingerprint");
+        put("chat_lock_biometric_title", "بازگشایی با اثر انگشت", "Unlock with Biometrics");
+        put("chat_lock_biometric_sub", "برای ورود به این چت اثر انگشت خود را لمس کنید", "Touch the fingerprint sensor to open this chat");
+        put("chat_lock_vault_biometric_sub", "برای باز کردن پوشه چت‌های مخفی اثر انگشت را لمس کنید", "Touch the fingerprint sensor to open Hidden Chats Vault");
+        put("chat_lock_use_pin", "ورود با رمز PIN", "Use PIN");
+        put("chat_lock_decoy_pin", "تنظیم رمز جعلی اضطراری (پوشه مخفی)", "Set emergency decoy PIN (Hidden Vault)");
+        put("chat_lock_decoy_hint", "رمز دوم (حداقل ۴ رقم، متفاوت از رمز اصلی)", "Secondary PIN (min 4 digits, different from main)");
+        put("chat_lock_decoy_saved", "رمز جعلی اضطراری ذخیره شد.", "Decoy PIN saved.");
+        put("chat_lock_decoy_same_err", "رمز جعلی باید با رمز اصلی متفاوت باشد.", "Decoy PIN must be different from main PIN.");
+        put("chat_lock_decoy_cleared", "رمز جعلی حذف شد.", "Decoy PIN cleared.");
+
+        put("extended_msg_selection", "افزایش محدودیت انتخاب پیام (تا ۱۰۰۰ پیام)", "Extended message selection (up to 1000 messages)");
+        put("batch_processing_fmt", "در حال پردازش %1$d پیام در دسته‌های ۱۰۰تایی...", "Processing %1$d messages in 100-item batches...");
+        put("batch_done_fmt", "عملیات روی %1$d پیام انجام شد.", "Completed on %1$d messages.");
+
+        put("local_gifs_enabled", "گنجینه محلی گیف نامحدود", "Local unlimited favorite GIFs");
+        put("local_gifs_title", "گیف‌های محلی من", "My Local GIFs");
+        put("local_gifs_save_action", "ذخیره در گیف‌های محلی", "Save to Local GIFs");
+        put("local_gifs_saved", "گیف در گنجینه محلی ذخیره شد.", "GIF saved to local vault.");
+        put("local_gifs_empty", "هنوز گیفی در گنجینه محلی ذخیره نکرده‌اید.", "No local GIFs saved yet.");
+        put("local_gifs_count_fmt", "%1$d گیف ذخیره‌شده محلی", "%1$d locally saved GIFs");
+        put("local_gifs_sent", "گیف ارسال شد.", "GIF sent.");
+        put("local_gifs_remove_title", "حذف گیف محلی", "Remove local GIF");
+
+        put("screenshot_alert_enabled", "هشدار و ثبت محلی اسکرین‌شات (چت مخفی و مدیای یک‌بارمصرف)", "Screenshot alert & local log (Secret Chats / view-once)");
+        put("screenshot_log_title", "تاریخچه محلی اسکرین‌شات‌ها", "Local screenshot log");
+        put("screenshot_log_empty", "هنوز هیچ اسکرین‌شاتی ثبت نشده است.", "No screenshots recorded yet.");
+        put("screenshot_detected_fmt", "هشدار: %1$s از گفتگو اسکرین‌شات گرفت!", "Alert: %1$s took a screenshot!");
+        put("no_forwards_shortcut", "میانبر محافظت محتوا (جلوگیری از اسکرین‌شات/فوروارد)", "Content protection shortcut (disable sharing)");
+        put("no_forwards_action", "محافظت محتوا (قفل اسکرین‌شات/فوروارد)", "Content Protection (No Sharing)");
+        put("no_forwards_enabled_msg", "درخواست فعال‌سازی محافظت محتوا ارسال شد.", "Content protection enable requested.");
+        put("no_forwards_disabled_msg", "محافظت محتوا غیرفعال شد.", "Content protection disabled.");
+
+        // Category 1 — Smart Chat
+        put("show_quick_replies", "پاسخ‌های آماده و سریع (Quick Replies)", "Quick Replies & saved templates");
+        put("quick_replies_action", "درج پاسخ آماده", "Insert Quick Reply");
+        put("quick_replies_manage", "مدیریت پاسخ‌های آماده", "Manage Quick Replies");
+        put("quick_replies_empty", "هنوز پاسخ آماده‌ای ثبت نشده است.", "No quick replies saved yet.");
+        put("quick_replies_add", "افزودن پاسخ آماده جدید", "Add new quick reply");
+        put("quick_replies_title_hint", "عنوان کوتاه (مثلاً شماره کارت)", "Short title (e.g. Bank Card)");
+        put("quick_replies_body_hint", "متن کامل پیام", "Full message text");
+        put("quick_replies_saved", "پاسخ آماده ذخیره شد.", "Quick reply saved.");
+
+        put("auto_sig_title", "امضای خودکار پیام‌ها و کانال", "Auto signature");
+        put("auto_sig_off", "خاموش", "Off");
+        put("auto_sig_channels", "فقط در کانال‌ها", "Channels only");
+        put("auto_sig_all", "در همه چت‌ها و کانال‌ها", "All chats & channels");
+        put("auto_sig_text_title", "متن امضای خودکار", "Auto signature text");
+        put("auto_sig_text_hint", "مثلاً @avanet_team یا نام شما", "e.g. @avanet_team or your name");
+
+        put("show_multi_send", "ارسال همزمان به چند چت (Multi-Send)", "Multi-Send to multiple chats");
+        put("multi_send_action", "ارسال همزمان به چند چت", "Multi-Send");
+        put("multi_send_msg_hint", "متن پیام برای ارسال همزمان...", "Message text to send to selected chats...");
+        put("multi_send_pick_chats", "انتخاب چت‌های مقصد", "Select destination chats");
+        put("multi_send_done_fmt", "پیام به %1$d چت ارسال شد.", "Sent message to %1$d chats.");
+        put("multi_send_none", "هیچ چتی انتخاب نشد.", "No chats selected.");
+
+        put("show_quick_format", "نوار قالب‌بندی سریع در چت (اسپویلر/نقل‌قول/کد)", "Quick Format tool (Spoiler/Quote/Code/Bold)");
+        put("quick_format_action", "قالب‌بندی سریع متن", "Quick Format Text");
+        put("fmt_spoiler", "مخفی کردن (اسپویلر)", "Spoiler (Hide)");
+        put("fmt_quote", "نقل‌قول (Quote)", "Block Quote");
+        put("fmt_mono", "کد (Monospace)", "Monospace / Code");
+        put("fmt_bold", "ضخیم (Bold)", "Bold");
+        put("fmt_italic", "کج (Italic)", "Italic");
+        put("fmt_strike", "خط‌خورده (Strikethrough)", "Strikethrough");
+        put("fmt_underline", "زیرخط (Underline)", "Underline");
+        put("fmt_applied", "قالب‌بندی اعمال شد.", "Formatting applied.");
+
+        put("show_edit_time_jump_orig", "ساعت دقیق ویرایش و پرش به پیام اصلی فوروارد", "Exact edit time & jump to original forwarded post");
+        put("jump_original_post", "رفتن به پیام اصلی", "Jump to Original Message");
+        put("edited_at_fmt", "ویرایش %1$s", "edited %1$s");
+
+        // Category 2 — Media, Audio & Speed
+        put("show_transfer_speed", "نمایش زنده سرعت دانلود و آپلود (KB/s - MB/s)", "Live download/upload speed meter");
+        put("acc_speed_suffix_fmt", "، سرعت %1$s", ", speed %1$s");
+
+        put("equalizer_title", "اکولایزر صوتی ۵ بانده", "5-Band Audio Equalizer");
+        put("eq_off", "خاموش (نرمال)", "Off (Flat)");
+        put("eq_voice", "شفاف‌سازی ویس و پادکست", "Voice Clarity / Podcast");
+        put("eq_bass", "بیس قوی", "Bass Boost");
+        put("eq_music", "موسیقی زنده", "Music Bright");
+        put("eq_treble", "زیر و شفاف", "Treble Boost");
+        put("eq_custom", "تنظیم دستی ۵ باند", "Custom 5-Band");
+        put("eq_custom_edit", "تنظیم اسلایدرهای دستی", "Adjust custom sliders");
+        put("eq_applied", "اکولایزر اعمال شد.", "Equalizer preset applied.");
+
+        put("precision_speeds", "سرعت‌های پخش دقیق (0.5x تا 3.0x)", "Precision playback speeds (0.5x to 3.0x)");
+        put("speed_picker_title", "انتخاب سرعت پخش", "Select Playback Speed");
+
+        put("headset_auto_pause", "مکث خودکار هنگام قطع هندزفری و محافظت ضبط", "Auto-pause on headset disconnect & record guard");
+        put("acc_headset_disconnected_paused", "هندزفری قطع شد؛ پخش صدا متوقف شد.", "Headset disconnected; playback paused.");
+
+        put("export_voice_custom_name", "ذخیره و اشتراک ویس با نام دلخواه", "Export/share voice with custom name");
+        put("export_voice_action", "ذخیره ویس با نام دلخواه", "Export Voice (Custom Name)");
+        put("export_voice_name_hint", "نام فایل (بدون پسوند)", "File name (without extension)");
+        put("export_and_share", "ذخیره و اشتراک", "Save & Share");
+
+        // Category 3 — Security & Privacy
+        put("hidden_chats_enabled", "پوشه چت‌های مخفی (Hidden Vault)", "Hidden Chats Vault");
+        put("hidden_chats_title", "پوشه چت‌های مخفی", "Hidden Chats Vault");
+        put("hidden_chats_open", "باز کردن پوشه چت‌های مخفی", "Open Hidden Chats Vault");
+        put("hidden_chat_hide_action", "مخفی کردن چت در پوشه مخفی", "Hide Chat in Vault");
+        put("hidden_chat_unhide_action", "خارج کردن از پوشه مخفی", "Unhide Chat");
+        put("hidden_chat_hidden_done", "چت به پوشه مخفی منتقل شد. برای باز کردن روی عنوان ساراگرام نگه دارید.", "Chat moved to Hidden Vault. Long-press header title to open.");
+        put("hidden_chat_unhidden_done", "چت از پوشه مخفی خارج شد.", "Chat removed from Hidden Vault.");
+        put("hidden_chats_empty", "هیچ چت مخفی وجود ندارد.", "No hidden chats.");
+        put("hidden_chats_hint", "روی هر چت بزنید تا باز شود؛ نگه دارید تا از حالت مخفی خارج شود.", "Tap a chat to open; long-press to unhide.");
+
+        put("hide_locked_notif_preview", "مخفی کردن فرستنده و متن چت‌های قفل‌شده در نوتیفیکیشن", "Hide locked/hidden chat details in notifications");
+        put("screen_security_flag", "قفل اسکرین‌شات و محو کردن در برنامه‌های اخیر", "Block screenshots & hide in Recent Apps");
+        put("screen_security_applied", "محافظت صفحه اعمال شد.", "Screen security updated.");
+
+        put("contact_change_tracker", "ثبت محلی تغییرات نام و پروفایل مخاطبین", "Track contact name & bio changes locally");
+        put("contact_history_title", "تاریخچه تغییرات پروفایل", "Profile Change History");
+        put("contact_history_empty", "هنوز تغییری برای این مخاطب ثبت نشده است.", "No changes recorded for this contact yet.");
+        put("contact_changed_notice_fmt", "تغییر پروفایل ثبت شد: %1$s", "Profile change logged: %1$s");
+
+        // Category 4 — Search, Group Tools & Reminders
+        put("message_reminder_enabled", "یادآور محلی روی پیام‌ها (Alarm Reminder)", "Local message reminders");
+        put("reminders_title", "یادآورهای فعال پیام‌ها", "Active Message Reminders");
+        put("reminder_set_action", "تنظیم یادآور برای این پیام", "Set Reminder");
+        put("reminder_15m", "۱۵ دقیقه دیگر", "In 15 minutes");
+        put("reminder_30m", "۳۰ دقیقه دیگر", "In 30 minutes");
+        put("reminder_1h", "۱ ساعت دیگر", "In 1 hour");
+        put("reminder_3h", "۳ ساعت دیگر", "In 3 hours");
+        put("reminder_tomorrow", "فردا ساعت ۹ صبح", "Tomorrow at 9:00 AM");
+        put("reminder_custom_min", "دقیقه دلخواه...", "Custom minutes...");
+        put("reminder_custom_hint", "چند دقیقه دیگر یادآوری شود؟", "Remind in how many minutes?");
+        put("reminder_scheduled_fmt", "یادآور برای %1$s تنظیم شد.", "Reminder scheduled for %1$s.");
+        put("reminder_notif_title", "یادآور پیام ساراگرام", "Saragram Message Reminder");
+        put("reminders_empty", "هیچ یادآور فعالی وجود ندارد.", "No active reminders.");
+        put("reminder_cancelled", "یادآور لغو شد.", "Reminder cancelled.");
+
+        put("jalali_date_jump", "پرش مستقیم به تاریخ شمسی در چت", "Jump to Jalali date in chat");
+        put("jalali_jump_action", "پرش به تاریخ شمسی", "Jump to Jalali Date");
+        put("jalali_year", "سال شمسی", "Jalali Year");
+        put("jalali_month", "ماه", "Month");
+        put("jalali_day", "روز", "Day");
+
+        put("entity_extractor", "استخراج هوشمند لینک‌ها، آیدی‌ها و شماره‌ها", "Smart link, mention & phone extractor");
+        put("extract_entities_action", "استخراج لینک‌ها و شماره‌ها", "Extract Links & Numbers");
+        put("extract_entities_none", "لینک، آیدی یا شماره‌ای در این پیام پیدا نشد.", "No links, mentions, or phone numbers found.");
+        put("extract_copy_all", "کپی همه موارد", "Copy All");
+
+        put("smart_quick_tabs", "تب‌های فیلتر هوشمند آماده (خوانده‌نشده/شخصی/گروه/کانال)", "Smart quick filter tabs (Unread/Users/Groups/Channels)");
+        put("tab_all", "همه", "All");
+        put("tab_unread", "خوانده‌نشده", "Unread");
+        put("tab_users", "شخصی", "Users");
+        put("tab_groups", "گروه‌ها", "Groups");
+        put("tab_channels", "کانال‌ها", "Channels");
+        put("tab_bots", "ربات‌ها", "Bots");
+
+        put("chat_analytics", "داشبورد آمار محلی چت", "Local chat analytics");
+        put("chat_analytics_action", "آمار محلی این چت", "Chat Analytics");
+        put("chat_analytics_empty", "پیامی برای تحلیل در حافظه فعلی چت نیست.", "No loaded messages to analyze.");
+
+        // Category 5 — Visuals, Fonts & Customization
+        put("amoled_pitch_black", "حالت مشکی مطلق AMOLED (در تم شب)", "True Pitch-Black AMOLED mode (Dark theme)");
+        put("custom_header_title", "نام دلخواه عنوان بالای صفحه اصلی", "Custom main header title");
+        put("custom_header_hint", "خالی بگذارید تا «ساراگرام» نمایش داده شود", "Leave empty for default Saragram title");
+        put("bubble_radius_title", "انحنای گوشه حباب پیام‌ها", "Message bubble corner radius");
+        put("compact_dialog_list", "حالت فشرده لیست چت‌ها", "Compact chat list layout");
+
+        put("chat_quick_action_title", "دکمه اکشن سریع در نوار بالای چت", "Chat header quick action button");
+        put("qa_off", "خاموش", "Off");
+        put("qa_ghost", "تغییر سریع حالت روح", "Toggle Ghost Mode");
+        put("qa_voice_changer", "تغییر صدای ویس", "Voice Changer");
+        put("qa_bookmarks", "بوک‌مارک‌های من", "My Bookmarks");
+        put("qa_saved", "پیام‌های ذخیره‌شده", "Saved Messages");
+        put("qa_quick_replies", "درج پاسخ آماده", "Insert Quick Reply");
+        put("qa_auto_read", "خواندن خودکار پیام‌ها", "Toggle Auto-Read");
+
+        put("font_weight_title", "ضخامت (وزن) فونت برنامه", "App font weight");
+        put("font_weight_normal", "عادی (Normal)", "Normal");
+        put("font_weight_medium", "متوسط (Medium)", "Medium");
+        put("font_weight_bold", "ضخیم (Bold)", "Bold");
+        put("extended_font_size", "اندازه فونت گسترده چت (10 تا 36)", "Extended chat font size (10–36)");
+
+        // Category 6 — Smart Accessibility & Productivity
+        put("talkback_noise_cleaner", "پاکساز کاراکترهای تزئینی و ایموجی تکراری در صفحه‌خوان", "Clean decorative symbols & repeated emojis for TalkBack");
+        put("auto_read_incoming", "خواندن خودکار پیام‌های جدید در چت باز", "Auto-read incoming messages in open chat");
+        put("auto_read_on", "خواندن خودکار پیام‌های جدید روشن شد.", "Auto-read incoming messages enabled.");
+        put("auto_read_off", "خواندن خودکار پیام‌های جدید خاموش شد.", "Auto-read incoming messages disabled.");
+
+        put("smart_chat_status", "اعلام خلاصه وضعیت چت با صفحه‌خوان", "Smart chat status announcer");
+        put("smart_chat_status_action", "خلاصه وضعیت این چت", "Chat Status Summary");
+
+        put("quick_notes_title", "دفترچه یادداشت و چک‌لیست ساراگرام", "Saragram Quick Notes & To-Do");
+        put("quick_notes_add", "یادداشت یا کار جدید", "New note or to-do");
+        put("quick_notes_empty", "هنوز یادداشتی ثبت نکرده‌اید.", "No notes or to-dos yet.");
+        put("quick_notes_hint_title", "عنوان یادداشت", "Note title");
+        put("quick_notes_hint_body", "متن یادداشت (اختیاری)", "Note content (optional)");
+        put("quick_notes_is_todo", "تبدیل به آیتم چک‌لیست (تیک‌دار)", "Make this a checkable to-do item");
+        put("quick_notes_pin", "پین کردن به بالا", "Pin to top");
+        put("quick_notes_export", "ذخیره همه یادداشت‌ها در TXT", "Export all notes to TXT");
+        put("quick_notes_exported_fmt", "یادداشت‌ها در %1$s ذخیره شد.", "Notes exported to %1$s.");
+
+        put("chat_exporter", "خروجی متنی چت (TXT با تاریخ شمسی)", "Local chat exporter (TXT with Jalali dates)");
+        put("chat_export_action", "خروجی متنی این چت (TXT)", "Export Chat to TXT");
+        put("chat_export_done_fmt", "%1$d پیام در %2$s ذخیره شد.", "Exported %1$d messages to %2$s.");
+        put("chat_export_failed", "خطا در خروجی گرفتن از چت.", "Failed to export chat.");
+        put("copy_text", "کپی متن", "Copy text");
     }
 
     private SaragramStrings() {

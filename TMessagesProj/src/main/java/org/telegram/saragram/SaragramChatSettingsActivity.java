@@ -21,6 +21,30 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_SEND_HQ_PHOTOS = 3;
     private static final int ID_KEEP_ORIGINAL_FILENAME = 4;
     private static final int ID_SHOW_PROGRESS_PERCENT = 5;
+    private static final int ID_SHOW_TRANSFER_SPEED = 6;
+    private static final int ID_LOCAL_GIFS_ENABLED = 7;
+    private static final int ID_OPEN_LOCAL_GIFS = 8;
+
+    private static final int ID_EXTENDED_SELECTION = 292;
+    private static final int ID_SHOW_QUICK_REPLIES = 293;
+    private static final int ID_MANAGE_QUICK_REPLIES = 294;
+    private static final int ID_AUTO_SIG_MODE = 295;
+    private static final int ID_AUTO_SIG_TEXT = 296;
+    private static final int ID_SHOW_MULTI_SEND = 297;
+    private static final int ID_SHOW_QUICK_FORMAT = 298;
+    private static final int ID_SHOW_EDIT_TIME_JUMP = 299;
+    private static final int ID_CHAT_QUICK_ACTION = 300;
+    private static final int ID_MESSAGE_REMINDER = 303;
+    private static final int ID_OPEN_REMINDERS = 304;
+    private static final int ID_JALALI_DATE_JUMP = 305;
+    private static final int ID_ENTITY_EXTRACTOR = 306;
+    private static final int ID_CHAT_ANALYTICS = 307;
+    private static final int ID_CHAT_EXPORTER = 308;
+
+    private static final int ID_EQUALIZER = 374;
+    private static final int ID_PRECISION_SPEEDS = 375;
+    private static final int ID_HEADSET_AUTO_PAUSE = 376;
+    private static final int ID_EXPORT_VOICE_CUSTOM = 377;
 
     private static final int ID_DOUBLE_TAP_ACTION = 10;
     private static final int ID_SHOW_JUMP_FIRST_MSG = 11;
@@ -124,6 +148,13 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isKeepOriginalFilename()));
         items.add(UItem.asCheck(ID_SHOW_PROGRESS_PERCENT, SaragramStrings.get("show_progress_percent"))
                 .setChecked(SaragramConfig.isShowProgressPercent()));
+        items.add(UItem.asCheck(ID_SHOW_TRANSFER_SPEED, SaragramStrings.get("show_transfer_speed"))
+                .setChecked(SaragramConfig.isShowTransferSpeed()));
+        items.add(UItem.asCheck(ID_LOCAL_GIFS_ENABLED, SaragramStrings.get("local_gifs_enabled"))
+                .setChecked(SaragramConfig.isLocalGifsEnabled()));
+        if (SaragramConfig.isLocalGifsEnabled()) {
+            items.add(UItem.asButton(ID_OPEN_LOCAL_GIFS, SaragramStrings.get("local_gifs_title")));
+        }
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_forward")));
         items.add(UItem.asButton(ID_DOUBLE_TAP_ACTION, SaragramStrings.get("double_tap_action"), getDoubleTapLabel()));
@@ -166,6 +197,36 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isShowBookmarksFeature()));
         items.add(UItem.asCheck(ID_READING_POS_MEMORY, SaragramStrings.get("enable_reading_pos_memory"))
                 .setChecked(SaragramConfig.isEnableReadingPositionMemory()));
+        items.add(UItem.asCheck(ID_EXTENDED_SELECTION, SaragramStrings.get("extended_msg_selection"))
+                .setChecked(SaragramConfig.isExtendedMessageSelection()));
+        items.add(UItem.asButton(ID_CHAT_QUICK_ACTION, SaragramStrings.get("chat_quick_action_title"), getQuickActionLabel()));
+        items.add(UItem.asCheck(ID_SHOW_QUICK_REPLIES, SaragramStrings.get("show_quick_replies"))
+                .setChecked(SaragramConfig.isShowQuickReplies()));
+        items.add(UItem.asButton(ID_MANAGE_QUICK_REPLIES, SaragramStrings.get("quick_replies_manage")));
+        items.add(UItem.asButton(ID_AUTO_SIG_MODE, SaragramStrings.get("auto_sig_title"), getAutoSigModeLabel()));
+        if (SaragramConfig.getAutoSignatureMode() != SaragramConfig.AUTO_SIG_OFF) {
+            String sigText = SaragramConfig.getAutoSignatureText();
+            items.add(UItem.asButton(ID_AUTO_SIG_TEXT, SaragramStrings.get("auto_sig_text_title"), sigText.isEmpty() ? "-" : sigText));
+        }
+        items.add(UItem.asCheck(ID_SHOW_MULTI_SEND, SaragramStrings.get("show_multi_send"))
+                .setChecked(SaragramConfig.isShowMultiSend()));
+        items.add(UItem.asCheck(ID_SHOW_QUICK_FORMAT, SaragramStrings.get("show_quick_format"))
+                .setChecked(SaragramConfig.isShowQuickFormat()));
+        items.add(UItem.asCheck(ID_SHOW_EDIT_TIME_JUMP, SaragramStrings.get("show_edit_time_jump_orig"))
+                .setChecked(SaragramConfig.isShowEditTimeAndJumpOriginal()));
+        items.add(UItem.asCheck(ID_MESSAGE_REMINDER, SaragramStrings.get("message_reminder_enabled"))
+                .setChecked(SaragramConfig.isMessageReminderEnabled()));
+        if (SaragramConfig.isMessageReminderEnabled()) {
+            items.add(UItem.asButton(ID_OPEN_REMINDERS, SaragramStrings.get("reminders_title")));
+        }
+        items.add(UItem.asCheck(ID_JALALI_DATE_JUMP, SaragramStrings.get("jalali_date_jump"))
+                .setChecked(SaragramConfig.isJalaliDateJumpEnabled()));
+        items.add(UItem.asCheck(ID_ENTITY_EXTRACTOR, SaragramStrings.get("entity_extractor"))
+                .setChecked(SaragramConfig.isEntityExtractorEnabled()));
+        items.add(UItem.asCheck(ID_CHAT_ANALYTICS, SaragramStrings.get("chat_analytics"))
+                .setChecked(SaragramConfig.isChatAnalyticsEnabled()));
+        items.add(UItem.asCheck(ID_CHAT_EXPORTER, SaragramStrings.get("chat_exporter"))
+                .setChecked(SaragramConfig.isChatExporterEnabled()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_voice_media")));
         items.add(UItem.asButton(ID_VOICE_QUALITY, SaragramStrings.get("voice_quality"), SaragramVoiceQuality.getCurrentLabel()));
@@ -191,6 +252,13 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
         ));
         items.add(UItem.asCheck(ID_EXTENDED_VOICE_SPEEDS, SaragramStrings.get("extended_voice_speeds"))
                 .setChecked(SaragramConfig.isExtendedVoiceSpeedsEnabled()));
+        items.add(UItem.asCheck(ID_PRECISION_SPEEDS, SaragramStrings.get("precision_speeds"))
+                .setChecked(SaragramConfig.isPrecisionPlaybackSpeeds()));
+        items.add(UItem.asButton(ID_EQUALIZER, SaragramStrings.get("equalizer_title"), SaragramEqualizer.getCurrentLabel()));
+        items.add(UItem.asCheck(ID_HEADSET_AUTO_PAUSE, SaragramStrings.get("headset_auto_pause"))
+                .setChecked(SaragramConfig.isHeadsetAutoPauseEnabled()));
+        items.add(UItem.asCheck(ID_EXPORT_VOICE_CUSTOM, SaragramStrings.get("export_voice_custom_name"))
+                .setChecked(SaragramConfig.isExportVoiceCustomName()));
         items.add(UItem.asCheck(ID_VOICE_VOLUME_BOOST, SaragramStrings.get("voice_volume_boost"))
                 .setChecked(SaragramConfig.isVoiceVolumeBoost()));
         items.add(UItem.asButton(ID_VOICE_OUTPUT_MODE, SaragramStrings.get("voice_output_mode"), getVoiceOutputLabel()));
@@ -268,6 +336,74 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_SHOW_PROGRESS_PERCENT:
                 SaragramConfig.setShowProgressPercent(!SaragramConfig.isShowProgressPercent());
+                break;
+            case ID_SHOW_TRANSFER_SPEED:
+                SaragramConfig.setShowTransferSpeed(!SaragramConfig.isShowTransferSpeed());
+                break;
+            case ID_LOCAL_GIFS_ENABLED:
+                SaragramConfig.setLocalGifsEnabled(!SaragramConfig.isLocalGifsEnabled());
+                break;
+            case ID_OPEN_LOCAL_GIFS:
+                presentFragment(new SaragramLocalGifsActivity());
+                return;
+            case ID_EXTENDED_SELECTION:
+                SaragramConfig.setExtendedMessageSelection(!SaragramConfig.isExtendedMessageSelection());
+                break;
+            case ID_CHAT_QUICK_ACTION:
+                showQuickActionDialog();
+                return;
+            case ID_SHOW_QUICK_REPLIES:
+                SaragramConfig.setShowQuickReplies(!SaragramConfig.isShowQuickReplies());
+                break;
+            case ID_MANAGE_QUICK_REPLIES:
+                SaragramQuickRepliesManager.showManageDialog(getParentActivity(), this);
+                return;
+            case ID_AUTO_SIG_MODE:
+                showAutoSigModeDialog();
+                return;
+            case ID_AUTO_SIG_TEXT:
+                showAutoSigTextDialog();
+                return;
+            case ID_SHOW_MULTI_SEND:
+                SaragramConfig.setShowMultiSend(!SaragramConfig.isShowMultiSend());
+                break;
+            case ID_SHOW_QUICK_FORMAT:
+                SaragramConfig.setShowQuickFormat(!SaragramConfig.isShowQuickFormat());
+                break;
+            case ID_SHOW_EDIT_TIME_JUMP:
+                SaragramConfig.setShowEditTimeAndJumpOriginal(!SaragramConfig.isShowEditTimeAndJumpOriginal());
+                break;
+            case ID_MESSAGE_REMINDER:
+                SaragramConfig.setMessageReminderEnabled(!SaragramConfig.isMessageReminderEnabled());
+                break;
+            case ID_OPEN_REMINDERS:
+                presentFragment(new SaragramRemindersActivity());
+                return;
+            case ID_JALALI_DATE_JUMP:
+                SaragramConfig.setJalaliDateJumpEnabled(!SaragramConfig.isJalaliDateJumpEnabled());
+                break;
+            case ID_ENTITY_EXTRACTOR:
+                SaragramConfig.setEntityExtractorEnabled(!SaragramConfig.isEntityExtractorEnabled());
+                break;
+            case ID_CHAT_ANALYTICS:
+                SaragramConfig.setChatAnalyticsEnabled(!SaragramConfig.isChatAnalyticsEnabled());
+                break;
+            case ID_CHAT_EXPORTER:
+                SaragramConfig.setChatExporterEnabled(!SaragramConfig.isChatExporterEnabled());
+                break;
+            case ID_EQUALIZER:
+                SaragramEqualizer.showEqualizerDialog(getParentActivity(), this, () -> {
+                    if (listView != null && listView.adapter != null) listView.adapter.update(true);
+                });
+                return;
+            case ID_PRECISION_SPEEDS:
+                SaragramConfig.setPrecisionPlaybackSpeeds(!SaragramConfig.isPrecisionPlaybackSpeeds());
+                break;
+            case ID_HEADSET_AUTO_PAUSE:
+                SaragramConfig.setHeadsetAutoPauseEnabled(!SaragramConfig.isHeadsetAutoPauseEnabled());
+                break;
+            case ID_EXPORT_VOICE_CUSTOM:
+                SaragramConfig.setExportVoiceCustomName(!SaragramConfig.isExportVoiceCustomName());
                 break;
             case ID_DOUBLE_TAP_ACTION:
                 showDoubleTapDialog();
@@ -621,5 +757,91 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
             }
         });
         showDialog(builder.create());
+    }
+
+    private String getAutoSigModeLabel() {
+        switch (SaragramConfig.getAutoSignatureMode()) {
+            case SaragramConfig.AUTO_SIG_CHANNELS:
+                return SaragramStrings.get("auto_sig_channels");
+            case SaragramConfig.AUTO_SIG_ALL:
+                return SaragramStrings.get("auto_sig_all");
+            default:
+                return SaragramStrings.get("auto_sig_off");
+        }
+    }
+
+    private void showAutoSigModeDialog() {
+        if (getParentActivity() == null) return;
+        CharSequence[] items = new CharSequence[]{
+                SaragramStrings.get("auto_sig_off"),
+                SaragramStrings.get("auto_sig_channels"),
+                SaragramStrings.get("auto_sig_all")
+        };
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("auto_sig_title"));
+        b.setItems(items, (d, which) -> {
+            SaragramConfig.setAutoSignatureMode(which);
+            listView.adapter.update(true);
+            if (which != SaragramConfig.AUTO_SIG_OFF && SaragramConfig.getAutoSignatureText().isEmpty()) {
+                showAutoSigTextDialog();
+            }
+        });
+        showDialog(b.create());
+    }
+
+    private void showAutoSigTextDialog() {
+        if (getParentActivity() == null) return;
+        android.widget.FrameLayout container = new android.widget.FrameLayout(getParentActivity());
+        android.widget.EditText input = new android.widget.EditText(getParentActivity());
+        input.setSingleLine(true);
+        input.setHint(SaragramStrings.get("auto_sig_text_hint"));
+        input.setText(SaragramConfig.getAutoSignatureText());
+        input.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+        input.setHintTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextHint));
+        container.addView(input, org.telegram.ui.Components.LayoutHelper.createFrame(
+                org.telegram.ui.Components.LayoutHelper.MATCH_PARENT,
+                org.telegram.ui.Components.LayoutHelper.WRAP_CONTENT, 0, 24, 8, 24, 0));
+
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("auto_sig_text_title"));
+        b.setView(container);
+        b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
+            SaragramConfig.setAutoSignatureText(input.getText() != null ? input.getText().toString().trim() : "");
+            listView.adapter.update(true);
+        });
+        b.setNegativeButton(SaragramStrings.get("cancel"), null);
+        showDialog(b.create());
+    }
+
+    private String getQuickActionLabel() {
+        switch (SaragramConfig.getChatQuickAction()) {
+            case SaragramConfig.QUICK_ACTION_GHOST: return SaragramStrings.get("qa_ghost");
+            case SaragramConfig.QUICK_ACTION_VOICE_CHANGER: return SaragramStrings.get("qa_voice_changer");
+            case SaragramConfig.QUICK_ACTION_BOOKMARKS: return SaragramStrings.get("qa_bookmarks");
+            case SaragramConfig.QUICK_ACTION_SAVED: return SaragramStrings.get("qa_saved");
+            case SaragramConfig.QUICK_ACTION_QUICK_REPLIES: return SaragramStrings.get("qa_quick_replies");
+            case SaragramConfig.QUICK_ACTION_AUTO_READ: return SaragramStrings.get("qa_auto_read");
+            default: return SaragramStrings.get("qa_off");
+        }
+    }
+
+    private void showQuickActionDialog() {
+        if (getParentActivity() == null) return;
+        CharSequence[] items = new CharSequence[]{
+                SaragramStrings.get("qa_off"),
+                SaragramStrings.get("qa_ghost"),
+                SaragramStrings.get("qa_voice_changer"),
+                SaragramStrings.get("qa_bookmarks"),
+                SaragramStrings.get("qa_saved"),
+                SaragramStrings.get("qa_quick_replies"),
+                SaragramStrings.get("qa_auto_read")
+        };
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("chat_quick_action_title"));
+        b.setItems(items, (d, which) -> {
+            SaragramConfig.setChatQuickAction(which);
+            listView.adapter.update(true);
+        });
+        showDialog(b.create());
     }
 }

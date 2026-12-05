@@ -26,7 +26,17 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
     private static final int ID_CLEAR_ANTIDELETE_DATA = 12;
 
     private static final int ID_LOCAL_CHAT_LOCK = 20;
+    private static final int ID_CHAT_LOCK_BIOMETRIC = 26;
     private static final int ID_SET_CHAT_LOCK_PIN = 21;
+    private static final int ID_SET_DECOY_PIN = 27;
+    private static final int ID_HIDDEN_CHATS_ENABLED = 28;
+    private static final int ID_OPEN_HIDDEN_VAULT = 29;
+    private static final int ID_HIDE_LOCKED_NOTIF = 32;
+    private static final int ID_SCREEN_SECURITY = 33;
+    private static final int ID_CONTACT_TRACKER = 34;
+    private static final int ID_SCREENSHOT_ALERT = 35;
+    private static final int ID_SCREENSHOT_LOG = 36;
+    private static final int ID_NO_FORWARDS_SHORTCUT = 37;
     private static final int ID_STRIP_PHOTO_EXIF = 22;
     private static final int ID_DISABLE_CLOUD_DRAFTS = 23;
     private static final int ID_DISABLE_SEARCH_HISTORY = 24;
@@ -88,11 +98,34 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(SaragramStrings.get("sec_local_privacy")));
         items.add(UItem.asCheck(ID_LOCAL_CHAT_LOCK, SaragramStrings.get("local_chat_lock"))
                 .setChecked(SaragramConfig.isLocalChatLockEnabled()));
+        items.add(UItem.asCheck(ID_CHAT_LOCK_BIOMETRIC, SaragramStrings.get("chat_lock_biometric"))
+                .setChecked(SaragramConfig.isChatLockBiometricEnabled()));
         items.add(UItem.asButton(
                 ID_SET_CHAT_LOCK_PIN,
                 SaragramStrings.get("chat_lock_change_pin"),
                 SaragramChatLockManager.hasPin() ? SaragramStrings.get("chat_lock_pin_set") : SaragramStrings.get("chat_lock_pin_not_set")
         ));
+        items.add(UItem.asButton(
+                ID_SET_DECOY_PIN,
+                SaragramStrings.get("chat_lock_decoy_pin"),
+                SaragramChatLockManager.hasDecoyPin() ? SaragramStrings.get("chat_lock_pin_set") : SaragramStrings.get("chat_lock_pin_not_set")
+        ));
+        items.add(UItem.asCheck(ID_HIDDEN_CHATS_ENABLED, SaragramStrings.get("hidden_chats_enabled"))
+                .setChecked(SaragramConfig.isHiddenChatsEnabled()));
+        if (SaragramConfig.isHiddenChatsEnabled()) {
+            items.add(UItem.asButton(ID_OPEN_HIDDEN_VAULT, SaragramStrings.get("hidden_chats_open")));
+        }
+        items.add(UItem.asCheck(ID_HIDE_LOCKED_NOTIF, SaragramStrings.get("hide_locked_notif_preview"))
+                .setChecked(SaragramConfig.isHideLockedNotificationPreview()));
+        items.add(UItem.asCheck(ID_SCREEN_SECURITY, SaragramStrings.get("screen_security_flag"))
+                .setChecked(SaragramConfig.isScreenSecurityEnabled()));
+        items.add(UItem.asCheck(ID_CONTACT_TRACKER, SaragramStrings.get("contact_change_tracker"))
+                .setChecked(SaragramConfig.isContactChangeTrackerEnabled()));
+        items.add(UItem.asCheck(ID_SCREENSHOT_ALERT, SaragramStrings.get("screenshot_alert_enabled"))
+                .setChecked(SaragramConfig.isScreenshotAlertEnabled()));
+        items.add(UItem.asButton(ID_SCREENSHOT_LOG, SaragramStrings.get("screenshot_log_title")));
+        items.add(UItem.asCheck(ID_NO_FORWARDS_SHORTCUT, SaragramStrings.get("no_forwards_shortcut"))
+                .setChecked(SaragramConfig.isNoForwardsShortcutEnabled()));
         items.add(UItem.asCheck(ID_STRIP_PHOTO_EXIF, SaragramStrings.get("strip_photo_exif"))
                 .setChecked(SaragramConfig.isStripPhotoExif()));
         items.add(UItem.asCheck(ID_DISABLE_CLOUD_DRAFTS, SaragramStrings.get("disable_cloud_drafts"))
@@ -146,6 +179,9 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
             case ID_LOCAL_CHAT_LOCK:
                 SaragramConfig.setLocalChatLockEnabled(!SaragramConfig.isLocalChatLockEnabled());
                 break;
+            case ID_CHAT_LOCK_BIOMETRIC:
+                SaragramConfig.setChatLockBiometricEnabled(!SaragramConfig.isChatLockBiometricEnabled());
+                break;
             case ID_SET_CHAT_LOCK_PIN:
                 SaragramChatLockManager.promptCreatePin(getParentActivity(), this, () -> {
                     BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_pin_saved")).show();
@@ -154,6 +190,38 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                     }
                 });
                 return;
+            case ID_SET_DECOY_PIN:
+                SaragramChatLockManager.promptSetDecoyPin(getParentActivity(), this);
+                return;
+            case ID_HIDDEN_CHATS_ENABLED:
+                SaragramConfig.setHiddenChatsEnabled(!SaragramConfig.isHiddenChatsEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                break;
+            case ID_OPEN_HIDDEN_VAULT:
+                SaragramHiddenChatsManager.openVaultFromHost(this);
+                return;
+            case ID_HIDE_LOCKED_NOTIF:
+                SaragramConfig.setHideLockedNotificationPreview(!SaragramConfig.isHideLockedNotificationPreview());
+                break;
+            case ID_SCREEN_SECURITY:
+                SaragramConfig.setScreenSecurityEnabled(!SaragramConfig.isScreenSecurityEnabled());
+                if (getParentActivity() instanceof org.telegram.ui.LaunchActivity) {
+                    ((org.telegram.ui.LaunchActivity) getParentActivity()).applySaragramScreenSecurity();
+                }
+                BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("screen_security_applied")).show();
+                break;
+            case ID_CONTACT_TRACKER:
+                SaragramConfig.setContactChangeTrackerEnabled(!SaragramConfig.isContactChangeTrackerEnabled());
+                break;
+            case ID_SCREENSHOT_ALERT:
+                SaragramConfig.setScreenshotAlertEnabled(!SaragramConfig.isScreenshotAlertEnabled());
+                break;
+            case ID_SCREENSHOT_LOG:
+                SaragramScreenshotTracker.showLogDialog(getParentActivity(), this);
+                return;
+            case ID_NO_FORWARDS_SHORTCUT:
+                SaragramConfig.setNoForwardsShortcutEnabled(!SaragramConfig.isNoForwardsShortcutEnabled());
+                break;
             case ID_STRIP_PHOTO_EXIF:
                 SaragramConfig.setStripPhotoExif(!SaragramConfig.isStripPhotoExif());
                 break;

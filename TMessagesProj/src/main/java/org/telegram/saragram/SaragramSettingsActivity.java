@@ -43,6 +43,9 @@ public class SaragramSettingsActivity extends UniversalFragment {
     private static final int ID_QUICK_CACHE_CLEAN = 32;
     private static final int ID_SELECTIVE_CACHE_CLEAN = 33;
     private static final int ID_BOOKMARKS = 34;
+    private static final int ID_QUICK_NOTES = 35;
+    private static final int ID_REMINDERS = 36;
+    private static final int ID_LOCAL_GIFS = 37;
 
     private long cachedSizeBytes = -1L;
     private boolean cleaningCache = false;
@@ -177,6 +180,9 @@ public class SaragramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_QUICK_CACHE_CLEAN, SaragramStrings.get("quick_cache_clean"), cacheVal));
         items.add(UItem.asButton(ID_SELECTIVE_CACHE_CLEAN, SaragramStrings.get("selective_cache_clean")));
         items.add(UItem.asButton(ID_BOOKMARKS, SaragramStrings.get("bookmarks_title")));
+        items.add(UItem.asButton(ID_QUICK_NOTES, SaragramStrings.get("quick_notes_title")));
+        items.add(UItem.asButton(ID_REMINDERS, SaragramStrings.get("reminders_title")));
+        items.add(UItem.asButton(ID_LOCAL_GIFS, SaragramStrings.get("local_gifs_title")));
         items.add(UItem.asButton(ID_BACKUP_EXPORT, SaragramStrings.get("backup_export")));
         items.add(UItem.asButton(ID_BACKUP_IMPORT, SaragramStrings.get("backup_import")));
 
@@ -238,6 +244,15 @@ public class SaragramSettingsActivity extends UniversalFragment {
                 return;
             case ID_BOOKMARKS:
                 presentFragment(new SaragramBookmarksActivity());
+                return;
+            case ID_QUICK_NOTES:
+                presentFragment(new SaragramQuickNotesActivity());
+                return;
+            case ID_REMINDERS:
+                presentFragment(new SaragramRemindersActivity());
+                return;
+            case ID_LOCAL_GIFS:
+                presentFragment(new SaragramLocalGifsActivity());
                 return;
             case ID_AUTO_CHECK_UPDATES:
                 SaragramConfig.setAutoCheckUpdatesEnabled(!SaragramConfig.isAutoCheckUpdatesEnabled());

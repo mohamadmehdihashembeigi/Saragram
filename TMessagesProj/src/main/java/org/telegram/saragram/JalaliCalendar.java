@@ -54,6 +54,46 @@ public final class JalaliCalendar {
         return new int[]{jy, jm, jd};
     }
 
+    public static int[] jalaliToGregorian(int jy, int jm, int jd) {
+        jy += 1595;
+        int days = -355668 + (365 * jy) + ((jy / 33) * 8) + (((jy % 33) + 3) / 4) + jd + ((jm < 7) ? ((jm - 1) * 31) : (((jm - 7) * 30) + 186));
+        int gy = 400 * (days / 146097);
+        days %= 146097;
+        if (days > 36524) {
+            gy += 100 * (--days / 36524);
+            days %= 36524;
+            if (days >= 365) {
+                days++;
+            }
+        }
+        gy += 4 * (days / 1461);
+        days %= 1461;
+        if (days > 365) {
+            gy += (days - 1) / 365;
+            days = (days - 1) % 365;
+        }
+        int gd = days + 1;
+        int[] salA = {0, 31, ((gy % 4 == 0 && gy % 100 != 0) || (gy % 400 == 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        int gm = 0;
+        while (gm < 13 && gd > salA[gm]) {
+            gd -= salA[gm];
+            gm++;
+        }
+        return new int[]{gy, gm, gd};
+    }
+
+    public static long toMillis(int jy, int jm, int jd) {
+        int[] g = jalaliToGregorian(jy, jm, jd);
+        Calendar cal = Calendar.getInstance();
+        cal.set(g[0], g[1] - 1, g[2], 12, 0, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
+    public static String[] getMonthNames() {
+        return SaragramStrings.isPersian() ? MONTHS_FA : MONTHS_EN;
+    }
+
     public static int[] fromMillis(long millis) {
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(millis);

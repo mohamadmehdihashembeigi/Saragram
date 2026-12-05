@@ -516,6 +516,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuItem saragramProxyHeaderItem;
     private ProxyDrawable saragramHeaderProxyDrawable;
     private ActionBarMenuItem saragramAccountSwitcherItem;
+    private ActionBarMenuItem saragramSmartTabsItem;
+    private int saragramSmartTabMode = 0;
     private HintView2 storyHint;
     private HintView2 storyPremiumHint;
     private boolean canShowStoryHint;
@@ -3238,6 +3240,23 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             saragramAccountSwitcherItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("switch_account_title"));
             saragramAccountSwitcherItem.setOnClickListener(v -> saragramShowAccountSwitcher());
             saragramAccountSwitcherItem.setVisibility(org.telegram.saragram.SaragramConfig.isShowAccountSwitcherBtn() ? View.VISIBLE : View.GONE);
+
+            saragramSmartTabsItem = menu.addItem(-50, R.drawable.msg_folders);
+            saragramSmartTabsItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("smart_quick_tabs"));
+            saragramSmartTabsItem.setOnClickListener(v -> saragramShowSmartTabPicker());
+            saragramSmartTabsItem.setVisibility(org.telegram.saragram.SaragramConfig.isSmartQuickTabsEnabled() ? View.VISIBLE : View.GONE);
+
+            View.OnLongClickListener saragramVaultLongClick = v -> {
+                if (org.telegram.saragram.SaragramConfig.isHiddenChatsEnabled()) {
+                    org.telegram.saragram.SaragramHiddenChatsManager.openVaultFromHost(DialogsActivity.this);
+                    return true;
+                }
+                return false;
+            };
+            actionBar.setOnLongClickListener(saragramVaultLongClick);
+            if (actionBar.getTitleTextView() != null) {
+                actionBar.getTitleTextView().setOnLongClickListener(saragramVaultLongClick);
+            }
 
             downloadsItem = menu.addItem(3, new ColorDrawable(Color.TRANSPARENT));
             downloadsItem.addView(downloadProgressIcon = new DownloadProgressIcon(currentAccount, context));
@@ -7059,8 +7078,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private String getSaragramHeaderTitle() {
-        String base = org.telegram.saragram.SaragramStrings.get("app_name");
-        if (org.telegram.saragram.SaragramConfig.isShowNameInHeader()) {
+        String customTitle = org.telegram.saragram.SaragramConfig.getCustomHeaderTitle();
+        String base = !TextUtils.isEmpty(customTitle) ? customTitle : org.telegram.saragram.SaragramStrings.get("app_name");
+        if (TextUtils.isEmpty(customTitle) && org.telegram.saragram.SaragramConfig.isShowNameInHeader()) {
             TLRPC.User u = UserConfig.getInstance(currentAccount).getCurrentUser();
             if (u != null) {
                 String name = UserObject.getUserName(u);
@@ -7070,6 +7090,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
         StringBuilder sb = new StringBuilder(base);
+        if (org.telegram.saragram.SaragramConfig.isSmartQuickTabsEnabled() && saragramSmartTabMode > 0) {
+            sb.append(" · ").append(getSaragramSmartTabLabel(saragramSmartTabMode));
+        }
         if (org.telegram.saragram.SaragramConfig.isShowUnreadInHeader()) {
             int unreadChats = 0;
             ArrayList<TLRPC.Dialog> allDialogs = getMessagesController().getAllDialogs();
@@ -7150,6 +7173,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         if (saragramAccountSwitcherItem != null) {
             saragramAccountSwitcherItem.setVisibility(org.telegram.saragram.SaragramConfig.isShowAccountSwitcherBtn() ? View.VISIBLE : View.GONE);
+        }
+        if (saragramSmartTabsItem != null) {
+            boolean showTabs = org.telegram.saragram.SaragramConfig.isSmartQuickTabsEnabled();
+            saragramSmartTabsItem.setVisibility(showTabs ? View.VISIBLE : View.GONE);
+            if (!showTabs && saragramSmartTabMode != 0) {
+                saragramSmartTabMode = 0;
+            }
         }
         updateFloatingButtonVisibility(false);
         listViewTick();
@@ -11320,6 +11350,92 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private ArrayList<TLRPC.Dialog> botShareDialogs;
 
+    private String getSaragramSmartTabLabel(int mode) {
+        switch (mode) {
+            case 1: return org.telegram.saragram.SaragramStrings.get("tab_unread");
+            case 2: return org.telegram.saragram.SaragramStrings.get("tab_users");
+            case 3: return org.telegram.saragram.SaragramStrings.get("tab_groups");
+            case 4: return org.telegram.saragram.SaragramStrings.get("tab_channels");
+            case 5: return org.telegram.saragram.SaragramStrings.get("tab_bots");
+            default: return org.telegram.saragram.SaragramStrings.get("tab_all");
+        }
+    }
+
+    private void saragramShowSmartTabPicker() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        String[] labels = new String[]{
+                org.telegram.saragram.SaragramStrings.get("tab_all"),
+                org.telegram.saragram.SaragramStrings.get("tab_unread"),
+                org.telegram.saragram.SaragramStrings.get("tab_users"),
+                org.telegram.saragram.SaragramStrings.get("tab_groups"),
+                org.telegram.saragram.SaragramStrings.get("tab_channels"),
+                org.telegram.saragram.SaragramStrings.get("tab_bots")
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(org.telegram.saragram.SaragramStrings.get("smart_quick_tabs"));
+        builder.setItems(labels, (d, which) -> {
+            saragramSmartTabMode = which;
+            if (actionBar != null && !onlySelect && folderId == 0 && communityId == 0) {
+                actionBar.setTitle(getSaragramHeaderTitle(), statusDrawable);
+            }
+            updateVisibleRows(0);
+            if (viewPages != null) {
+                for (ViewPage vp : viewPages) {
+                    if (vp != null && vp.dialogsAdapter != null) {
+                        vp.dialogsAdapter.notifyDataSetChanged();
+                    }
+                }
+            }
+            org.telegram.saragram.SaragramAccessibility.announce(labels[which]);
+        });
+        showDialog(builder.create());
+    }
+
+    private ArrayList<TLRPC.Dialog> filterSaragramDialogs(int account, ArrayList<TLRPC.Dialog> source) {
+        if (source == null || source.isEmpty()) {
+            return source;
+        }
+        boolean filterHidden = org.telegram.saragram.SaragramConfig.isHiddenChatsEnabled();
+        boolean filterSmart = org.telegram.saragram.SaragramConfig.isSmartQuickTabsEnabled() && saragramSmartTabMode > 0 && !onlySelect && folderId == 0;
+        if (!filterHidden && !filterSmart) {
+            return source;
+        }
+        MessagesController mc = AccountInstance.getInstance(account).getMessagesController();
+        ArrayList<TLRPC.Dialog> out = new ArrayList<>(source.size());
+        for (int i = 0; i < source.size(); i++) {
+            TLRPC.Dialog d = source.get(i);
+            if (d == null) continue;
+            if (filterHidden && org.telegram.saragram.SaragramHiddenChatsManager.isHidden(d.id)) {
+                continue;
+            }
+            if (filterSmart) {
+                if (saragramSmartTabMode == 1) {
+                    if (d.unread_count <= 0 && !d.unread_mark) continue;
+                } else if (saragramSmartTabMode == 2) {
+                    if (!DialogObject.isUserDialog(d.id)) continue;
+                    TLRPC.User u = mc.getUser(d.id);
+                    if (u != null && u.bot) continue;
+                } else if (saragramSmartTabMode == 3) {
+                    if (!DialogObject.isChatDialog(d.id)) continue;
+                    TLRPC.Chat c = mc.getChat(-d.id);
+                    if (c == null || ChatObject.isChannelAndNotMegaGroup(c)) continue;
+                } else if (saragramSmartTabMode == 4) {
+                    if (!DialogObject.isChatDialog(d.id)) continue;
+                    TLRPC.Chat c = mc.getChat(-d.id);
+                    if (c == null || !ChatObject.isChannelAndNotMegaGroup(c)) continue;
+                } else if (saragramSmartTabMode == 5) {
+                    if (!DialogObject.isUserDialog(d.id)) continue;
+                    TLRPC.User u = mc.getUser(d.id);
+                    if (u == null || !u.bot) continue;
+                }
+            }
+            out.add(d);
+        }
+        return out;
+    }
+
     @NonNull
     public ArrayList<TLRPC.Dialog> getDialogsArray(int currentAccount, int dialogsType, int folderId, boolean frozen) {
         if (frozen && frozenDialogsList != null) {
@@ -11328,9 +11444,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         MessagesController messagesController = AccountInstance.getInstance(currentAccount).getMessagesController();
         if (dialogsType == DIALOGS_TYPE_DEFAULT) {
             if (folderId == 0 && isAllChatsUnreadOnlyList()) {
-                return messagesController.dialogsUnreadOnly;
+                return filterSaragramDialogs(currentAccount, messagesController.dialogsUnreadOnly);
             }
-            return messagesController.getDialogs(folderId);
+            return filterSaragramDialogs(currentAccount, messagesController.getDialogs(folderId));
         } else if (dialogsType == DIALOGS_TYPE_WIDGET || dialogsType == DIALOGS_TYPE_IMPORT_HISTORY) {
             return messagesController.dialogsServerOnly;
         } else if (dialogsType == DIALOGS_TYPE_ADD_USERS_TO) {
@@ -11370,12 +11486,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else if (dialogsType == 7 || dialogsType == 8) {
             MessagesController.DialogFilter dialogFilter = messagesController.selectedDialogFilter[dialogsType == 7 ? 0 : 1];
             if (dialogFilter == null) {
-                return messagesController.getDialogs(folderId);
+                return filterSaragramDialogs(currentAccount, messagesController.getDialogs(folderId));
             } else {
                 if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
                     return dialogFilter.dialogsForward;
                 }
-                return dialogFilter.dialogs;
+                return filterSaragramDialogs(currentAccount, dialogFilter.dialogs);
             }
         } else if (dialogsType == DIALOGS_TYPE_BLOCK) {
             return messagesController.dialogsForBlock;

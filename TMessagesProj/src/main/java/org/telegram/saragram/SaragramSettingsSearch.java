@@ -147,6 +147,53 @@ public final class SaragramSettingsSearch {
         addToggle(list, id++, "hide_menu_contacts", "cat_general", "مخفی مخاطبین منو contacts menu hide", SaragramConfig::isHideMenuContacts, SaragramConfig::setHideMenuContacts);
         addToggle(list, id++, "hide_menu_saved", "cat_general", "مخفی پیام های ذخیره منو saved messages hide", SaragramConfig::isHideMenuSaved, SaragramConfig::setHideMenuSaved);
 
+        // Phase 8 Search Entries
+        addToggle(list, id++, "chat_lock_biometric", "cat_privacy", "اثر انگشت بیومتریک قفل چت fingerprint biometric chat lock", SaragramConfig::isChatLockBiometricEnabled, SaragramConfig::setChatLockBiometricEnabled);
+        addToggle(list, id++, "extended_msg_selection", "cat_chat", "انتخاب 1000 پیام محدودیت سلکت select 1000 limit batch", SaragramConfig::isExtendedMessageSelection, SaragramConfig::setExtendedMessageSelection);
+        addToggle(list, id++, "local_gifs_enabled", "cat_chat", "گیف محلی نامحدود 200 gif local vault unlimited", SaragramConfig::isLocalGifsEnabled, SaragramConfig::setLocalGifsEnabled);
+        addNav(list, id++, "local_gifs_title", "cat_chat", "گیف های محلی من گنجینه گیف my local gifs", f -> f.presentFragment(new SaragramLocalGifsActivity()));
+        addToggle(list, id++, "screenshot_alert_enabled", "cat_privacy", "اسکرین شات هشدار تاریخچه چت مخفی screenshot alert secret log", SaragramConfig::isScreenshotAlertEnabled, SaragramConfig::setScreenshotAlertEnabled);
+        addToggle(list, id++, "no_forwards_shortcut", "cat_privacy", "محافظت محتوا قفل اسکرین شات فوروارد noforwards disable sharing", SaragramConfig::isNoForwardsShortcutEnabled, SaragramConfig::setNoForwardsShortcutEnabled);
+
+        addToggle(list, id++, "show_quick_replies", "cat_chat", "پاسخ آماده سریع قالب پیام quick replies template", SaragramConfig::isShowQuickReplies, SaragramConfig::setShowQuickReplies);
+        addNav(list, id++, "quick_replies_manage", "cat_chat", "مدیریت پاسخ آماده شماره کارت quick reply edit", f -> SaragramQuickRepliesManager.showManageDialog(f.getParentActivity(), f));
+        addNav(list, id++, "auto_sig_title", "cat_chat", "امضا خودکار پیام کانال auto signature", f -> f.presentFragment(new SaragramChatSettingsActivity()));
+        addToggle(list, id++, "show_multi_send", "cat_chat", "ارسال همزمان چند چت گروهی multi send broadcast", SaragramConfig::isShowMultiSend, SaragramConfig::setShowMultiSend);
+        addToggle(list, id++, "show_quick_format", "cat_chat", "قالب بندی سریع اسپویلر نقل قول کد بولد quick format spoiler quote code", SaragramConfig::isShowQuickFormat, SaragramConfig::setShowQuickFormat);
+        addToggle(list, id++, "show_edit_time_jump_orig", "cat_chat", "ساعت ویرایش پرش پیام اصلی فوروارد edit time jump original", SaragramConfig::isShowEditTimeAndJumpOriginal, SaragramConfig::setShowEditTimeAndJumpOriginal);
+
+        addToggle(list, id++, "show_transfer_speed", "cat_chat", "سرعت دانلود آپلود زنده کیلوبایت مگابایت transfer speed meter mb kb", SaragramConfig::isShowTransferSpeed, SaragramConfig::setShowTransferSpeed);
+        addNav(list, id++, "equalizer_title", "cat_chat", "اکولایزر صوتی 5 باند صدا بیس پادکست equalizer audio eq bass", f -> SaragramEqualizer.showEqualizerDialog(f.getParentActivity(), f, null));
+        addToggle(list, id++, "precision_speeds", "cat_chat", "سرعت پخش دقیق 0.5 3 برابر precision playback speed 3x", SaragramConfig::isPrecisionPlaybackSpeeds, SaragramConfig::setPrecisionPlaybackSpeeds);
+        addToggle(list, id++, "headset_auto_pause", "cat_chat", "هندزفری بلوتوث مکث خودکار هدفون headset bluetooth auto pause", SaragramConfig::isHeadsetAutoPauseEnabled, SaragramConfig::setHeadsetAutoPauseEnabled);
+        addToggle(list, id++, "export_voice_custom_name", "cat_chat", "ذخیره اشتراک ویس نام دلخواه export voice custom name", SaragramConfig::isExportVoiceCustomName, SaragramConfig::setExportVoiceCustomName);
+
+        addToggle(list, id++, "hidden_chats_enabled", "cat_privacy", "چت مخفی پوشه مخفی hidden chats vault", SaragramConfig::isHiddenChatsEnabled, SaragramConfig::setHiddenChatsEnabled);
+        addNav(list, id++, "hidden_chats_open", "cat_privacy", "باز کردن پوشه چت های مخفی open hidden vault", SaragramHiddenChatsManager::openVaultFromHost);
+        addToggle(list, id++, "hide_locked_notif_preview", "cat_privacy", "مخفی نوتیفیکیشن اعلان چت قفل شده locked notification preview hide", SaragramConfig::isHideLockedNotificationPreview, SaragramConfig::setHideLockedNotificationPreview);
+        addToggle(list, id++, "screen_security_flag", "cat_privacy", "قفل اسکرین شات برنامه های اخیر flag secure screenshot recents", SaragramConfig::isScreenSecurityEnabled, SaragramConfig::setScreenSecurityEnabled);
+        addToggle(list, id++, "contact_change_tracker", "cat_privacy", "تغییرات نام پروفایل مخاطب تاریخچه contact change history tracker", SaragramConfig::isContactChangeTrackerEnabled, SaragramConfig::setContactChangeTrackerEnabled);
+
+        addToggle(list, id++, "message_reminder_enabled", "cat_chat", "یادآور پیام آلارم زنگ زمان reminder alarm schedule", SaragramConfig::isMessageReminderEnabled, SaragramConfig::setMessageReminderEnabled);
+        addNav(list, id++, "reminders_title", "cat_chat", "یادآورهای فعال active reminders", f -> f.presentFragment(new SaragramRemindersActivity()));
+        addToggle(list, id++, "jalali_date_jump", "cat_chat", "پرش تاریخ شمسی جلالی جستجو jalali date jump", SaragramConfig::isJalaliDateJumpEnabled, SaragramConfig::setJalaliDateJumpEnabled);
+        addToggle(list, id++, "entity_extractor", "cat_chat", "استخراج لینک شماره تلفن آیدی extract links phone mentions", SaragramConfig::isEntityExtractorEnabled, SaragramConfig::setEntityExtractorEnabled);
+        addToggle(list, id++, "smart_quick_tabs", "cat_general", "تب فیلتر هوشمند خوانده نشده گروه کانال ربات smart quick tabs filter", SaragramConfig::isSmartQuickTabsEnabled, SaragramConfig::setSmartQuickTabsEnabled);
+        addToggle(list, id++, "chat_analytics", "cat_chat", "آمار چت تحلیل پیام analytics stats", SaragramConfig::isChatAnalyticsEnabled, SaragramConfig::setChatAnalyticsEnabled);
+
+        addToggle(list, id++, "amoled_pitch_black", "cat_general", "مشکی مطلق آمولد تم شب سیاه amoled pitch black dark theme", SaragramConfig::isAmoledPitchBlack, SaragramConfig::setAmoledPitchBlack);
+        addNav(list, id++, "custom_header_title", "cat_general", "نام دلخواه عنوان صفحه اصلی هدر custom header title", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
+        addNav(list, id++, "bubble_radius_title", "cat_general", "انحنای حباب پیام گوشه bubble corner radius", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
+        addToggle(list, id++, "compact_dialog_list", "cat_general", "فشرده لیست چت ها جمع و جور compact dialog list", SaragramConfig::isCompactDialogList, SaragramConfig::setCompactDialogList);
+        addNav(list, id++, "chat_quick_action_title", "cat_chat", "دکمه اکشن سریع بالای چت quick action button header", f -> f.presentFragment(new SaragramChatSettingsActivity()));
+        addNav(list, id++, "font_weight_title", "cat_general", "ضخامت وزن فونت اندازه بزرگ font weight scale bold", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
+
+        addToggle(list, id++, "talkback_noise_cleaner", "cat_accessibility", "پاکساز ایموجی تزئینی صفحه‌خوان تاک بک talkback noise cleaner emoji", SaragramConfig::isTalkBackNoiseCleaner, SaragramConfig::setTalkBackNoiseCleaner);
+        addToggle(list, id++, "auto_read_incoming", "cat_accessibility", "خواندن خودکار پیام جدید صفحه‌خوان auto read incoming tts", SaragramConfig::isAutoReadIncoming, SaragramConfig::setAutoReadIncoming);
+        addToggle(list, id++, "smart_chat_status", "cat_accessibility", "خلاصه وضعیت چت صفحه‌خوان smart chat status announcer", SaragramConfig::isSmartChatStatusAnnouncer, SaragramConfig::setSmartChatStatusAnnouncer);
+        addNav(list, id++, "quick_notes_title", "sec_categories", "دفترچه یادداشت چک لیست کارها notes todo checklist", f -> f.presentFragment(new SaragramQuickNotesActivity()));
+        addToggle(list, id++, "chat_exporter", "cat_chat", "خروجی متنی چت ذخیره فایل txt export chat", SaragramConfig::isChatExporterEnabled, SaragramConfig::setChatExporterEnabled);
+
         entries = list;
         return entries;
     }

@@ -7378,6 +7378,14 @@ public class MessagesController extends BaseController implements NotificationCe
         if ((messages == null || messages.isEmpty()) && taskId == 0) {
             return;
         }
+        if (messages != null && messages.size() > 100 && encryptedChat == null && taskRequest == null && taskId == 0 && !movedToScheduled) {
+            for (int start = 0; start < messages.size(); start += 100) {
+                int end = Math.min(messages.size(), start + 100);
+                ArrayList<Integer> chunk = new ArrayList<>(messages.subList(start, end));
+                deleteMessages(chunk, null, null, dialogId, forAll, mode, cacheOnly, 0, null, topicId, false, 0);
+            }
+            return;
+        }
         ArrayList<Integer> toSend = null;
         long channelId;
         if (taskId == 0) {

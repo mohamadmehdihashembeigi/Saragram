@@ -23,6 +23,9 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_CHAT_APPEARANCE = 9;
     private static final int ID_EXACT_COUNTS = 10;
     private static final int ID_SHOW_PROGRESS_PERCENT = 11;
+    private static final int ID_TALKBACK_NOISE_CLEANER = 12;
+    private static final int ID_AUTO_READ_INCOMING = 13;
+    private static final int ID_SMART_CHAT_STATUS = 14;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -76,6 +79,12 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isExactCounts()));
         items.add(UItem.asCheck(ID_SHOW_PROGRESS_PERCENT, SaragramStrings.get("show_progress_percent"))
                 .setChecked(SaragramConfig.isShowProgressPercent()));
+        items.add(UItem.asCheck(ID_TALKBACK_NOISE_CLEANER, SaragramStrings.get("talkback_noise_cleaner"))
+                .setChecked(SaragramConfig.isTalkBackNoiseCleaner()));
+        items.add(UItem.asCheck(ID_AUTO_READ_INCOMING, SaragramStrings.get("auto_read_incoming"))
+                .setChecked(SaragramConfig.isAutoReadIncoming()));
+        items.add(UItem.asCheck(ID_SMART_CHAT_STATUS, SaragramStrings.get("smart_chat_status"))
+                .setChecked(SaragramConfig.isSmartChatStatusAnnouncer()));
         items.add(UItem.asCheck(ID_HIDE_CHAT_APPEARANCE, SaragramStrings.get("hide_chat_appearance"))
                 .setChecked(SaragramConfig.isHideChatAppearance()));
         items.add(UItem.asShadow(SaragramStrings.get("hide_chat_appearance_info")));
@@ -115,6 +124,15 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 break;
             case ID_SHOW_PROGRESS_PERCENT:
                 SaragramConfig.setShowProgressPercent(!SaragramConfig.isShowProgressPercent());
+                break;
+            case ID_TALKBACK_NOISE_CLEANER:
+                SaragramConfig.setTalkBackNoiseCleaner(!SaragramConfig.isTalkBackNoiseCleaner());
+                break;
+            case ID_AUTO_READ_INCOMING:
+                SaragramConfig.setAutoReadIncoming(!SaragramConfig.isAutoReadIncoming());
+                break;
+            case ID_SMART_CHAT_STATUS:
+                SaragramConfig.setSmartChatStatusAnnouncer(!SaragramConfig.isSmartChatStatusAnnouncer());
                 break;
             case ID_HIDE_CHAT_APPEARANCE:
                 SaragramConfig.setHideChatAppearance(!SaragramConfig.isHideChatAppearance());

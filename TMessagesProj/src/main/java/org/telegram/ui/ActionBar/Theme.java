@@ -8733,7 +8733,7 @@ public class Theme {
                     return compactColor;
                 }
             }
-            return provider.getColor(key);
+            return org.telegram.saragram.SaragramAmoledTheme.maybeOverrideColor(key, provider.getColor(key));
         }
         return getColor(key);
     }
@@ -8761,10 +8761,10 @@ public class Theme {
         if (!ignoreAnimation && animatingColors != null) {
             int index = animatingColors.indexOfKey(key);
             if (index >= 0) {
-                return animatingColors.valueAt(index);
+                return org.telegram.saragram.SaragramAmoledTheme.maybeOverrideColor(key, animatingColors.valueAt(index));
             }
         }
-        return getColorFromTable(currentColors, key, isDefault);
+        return org.telegram.saragram.SaragramAmoledTheme.maybeOverrideColor(key, getColorFromTable(currentColors, key, isDefault));
     }
 
     /**

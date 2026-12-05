@@ -25,7 +25,15 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
 
     private static final int ID_APP_FONT = 1;
     private static final int ID_IMPORT_FONT = 2;
+    private static final int ID_FONT_WEIGHT = 4;
+    private static final int ID_EXTENDED_FONT_SIZE = 5;
     private static final int ID_CUSTOM_DOWNLOAD_DIR = 3;
+
+    private static final int ID_AMOLED_PITCH_BLACK = 70;
+    private static final int ID_CUSTOM_HEADER_TITLE = 71;
+    private static final int ID_BUBBLE_RADIUS = 72;
+    private static final int ID_COMPACT_DIALOG_LIST = 73;
+    private static final int ID_SMART_QUICK_TABS = 74;
 
     private static final int ID_JALALI_MODE = 10;
     private static final int ID_SHOW_TIME_SECONDS = 11;
@@ -106,6 +114,8 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(SaragramStrings.get("sec_fonts")));
         items.add(UItem.asButton(ID_APP_FONT, SaragramStrings.get("app_font"), SaragramFontManager.getCurrentFontLabel()));
         items.add(UItem.asButton(ID_IMPORT_FONT, SaragramStrings.get("import_custom_font")));
+        items.add(UItem.asButton(ID_FONT_WEIGHT, SaragramStrings.get("font_weight_title"), getFontWeightLabel()));
+        items.add(UItem.asButton(ID_EXTENDED_FONT_SIZE, SaragramStrings.get("extended_font_size"), org.telegram.messenger.SharedConfig.fontSize + " sp"));
         items.add(UItem.asShadow(SaragramStrings.get("sec_fonts_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_calendar")));
@@ -117,6 +127,19 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(SaragramStrings.get("sec_calendar_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_header_chatlist")));
+        String customHeader = SaragramConfig.getCustomHeaderTitle();
+        items.add(UItem.asButton(
+                ID_CUSTOM_HEADER_TITLE,
+                SaragramStrings.get("custom_header_title"),
+                (customHeader == null || customHeader.isEmpty()) ? SaragramStrings.get("app_name") : customHeader
+        ));
+        items.add(UItem.asCheck(ID_AMOLED_PITCH_BLACK, SaragramStrings.get("amoled_pitch_black"))
+                .setChecked(SaragramConfig.isAmoledPitchBlack()));
+        items.add(UItem.asButton(ID_BUBBLE_RADIUS, SaragramStrings.get("bubble_radius_title"), org.telegram.messenger.SharedConfig.bubbleRadius + " dp"));
+        items.add(UItem.asCheck(ID_COMPACT_DIALOG_LIST, SaragramStrings.get("compact_dialog_list"))
+                .setChecked(SaragramConfig.isCompactDialogList()));
+        items.add(UItem.asCheck(ID_SMART_QUICK_TABS, SaragramStrings.get("smart_quick_tabs"))
+                .setChecked(SaragramConfig.isSmartQuickTabsEnabled()));
         items.add(UItem.asCheck(ID_SHOW_NAME_HEADER, SaragramStrings.get("show_name_in_header"))
                 .setChecked(SaragramConfig.isShowNameInHeader()));
         items.add(UItem.asCheck(ID_SHOW_UNREAD_HEADER, SaragramStrings.get("show_unread_header"))
@@ -215,6 +238,30 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_IMPORT_FONT:
                 launchFontFilePicker();
                 return;
+            case ID_FONT_WEIGHT:
+                showFontWeightDialog();
+                return;
+            case ID_EXTENDED_FONT_SIZE:
+                showExtendedFontSizeDialog();
+                return;
+            case ID_AMOLED_PITCH_BLACK:
+                SaragramConfig.setAmoledPitchBlack(!SaragramConfig.isAmoledPitchBlack());
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false);
+                break;
+            case ID_CUSTOM_HEADER_TITLE:
+                showCustomHeaderDialog();
+                return;
+            case ID_BUBBLE_RADIUS:
+                showBubbleRadiusDialog();
+                return;
+            case ID_COMPACT_DIALOG_LIST:
+                SaragramConfig.setCompactDialogList(!SaragramConfig.isCompactDialogList());
+                getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                break;
+            case ID_SMART_QUICK_TABS:
+                SaragramConfig.setSmartQuickTabsEnabled(!SaragramConfig.isSmartQuickTabsEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
+                break;
             case ID_CUSTOM_DOWNLOAD_DIR:
                 showDownloadDirOptions();
                 return;
@@ -579,5 +626,110 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         });
         showDialog(builder.create());
+    }
+
+    private String getFontWeightLabel() {
+        switch (SaragramConfig.getFontWeightMode()) {
+            case SaragramConfig.FONT_WEIGHT_MEDIUM:
+                return SaragramStrings.get("font_weight_medium");
+            case SaragramConfig.FONT_WEIGHT_BOLD:
+                return SaragramStrings.get("font_weight_bold");
+            default:
+                return SaragramStrings.get("font_weight_normal");
+        }
+    }
+
+    private void showFontWeightDialog() {
+        if (getParentActivity() == null) return;
+        CharSequence[] items = new CharSequence[]{
+                SaragramStrings.get("font_weight_normal"),
+                SaragramStrings.get("font_weight_medium"),
+                SaragramStrings.get("font_weight_bold")
+        };
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("font_weight_title"));
+        b.setItems(items, (d, which) -> {
+            SaragramConfig.setFontWeightMode(which);
+            AndroidUtilities.clearSaragramTypefaceCache();
+            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            listView.adapter.update(true);
+        });
+        showDialog(b.create());
+    }
+
+    private void showExtendedFontSizeDialog() {
+        if (getParentActivity() == null) return;
+        final int[] sizes = new int[]{10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36};
+        CharSequence[] labels = new CharSequence[sizes.length];
+        for (int i = 0; i < sizes.length; i++) {
+            labels[i] = sizes[i] + " sp";
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("extended_font_size"));
+        b.setItems(labels, (d, which) -> {
+            int chosen = sizes[which];
+            org.telegram.messenger.SharedConfig.fontSize = chosen;
+            org.telegram.messenger.ApplicationLoader.applicationContext
+                    .getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
+                    .edit()
+                    .putInt("fons_size", chosen)
+                    .apply();
+            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            listView.adapter.update(true);
+        });
+        showDialog(b.create());
+    }
+
+    private void showBubbleRadiusDialog() {
+        if (getParentActivity() == null) return;
+        final int[] radii = new int[]{0, 4, 8, 12, 17, 22, 26};
+        CharSequence[] labels = new CharSequence[radii.length];
+        for (int i = 0; i < radii.length; i++) {
+            labels[i] = radii[i] + " dp";
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("bubble_radius_title"));
+        b.setItems(labels, (d, which) -> {
+            int chosen = radii[which];
+            org.telegram.messenger.SharedConfig.bubbleRadius = chosen;
+            org.telegram.messenger.ApplicationLoader.applicationContext
+                    .getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
+                    .edit()
+                    .putInt("bubbleRadius", chosen)
+                    .apply();
+            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            listView.adapter.update(true);
+        });
+        showDialog(b.create());
+    }
+
+    private void showCustomHeaderDialog() {
+        if (getParentActivity() == null) return;
+        android.widget.FrameLayout container = new android.widget.FrameLayout(getParentActivity());
+        android.widget.EditText input = new android.widget.EditText(getParentActivity());
+        input.setSingleLine(true);
+        input.setHint(SaragramStrings.get("custom_header_hint"));
+        input.setText(SaragramConfig.getCustomHeaderTitle());
+        input.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+        input.setHintTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextHint));
+        container.addView(input, org.telegram.ui.Components.LayoutHelper.createFrame(
+                org.telegram.ui.Components.LayoutHelper.MATCH_PARENT,
+                org.telegram.ui.Components.LayoutHelper.WRAP_CONTENT, 0, 24, 8, 24, 0));
+
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("custom_header_title"));
+        b.setView(container);
+        b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
+            SaragramConfig.setCustomHeaderTitle(input.getText() != null ? input.getText().toString() : "");
+            getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
+            listView.adapter.update(true);
+        });
+        b.setNeutralButton(SaragramStrings.get("clear"), (d, w) -> {
+            SaragramConfig.setCustomHeaderTitle("");
+            getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
+            listView.adapter.update(true);
+        });
+        b.setNegativeButton(SaragramStrings.get("cancel"), null);
+        showDialog(b.create());
     }
 }

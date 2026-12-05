@@ -2,10 +2,17 @@ package org.telegram.saragram;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+
+import androidx.annotation.NonNull;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -13,20 +20,23 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.LaunchActivity;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.Executor;
 
 /**
- * Local per-chat PIN lock manager. Strictly opt-in (default OFF).
+ * Local per-chat PIN + Biometric lock manager (with optional emergency Decoy PIN for Hidden Vault).
  */
 public final class SaragramChatLockManager {
 
     private static final String PREFS_NAME = "saragram_chat_lock";
     private static final String KEY_PIN_HASH = "pin_hash";
+    private static final String KEY_DECOY_PIN_HASH = "decoy_pin_hash";
     private static final String KEY_LOCKED_IDS = "locked_dialog_ids";
 
     private static volatile SharedPreferences prefs;
@@ -70,6 +80,35 @@ public final class SaragramChatLockManager {
         return !saved.isEmpty() && saved.equals(sha256(pin));
     }
 
+    public static boolean hasDecoyPin() {
+        SharedPreferences p = getPrefs();
+        return p != null && !TextUtils.isEmpty(p.getString(KEY_DECOY_PIN_HASH, ""));
+    }
+
+    public static void setDecoyPin(String pin) {
+        SharedPreferences p = getPrefs();
+        if (p == null) {
+            return;
+        }
+        if (TextUtils.isEmpty(pin)) {
+            p.edit().remove(KEY_DECOY_PIN_HASH).apply();
+        } else {
+            p.edit().putString(KEY_DECOY_PIN_HASH, sha256(pin)).apply();
+        }
+    }
+
+    public static boolean verifyDecoyPin(String pin) {
+        if (TextUtils.isEmpty(pin)) {
+            return false;
+        }
+        SharedPreferences p = getPrefs();
+        if (p == null) {
+            return false;
+        }
+        String saved = p.getString(KEY_DECOY_PIN_HASH, "");
+        return !saved.isEmpty() && saved.equals(sha256(pin));
+    }
+
     public static boolean isDialogLocked(long dialogId) {
         if (!SaragramConfig.isLocalChatLockEnabled() || dialogId == 0 || !hasPin()) {
             return false;
@@ -105,6 +144,36 @@ public final class SaragramChatLockManager {
             unlockedSessionDialogs.remove(dialogId);
         }
         p.edit().putStringSet(KEY_LOCKED_IDS, next).apply();
+    }
+
+    public static boolean canUseBiometric(Context context) {
+        if (!SaragramConfig.isChatLockBiometricEnabled() || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return false;
+        }
+        Context app = context != null ? context : ApplicationLoader.applicationContext;
+        if (app == null) {
+            return false;
+        }
+        try {
+            BiometricManager bm = BiometricManager.from(app);
+            int res = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK);
+            return res == BiometricManager.BIOMETRIC_SUCCESS;
+        } catch (Throwable ignore) {
+            return false;
+        }
+    }
+
+    private static FragmentActivity resolveFragmentActivity(Context context, BaseFragment fragment) {
+        if (fragment != null && fragment.getParentActivity() instanceof FragmentActivity) {
+            return (FragmentActivity) fragment.getParentActivity();
+        }
+        if (context instanceof FragmentActivity) {
+            return (FragmentActivity) context;
+        }
+        if (LaunchActivity.instance != null) {
+            return LaunchActivity.instance;
+        }
+        return null;
     }
 
     public static void toggleLockForChat(Context context, BaseFragment fragment, long dialogId) {
@@ -174,11 +243,149 @@ public final class SaragramChatLockManager {
         }
     }
 
+    public static void promptSetDecoyPin(Context context, BaseFragment fragment) {
+        if (context == null) {
+            return;
+        }
+        if (!hasPin()) {
+            promptCreatePin(context, fragment, () -> promptSetDecoyPin(context, fragment));
+            return;
+        }
+        FrameLayout container = new FrameLayout(context);
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        input.setHint(SaragramStrings.get("chat_lock_decoy_hint"));
+        input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+        input.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
+        container.addView(input, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 24, 8, 24, 0));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle(SaragramStrings.get("chat_lock_decoy_pin"));
+        builder.setView(container);
+        builder.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
+            String pin = input.getText() != null ? input.getText().toString().trim() : "";
+            if (pin.length() < 4) {
+                if (fragment != null) {
+                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_lock_pin_short")).show();
+                }
+                return;
+            }
+            if (verifyPin(pin)) {
+                if (fragment != null) {
+                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_lock_decoy_same_err")).show();
+                }
+                return;
+            }
+            setDecoyPin(pin);
+            if (fragment != null) {
+                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_decoy_saved")).show();
+            }
+        });
+        if (hasDecoyPin()) {
+            builder.setNeutralButton(SaragramStrings.get("clear"), (d, w) -> {
+                setDecoyPin("");
+                if (fragment != null) {
+                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_decoy_cleared")).show();
+                }
+            });
+        }
+        builder.setNegativeButton(SaragramStrings.get("cancel"), null);
+        if (fragment != null) {
+            fragment.showDialog(builder.create());
+        } else {
+            builder.show();
+        }
+    }
+
     public static void promptUnlock(Context context, BaseFragment fragment, long dialogId, Runnable onSuccess, Runnable onCancel) {
         if (context == null) {
             if (onCancel != null) onCancel.run();
             return;
         }
+        FragmentActivity activity = resolveFragmentActivity(context, fragment);
+        if (activity != null && !activity.isFinishing() && canUseBiometric(activity)) {
+            showBiometricPrompt(activity, SaragramStrings.get("chat_lock_biometric_sub"),
+                    () -> {
+                        if (dialogId != 0) {
+                            unlockedSessionDialogs.add(dialogId);
+                        }
+                        if (onSuccess != null) {
+                            onSuccess.run();
+                        }
+                    },
+                    () -> promptPinDialog(context, fragment, dialogId, onSuccess, null, onCancel),
+                    onCancel);
+            return;
+        }
+        promptPinDialog(context, fragment, dialogId, onSuccess, null, onCancel);
+    }
+
+    public static void promptVaultUnlock(Context context, BaseFragment fragment, Runnable onRealUnlock, Runnable onDecoyUnlock) {
+        if (context == null) {
+            return;
+        }
+        if (!hasPin()) {
+            promptCreatePin(context, fragment, onRealUnlock);
+            return;
+        }
+        FragmentActivity activity = resolveFragmentActivity(context, fragment);
+        if (activity != null && !activity.isFinishing() && canUseBiometric(activity)) {
+            showBiometricPrompt(activity, SaragramStrings.get("chat_lock_vault_biometric_sub"),
+                    onRealUnlock,
+                    () -> promptPinDialog(context, fragment, 0, onRealUnlock, onDecoyUnlock, null),
+                    null);
+            return;
+        }
+        promptPinDialog(context, fragment, 0, onRealUnlock, onDecoyUnlock, null);
+    }
+
+    private static void showBiometricPrompt(FragmentActivity activity, String subtitle, Runnable onSucceeded, Runnable onFallbackToPin, Runnable onCancel) {
+        try {
+            Executor executor = ContextCompat.getMainExecutor(activity);
+            BiometricPrompt prompt = new BiometricPrompt(activity, executor, new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                    if (onSucceeded != null) {
+                        onSucceeded.run();
+                    }
+                }
+
+                @Override
+                public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                    if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                        if (onFallbackToPin != null) {
+                            onFallbackToPin.run();
+                        }
+                    } else if (errorCode == BiometricPrompt.ERROR_USER_CANCELED || errorCode == BiometricPrompt.ERROR_CANCELED) {
+                        if (onCancel != null) {
+                            onCancel.run();
+                        }
+                    } else {
+                        // Hardware error / lockout -> smoothly fall back to PIN like phone lock
+                        if (onFallbackToPin != null) {
+                            onFallbackToPin.run();
+                        }
+                    }
+                }
+            });
+            BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(SaragramStrings.get("chat_lock_biometric_title"))
+                    .setSubtitle(subtitle)
+                    .setNegativeButtonText(SaragramStrings.get("chat_lock_use_pin"))
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                    .build();
+            prompt.authenticate(info);
+        } catch (Throwable e) {
+            if (onFallbackToPin != null) {
+                onFallbackToPin.run();
+            } else if (onCancel != null) {
+                onCancel.run();
+            }
+        }
+    }
+
+    private static void promptPinDialog(Context context, BaseFragment fragment, long dialogId, Runnable onSuccess, Runnable onDecoy, Runnable onCancel) {
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
         input.setSingleLine(true);
@@ -188,18 +395,23 @@ public final class SaragramChatLockManager {
         input.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
         container.addView(input, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 24, 8, 24, 0));
 
-        final boolean[] unlocked = new boolean[]{false};
+        final boolean[] handled = new boolean[]{false};
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle(SaragramStrings.get("chat_lock_enter_pin_title"));
         builder.setView(container);
         builder.setPositiveButton(SaragramStrings.get("ok"), (d, w) -> {
             String pin = input.getText() != null ? input.getText().toString().trim() : "";
             if (verifyPin(pin)) {
-                unlocked[0] = true;
-                unlockedSessionDialogs.add(dialogId);
+                handled[0] = true;
+                if (dialogId != 0) {
+                    unlockedSessionDialogs.add(dialogId);
+                }
                 if (onSuccess != null) {
                     onSuccess.run();
                 }
+            } else if (onDecoy != null && verifyDecoyPin(pin)) {
+                handled[0] = true;
+                onDecoy.run();
             } else {
                 if (fragment != null) {
                     BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_lock_wrong_pin")).show();
@@ -217,7 +429,7 @@ public final class SaragramChatLockManager {
         AlertDialog dlg = builder.create();
         dlg.setCanceledOnTouchOutside(false);
         dlg.setOnDismissListener(d -> {
-            if (!unlocked[0] && onCancel != null) {
+            if (!handled[0] && onCancel != null) {
                 onCancel.run();
             }
         });

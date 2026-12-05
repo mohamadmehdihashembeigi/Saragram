@@ -217,7 +217,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                             messageText = ssb;
                         }
                     }
-                    sb.append(messageText);
+                    sb.append(org.telegram.saragram.SaragramTalkBackCleaner.cleanForSpeech(messageText));
                 }
                 boolean saragramProgressAppended = false;
                 if (cell.documentAttach != null && (cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_DOCUMENT || cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_GIF || cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_VIDEO)) {
@@ -231,6 +231,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                             float frac = cell.lastLoadingSizeTotal > 0 ? (float) cell.currentMessageObject.loadedFileSize / (float) cell.lastLoadingSizeTotal : (cell.radialProgress != null ? cell.radialProgress.getProgress() : 0f);
                             int pct = Math.max(0, Math.min(100, Math.round(frac * 100f)));
                             sb.append(" (").append(String.valueOf(pct)).append("%)");
+                        }
+                        String saragramSpd1 = org.telegram.saragram.SaragramSpeedTracker.getCompactGlobalSpeedLabel();
+                        if (saragramSpd1 != null) {
+                            sb.append(org.telegram.saragram.SaragramStrings.format("acc_speed_suffix_fmt", saragramSpd1));
                         }
                         saragramProgressAppended = true;
                     }
@@ -246,6 +250,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         int pct = Math.max(0, Math.min(99, Math.round(dlProg * 100f)));
                         sb.append("\n");
                         sb.append(org.telegram.saragram.SaragramStrings.format("acc_downloading_pct_fmt", pct));
+                        String saragramSpd2 = org.telegram.saragram.SaragramSpeedTracker.getCompactGlobalSpeedLabel();
+                        if (saragramSpd2 != null) {
+                            sb.append(org.telegram.saragram.SaragramStrings.format("acc_speed_suffix_fmt", saragramSpd2));
+                        }
                     }
                 }
                 if (cell.currentMessageObject.isMusic()) {
@@ -334,6 +342,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         if (sendingProgress > 0f || (org.telegram.saragram.SaragramConfig.isShowProgressPercent() && cell.buttonState == 1)) {
                             int pct = Math.max(0, Math.min(99, Math.round(sendingProgress * 100f)));
                             sb.append(" ").append(String.valueOf(pct)).append("%");
+                            String saragramSpd3 = org.telegram.saragram.SaragramSpeedTracker.getCompactGlobalSpeedLabel();
+                            if (saragramSpd3 != null) {
+                                sb.append(org.telegram.saragram.SaragramStrings.format("acc_speed_suffix_fmt", saragramSpd3));
+                            }
                         }
                     } else if (cell.currentMessageObject.isSendError()) {
                         sb.append("\n");

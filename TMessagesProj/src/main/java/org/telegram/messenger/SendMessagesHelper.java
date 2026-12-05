@@ -4507,6 +4507,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     sendMessageParams.message = calcVal;
                 }
             }
+            if (org.telegram.saragram.SaragramConfig.getAutoSignatureMode() != org.telegram.saragram.SaragramConfig.AUTO_SIG_OFF) {
+                String signed = org.telegram.saragram.SaragramMultiSendHelper.applyAutoSignature(currentAccount, peer, message);
+                if (!signed.equals(message)) {
+                    message = signed;
+                    sendMessageParams.message = signed;
+                }
+            }
             if (org.telegram.saragram.SaragramConfig.isAutoSplitLongMessages() && message.length() > 4096) {
                 java.util.List<String> parts = org.telegram.saragram.SaragramTextTools.splitMessage(message, 4000);
                 if (parts.size() > 1) {

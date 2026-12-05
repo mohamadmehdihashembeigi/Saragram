@@ -40,6 +40,29 @@ public final class SaragramConfig {
     public static final int VOICE_OUT_SPEAKER = 1;
     public static final int VOICE_OUT_EARPIECE = 2;
 
+    public static final int AUTO_SIG_OFF = 0;
+    public static final int AUTO_SIG_CHANNELS = 1;
+    public static final int AUTO_SIG_ALL = 2;
+
+    public static final int EQ_OFF = 0;
+    public static final int EQ_VOICE_CLARITY = 1;
+    public static final int EQ_BASS = 2;
+    public static final int EQ_MUSIC = 3;
+    public static final int EQ_TREBLE = 4;
+    public static final int EQ_CUSTOM = 5;
+
+    public static final int QUICK_ACTION_OFF = 0;
+    public static final int QUICK_ACTION_GHOST = 1;
+    public static final int QUICK_ACTION_VOICE_CHANGER = 2;
+    public static final int QUICK_ACTION_BOOKMARKS = 3;
+    public static final int QUICK_ACTION_SAVED = 4;
+    public static final int QUICK_ACTION_QUICK_REPLIES = 5;
+    public static final int QUICK_ACTION_AUTO_READ = 6;
+
+    public static final int FONT_WEIGHT_NORMAL = 0;
+    public static final int FONT_WEIGHT_MEDIUM = 1;
+    public static final int FONT_WEIGHT_BOLD = 2;
+
     private static final String KEY_JALALI_MODE = "jalali_mode";
     private static final String KEY_FIX_WRONG_TODAY = "fix_wrong_today";
     private static final String KEY_QUICK_MSG_ACTIONS = "quick_msg_actions";
@@ -190,6 +213,49 @@ public final class SaragramConfig {
     private static final String KEY_DISABLE_CLOUD_DRAFTS = "disable_cloud_drafts";
     private static final String KEY_SHOW_UNREAD_HEADER = "show_unread_header";
     private static final String KEY_SHOW_PROXY_PING_HEADER = "show_proxy_ping_header";
+
+    // Phase 8 world-class expansion
+    private static final String KEY_CHAT_LOCK_BIOMETRIC = "chat_lock_biometric";
+    private static final String KEY_EXTENDED_MSG_SELECTION = "extended_msg_selection";
+    private static final String KEY_LOCAL_GIFS_ENABLED = "local_gifs_enabled";
+    private static final String KEY_SCREENSHOT_ALERT = "screenshot_alert";
+    private static final String KEY_NO_FORWARDS_SHORTCUT = "no_forwards_shortcut";
+
+    private static final String KEY_SHOW_QUICK_REPLIES = "show_quick_replies";
+    private static final String KEY_AUTO_SIG_MODE = "auto_sig_mode";
+    private static final String KEY_AUTO_SIG_TEXT = "auto_sig_text";
+    private static final String KEY_SHOW_MULTI_SEND = "show_multi_send";
+    private static final String KEY_SHOW_QUICK_FORMAT = "show_quick_format";
+    private static final String KEY_SHOW_EDIT_TIME_JUMP_ORIG = "show_edit_time_jump_orig";
+
+    private static final String KEY_SHOW_TRANSFER_SPEED = "show_transfer_speed";
+    private static final String KEY_EQUALIZER_PRESET = "equalizer_preset";
+    private static final String KEY_EQUALIZER_CUSTOM_BANDS = "equalizer_custom_bands";
+    private static final String KEY_PRECISION_SPEEDS = "precision_speeds";
+    private static final String KEY_HEADSET_AUTO_PAUSE = "headset_auto_pause";
+    private static final String KEY_EXPORT_VOICE_CUSTOM_NAME = "export_voice_custom_name";
+
+    private static final String KEY_HIDDEN_CHATS_ENABLED = "hidden_chats_enabled";
+    private static final String KEY_HIDE_LOCKED_NOTIF_PREVIEW = "hide_locked_notif_preview";
+    private static final String KEY_SCREEN_SECURITY_FLAG = "screen_security_flag";
+    private static final String KEY_CONTACT_CHANGE_TRACKER = "contact_change_tracker";
+
+    private static final String KEY_MESSAGE_REMINDER_ENABLED = "message_reminder_enabled";
+    private static final String KEY_JALALI_DATE_JUMP = "jalali_date_jump";
+    private static final String KEY_ENTITY_EXTRACTOR = "entity_extractor";
+    private static final String KEY_SMART_QUICK_TABS = "smart_quick_tabs";
+    private static final String KEY_CHAT_ANALYTICS = "chat_analytics";
+
+    private static final String KEY_AMOLED_PITCH_BLACK = "amoled_pitch_black";
+    private static final String KEY_CUSTOM_HEADER_TITLE = "custom_header_title";
+    private static final String KEY_COMPACT_DIALOG_LIST = "compact_dialog_list";
+    private static final String KEY_CHAT_QUICK_ACTION = "chat_quick_action";
+    private static final String KEY_FONT_WEIGHT_MODE = "font_weight_mode";
+
+    private static final String KEY_TALKBACK_NOISE_CLEANER = "talkback_noise_cleaner";
+    private static final String KEY_AUTO_READ_INCOMING = "auto_read_incoming";
+    private static final String KEY_SMART_CHAT_STATUS = "smart_chat_status";
+    private static final String KEY_CHAT_EXPORTER = "chat_exporter";
 
     private static volatile SharedPreferences prefs;
 
@@ -1909,6 +1975,430 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putBoolean(KEY_SHOW_PROXY_PING_HEADER, value).apply();
+        }
+    }
+
+    // --- Phase 8 Settings ---
+
+    public static boolean isChatLockBiometricEnabled() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_CHAT_LOCK_BIOMETRIC, true);
+    }
+
+    public static void setChatLockBiometricEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CHAT_LOCK_BIOMETRIC, value).apply();
+        }
+    }
+
+    public static boolean isExtendedMessageSelection() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_EXTENDED_MSG_SELECTION, true);
+    }
+
+    public static void setExtendedMessageSelection(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_EXTENDED_MSG_SELECTION, value).apply();
+        }
+    }
+
+    public static boolean isLocalGifsEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_LOCAL_GIFS_ENABLED, false);
+    }
+
+    public static void setLocalGifsEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_LOCAL_GIFS_ENABLED, value).apply();
+        }
+    }
+
+    public static boolean isScreenshotAlertEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SCREENSHOT_ALERT, false);
+    }
+
+    public static void setScreenshotAlertEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SCREENSHOT_ALERT, value).apply();
+        }
+    }
+
+    public static boolean isNoForwardsShortcutEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_NO_FORWARDS_SHORTCUT, false);
+    }
+
+    public static void setNoForwardsShortcutEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_NO_FORWARDS_SHORTCUT, value).apply();
+        }
+    }
+
+    public static boolean isShowQuickReplies() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_QUICK_REPLIES, false);
+    }
+
+    public static void setShowQuickReplies(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_QUICK_REPLIES, value).apply();
+        }
+    }
+
+    public static int getAutoSignatureMode() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_AUTO_SIG_MODE, AUTO_SIG_OFF) : AUTO_SIG_OFF;
+    }
+
+    public static void setAutoSignatureMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_AUTO_SIG_MODE, mode).apply();
+        }
+    }
+
+    public static String getAutoSignatureText() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getString(KEY_AUTO_SIG_TEXT, "") : "";
+    }
+
+    public static void setAutoSignatureText(String text) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putString(KEY_AUTO_SIG_TEXT, text == null ? "" : text).apply();
+        }
+    }
+
+    public static boolean isShowMultiSend() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_MULTI_SEND, false);
+    }
+
+    public static void setShowMultiSend(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_MULTI_SEND, value).apply();
+        }
+    }
+
+    public static boolean isShowQuickFormat() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_QUICK_FORMAT, false);
+    }
+
+    public static void setShowQuickFormat(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_QUICK_FORMAT, value).apply();
+        }
+    }
+
+    public static boolean isShowEditTimeAndJumpOriginal() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_EDIT_TIME_JUMP_ORIG, false);
+    }
+
+    public static void setShowEditTimeAndJumpOriginal(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_EDIT_TIME_JUMP_ORIG, value).apply();
+        }
+    }
+
+    public static boolean isShowTransferSpeed() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_TRANSFER_SPEED, false);
+    }
+
+    public static void setShowTransferSpeed(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_TRANSFER_SPEED, value).apply();
+        }
+    }
+
+    public static int getEqualizerPreset() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_EQUALIZER_PRESET, EQ_OFF) : EQ_OFF;
+    }
+
+    public static void setEqualizerPreset(int preset) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_EQUALIZER_PRESET, preset).apply();
+        }
+    }
+
+    public static String getEqualizerCustomBands() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getString(KEY_EQUALIZER_CUSTOM_BANDS, "0,0,0,0,0") : "0,0,0,0,0";
+    }
+
+    public static void setEqualizerCustomBands(String bands) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putString(KEY_EQUALIZER_CUSTOM_BANDS, bands == null ? "0,0,0,0,0" : bands).apply();
+        }
+    }
+
+    public static boolean isPrecisionPlaybackSpeeds() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_PRECISION_SPEEDS, false);
+    }
+
+    public static void setPrecisionPlaybackSpeeds(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_PRECISION_SPEEDS, value).apply();
+        }
+    }
+
+    public static boolean isHeadsetAutoPauseEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HEADSET_AUTO_PAUSE, false);
+    }
+
+    public static void setHeadsetAutoPauseEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HEADSET_AUTO_PAUSE, value).apply();
+        }
+    }
+
+    public static boolean isExportVoiceCustomName() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_EXPORT_VOICE_CUSTOM_NAME, false);
+    }
+
+    public static void setExportVoiceCustomName(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_EXPORT_VOICE_CUSTOM_NAME, value).apply();
+        }
+    }
+
+    public static boolean isHiddenChatsEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDDEN_CHATS_ENABLED, false);
+    }
+
+    public static void setHiddenChatsEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDDEN_CHATS_ENABLED, value).apply();
+        }
+    }
+
+    public static boolean isHideLockedNotificationPreview() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_LOCKED_NOTIF_PREVIEW, false);
+    }
+
+    public static void setHideLockedNotificationPreview(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_LOCKED_NOTIF_PREVIEW, value).apply();
+        }
+    }
+
+    public static boolean isScreenSecurityEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SCREEN_SECURITY_FLAG, false);
+    }
+
+    public static void setScreenSecurityEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SCREEN_SECURITY_FLAG, value).apply();
+        }
+    }
+
+    public static boolean isContactChangeTrackerEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_CONTACT_CHANGE_TRACKER, false);
+    }
+
+    public static void setContactChangeTrackerEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CONTACT_CHANGE_TRACKER, value).apply();
+        }
+    }
+
+    public static boolean isMessageReminderEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_MESSAGE_REMINDER_ENABLED, false);
+    }
+
+    public static void setMessageReminderEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_MESSAGE_REMINDER_ENABLED, value).apply();
+        }
+    }
+
+    public static boolean isJalaliDateJumpEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_JALALI_DATE_JUMP, false);
+    }
+
+    public static void setJalaliDateJumpEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_JALALI_DATE_JUMP, value).apply();
+        }
+    }
+
+    public static boolean isEntityExtractorEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ENTITY_EXTRACTOR, false);
+    }
+
+    public static void setEntityExtractorEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ENTITY_EXTRACTOR, value).apply();
+        }
+    }
+
+    public static boolean isSmartQuickTabsEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SMART_QUICK_TABS, false);
+    }
+
+    public static void setSmartQuickTabsEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SMART_QUICK_TABS, value).apply();
+        }
+    }
+
+    public static boolean isChatAnalyticsEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_CHAT_ANALYTICS, false);
+    }
+
+    public static void setChatAnalyticsEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CHAT_ANALYTICS, value).apply();
+        }
+    }
+
+    public static boolean isAmoledPitchBlack() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_AMOLED_PITCH_BLACK, false);
+    }
+
+    public static void setAmoledPitchBlack(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_AMOLED_PITCH_BLACK, value).apply();
+        }
+    }
+
+    public static String getCustomHeaderTitle() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getString(KEY_CUSTOM_HEADER_TITLE, "") : "";
+    }
+
+    public static void setCustomHeaderTitle(String title) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putString(KEY_CUSTOM_HEADER_TITLE, title == null ? "" : title.trim()).apply();
+        }
+    }
+
+    public static boolean isCompactDialogList() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_COMPACT_DIALOG_LIST, false);
+    }
+
+    public static void setCompactDialogList(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_COMPACT_DIALOG_LIST, value).apply();
+        }
+    }
+
+    public static int getChatQuickAction() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_CHAT_QUICK_ACTION, QUICK_ACTION_OFF) : QUICK_ACTION_OFF;
+    }
+
+    public static void setChatQuickAction(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_CHAT_QUICK_ACTION, mode).apply();
+        }
+    }
+
+    public static int getFontWeightMode() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_FONT_WEIGHT_MODE, FONT_WEIGHT_NORMAL) : FONT_WEIGHT_NORMAL;
+    }
+
+    public static void setFontWeightMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_FONT_WEIGHT_MODE, mode).apply();
+            SaragramFontManager.invalidateCache();
+        }
+    }
+
+    public static boolean isTalkBackNoiseCleaner() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_TALKBACK_NOISE_CLEANER, false);
+    }
+
+    public static void setTalkBackNoiseCleaner(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_TALKBACK_NOISE_CLEANER, value).apply();
+            bumpAccessibilityVersion();
+        }
+    }
+
+    public static boolean isAutoReadIncoming() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_AUTO_READ_INCOMING, false);
+    }
+
+    public static void setAutoReadIncoming(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_AUTO_READ_INCOMING, value).apply();
+        }
+    }
+
+    public static boolean isSmartChatStatusAnnouncer() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SMART_CHAT_STATUS, false);
+    }
+
+    public static void setSmartChatStatusAnnouncer(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SMART_CHAT_STATUS, value).apply();
+        }
+    }
+
+    public static boolean isChatExporterEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_CHAT_EXPORTER, false);
+    }
+
+    public static void setChatExporterEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CHAT_EXPORTER, value).apply();
         }
     }
 }

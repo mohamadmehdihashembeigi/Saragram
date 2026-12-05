@@ -594,6 +594,10 @@ public class RadialProgress2 {
         if (org.telegram.saragram.SaragramStrings.isPersian()) {
             label = org.telegram.saragram.SaragramStrings.toPersianDigits(label);
         }
+        String speedLabel = org.telegram.saragram.SaragramSpeedTracker.getCompactGlobalSpeedLabel();
+        if (speedLabel != null && progressRect.width() >= AndroidUtilities.dp(34)) {
+            label = label + " • " + speedLabel;
+        }
         if (saragramPctBgPaint == null) {
             saragramPctBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             saragramPctTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -1871,6 +1871,14 @@ public class NotificationsController extends BaseController implements Notificat
             return LocaleController.getString(R.string.NotificationHiddenMessage);
         }
         long dialogId = messageObject.messageOwner.dialog_id;
+        if (org.telegram.saragram.SaragramConfig.isHideLockedNotificationPreview()
+                && (org.telegram.saragram.SaragramChatLockManager.isDialogLocked(dialogId)
+                || org.telegram.saragram.SaragramHiddenChatsManager.isHidden(dialogId))) {
+            if (preview != null) {
+                preview[0] = false;
+            }
+            return LocaleController.getString(R.string.NotificationHiddenMessage);
+        }
         long chat_id = messageObject.messageOwner.peer_id.chat_id != 0 ? messageObject.messageOwner.peer_id.chat_id : messageObject.messageOwner.peer_id.channel_id;
         long fromId = messageObject.messageOwner.peer_id.user_id;
         if (preview != null) {
@@ -2570,6 +2578,14 @@ public class NotificationsController extends BaseController implements Notificat
             return "!" + messageObject.messageOwner.message;
         }
         long dialogId = messageObject.messageOwner.dialog_id;
+        if (org.telegram.saragram.SaragramConfig.isHideLockedNotificationPreview()
+                && (org.telegram.saragram.SaragramChatLockManager.isDialogLocked(dialogId)
+                || org.telegram.saragram.SaragramHiddenChatsManager.isHidden(dialogId))) {
+            if (preview != null) {
+                preview[0] = false;
+            }
+            return LocaleController.getString(R.string.NotificationHiddenMessage);
+        }
         long chatId = messageObject.messageOwner.peer_id.chat_id != 0 ? messageObject.messageOwner.peer_id.chat_id : messageObject.messageOwner.peer_id.channel_id;
         long fromId = messageObject.messageOwner.peer_id.user_id;
         if (preview != null) {
@@ -4324,7 +4340,10 @@ public class NotificationsController extends BaseController implements Notificat
             } else {
                 chatName = UserObject.getUserName(user);
             }
-            boolean passcode = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter;
+            boolean passcode = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter
+                    || (org.telegram.saragram.SaragramConfig.isHideLockedNotificationPreview()
+                    && (org.telegram.saragram.SaragramChatLockManager.isDialogLocked(dialog_id)
+                    || org.telegram.saragram.SaragramHiddenChatsManager.isHidden(dialog_id)));
             final boolean allowSummary = !"samsung".equalsIgnoreCase(Build.MANUFACTURER);
             if (DialogObject.isEncryptedDialog(dialog_id) || allowSummary && pushDialogs.size() > 1 || passcode) {
                 if (passcode) {
@@ -5175,7 +5194,10 @@ public class NotificationsController extends BaseController implements Notificat
                 photoPath = null;
             }
 
-            if (waitingForPasscode) {
+            boolean saragramLockedHide = org.telegram.saragram.SaragramConfig.isHideLockedNotificationPreview()
+                    && (org.telegram.saragram.SaragramChatLockManager.isDialogLocked(dialogId)
+                    || org.telegram.saragram.SaragramHiddenChatsManager.isHidden(dialogId));
+            if (waitingForPasscode || saragramLockedHide) {
                 if (DialogObject.isChatDialog(dialogId)) {
                     name = LocaleController.getString(R.string.NotificationHiddenChatName);
                 } else {
@@ -5395,7 +5417,7 @@ public class NotificationsController extends BaseController implements Notificat
                     Person person = personCache.get(uid + ((long) topicId << 16));
                     CharSequence personName = "";
                     if (senderName[0] == null) {
-                        if (waitingForPasscode) {
+                        if (waitingForPasscode || saragramLockedHide) {
                             if (DialogObject.isChatDialog(dialogId)) {
                                 if (isChannel) {
                                     if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O_MR1) {

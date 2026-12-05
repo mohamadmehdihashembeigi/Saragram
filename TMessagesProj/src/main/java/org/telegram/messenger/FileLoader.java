@@ -503,6 +503,7 @@ public class FileLoader extends BaseController {
 
                 @Override
                 public void didChangedUploadProgress(FileUploadOperation operation, long uploadedSize, long totalSize) {
+                    org.telegram.saragram.SaragramSpeedTracker.recordProgress(location, uploadedSize);
                     if (delegate != null) {
                         delegate.fileUploadProgressChanged(operation, location, uploadedSize, totalSize, encrypted);
                     }
@@ -1044,6 +1045,7 @@ public class FileLoader extends BaseController {
 
             @Override
             public void didChangedLoadProgress(FileLoadOperation operation, long uploadedSize, long totalSize) {
+                org.telegram.saragram.SaragramSpeedTracker.recordProgress(fileName, uploadedSize);
                 if (delegate != null) {
                     delegate.fileLoadProgressChanged(operation, fileName, uploadedSize, totalSize);
                 }

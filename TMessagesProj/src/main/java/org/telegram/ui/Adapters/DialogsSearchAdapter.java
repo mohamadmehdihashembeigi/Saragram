@@ -1037,6 +1037,12 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                     MessagesController.getInstance(currentAccount).putEncryptedChat(chat, true);
                 }
 
+                if (dialogId != 0 && org.telegram.saragram.SaragramHiddenChatsManager.isHidden(dialogId)) {
+                    result.remove(a);
+                    names.remove(a);
+                    a--;
+                    continue;
+                }
                 if (dialogId != 0) {
                     TLRPC.Dialog dialog = MessagesController.getInstance(currentAccount).dialogs_dict.get(dialogId);
                     if (dialog == null) {

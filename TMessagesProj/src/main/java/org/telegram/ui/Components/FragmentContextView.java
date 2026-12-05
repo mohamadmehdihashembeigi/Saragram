@@ -917,6 +917,10 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             checkSpeedHint();
         });
         playbackSpeedButton.setOnLongClickListener(view -> {
+            if (org.telegram.saragram.SaragramConfig.isPrecisionPlaybackSpeeds()) {
+                org.telegram.saragram.SaragramVoiceControls.showSpeedPickerDialog(getContext(), fragment, isMusic);
+                return true;
+            }
             final float speed = MediaController.getInstance().getPlaybackSpeed(isMusic);
             speedSlider.setSpeed(speed, false);
             ThemeBind.backgroundColor(speedSlider, Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider);

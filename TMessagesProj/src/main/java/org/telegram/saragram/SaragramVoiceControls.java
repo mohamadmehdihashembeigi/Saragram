@@ -13,15 +13,57 @@ public final class SaragramVoiceControls {
 
     public static final float[] STANDARD_SPEEDS = new float[]{0.5f, 1f, 1.2f, 1.5f, 1.7f, 2f};
     public static final float[] EXTENDED_SPEEDS = new float[]{0.5f, 1f, 1.2f, 1.5f, 1.7f, 2f, 2.5f};
+    public static final float[] PRECISION_SPEEDS = new float[]{0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f};
 
     public static final float[] STANDARD_TOGGLE_SPEEDS = new float[]{1f, 1.5f, 2f};
     public static final float[] EXTENDED_TOGGLE_SPEEDS = new float[]{1f, 1.5f, 2f, 2.5f};
+    public static final float[] PRECISION_TOGGLE_SPEEDS = new float[]{0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f};
 
     private SaragramVoiceControls() {
     }
 
     public static float[] getToggleSpeeds() {
+        if (SaragramConfig.isPrecisionPlaybackSpeeds()) {
+            return PRECISION_TOGGLE_SPEEDS;
+        }
         return SaragramConfig.isExtendedVoiceSpeedsEnabled() ? EXTENDED_TOGGLE_SPEEDS : STANDARD_TOGGLE_SPEEDS;
+    }
+
+    public static float[] getAllSpeeds() {
+        if (SaragramConfig.isPrecisionPlaybackSpeeds()) {
+            return PRECISION_SPEEDS;
+        }
+        return SaragramConfig.isExtendedVoiceSpeedsEnabled() ? EXTENDED_SPEEDS : STANDARD_SPEEDS;
+    }
+
+    public static void showSpeedPickerDialog(android.content.Context context, org.telegram.ui.ActionBar.BaseFragment fragment, boolean isMusic) {
+        if (context == null) {
+            return;
+        }
+        float[] speeds = PRECISION_SPEEDS;
+        String[] labels = new String[speeds.length];
+        for (int i = 0; i < speeds.length; i++) {
+            labels[i] = formatSpeedLabel(speeds[i]);
+        }
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(context);
+        builder.setTitle(SaragramStrings.get("speed_picker_title"));
+        builder.setItems(labels, (d, which) -> {
+            float chosen = speeds[which];
+            MediaController.getInstance().setPlaybackSpeed(isMusic, chosen);
+            if (SaragramConfig.isRememberVideoSpeed()) {
+                SaragramConfig.setSavedVideoSpeed(chosen);
+            }
+            if (SaragramConfig.isAnnouncePlaybackChangesEnabled()) {
+                AndroidUtilities.makeAccessibilityAnnouncement(
+                        SaragramStrings.format("acc_speed_changed_fmt", formatSpeedNumber(chosen))
+                );
+            }
+        });
+        if (fragment != null) {
+            fragment.showDialog(builder.create());
+        } else {
+            builder.show();
+        }
     }
 
     public static boolean seekRelative(MessageObject target, int deltaSeconds) {
@@ -101,10 +143,14 @@ public final class SaragramVoiceControls {
     }
 
     public static String formatSpeedNumber(float speed) {
-        if (Math.abs(speed - Math.round(speed)) < 0.05f) {
+        if (Math.abs(speed - Math.round(speed)) < 0.02f) {
             return Integer.toString(Math.round(speed));
         }
-        return String.format(Locale.US, "%.1f", speed);
+        float tenths = speed * 10f;
+        if (Math.abs(tenths - Math.round(tenths)) < 0.05f) {
+            return String.format(Locale.US, "%.1f", speed);
+        }
+        return String.format(Locale.US, "%.2f", speed);
     }
 
     public static String formatSpeedLabel(float speed) {

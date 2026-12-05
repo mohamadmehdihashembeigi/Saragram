@@ -733,6 +733,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int saragramAccountAgeRow;
     private int saragramNoteRow;
     private int saragramQrRow;
+    private int saragramContactHistoryRow;
 
     private long getSaragramDialogId() {
         if (userId != 0) {
@@ -4560,6 +4561,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (!TextUtils.isEmpty(qrContent)) {
                     org.telegram.saragram.SaragramQrGenerator.showQrDialog(getParentActivity(), ProfileActivity.this, qrTitle, qrContent);
                 }
+            } else if (position == saragramContactHistoryRow) {
+                org.telegram.saragram.SaragramContactTracker.showHistoryDialog(getParentActivity(), ProfileActivity.this, userId);
             } else if (position == linkedCommunityRow) {
                 if (currentChat != null) {
                     showDialog(new CommunitySheet(this, currentChat.linked_community_id));
@@ -11047,6 +11050,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         saragramAccountAgeRow = -1;
         saragramNoteRow = -1;
         saragramQrRow = -1;
+        saragramContactHistoryRow = -1;
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -11255,6 +11259,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (org.telegram.saragram.SaragramConfig.isShowQrGenerator() && userId != 0) {
                     saragramQrRow = rowCount++;
+                }
+                if (org.telegram.saragram.SaragramConfig.isContactChangeTrackerEnabled() && userId != 0 && !myProfile && user != null) {
+                    org.telegram.saragram.SaragramContactTracker.recordSnapshot(user, userInfo != null ? userInfo.about : null);
+                    saragramContactHistoryRow = rowCount++;
                 }
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
@@ -13913,6 +13921,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 org.telegram.saragram.SaragramStrings.get("qr_gen_title"),
                                 false
                         );
+                    } else if (position == saragramContactHistoryRow) {
+                        int histCount = org.telegram.saragram.SaragramContactTracker.getHistory(userId).size();
+                        String sub = histCount > 0
+                                ? String.valueOf(histCount)
+                                : org.telegram.saragram.SaragramStrings.get("contact_history_empty");
+                        detailCell.setTextAndValue(
+                                org.telegram.saragram.SaragramStrings.get("contact_history_title"),
+                                sub,
+                                false
+                        );
                     } else if (position == noteRow) {
                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
                         if (userInfo == null) return;
@@ -14761,7 +14779,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == saragramIdRow || position == saragramAccountAgeRow || position == saragramNoteRow || position == saragramQrRow) {
+            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == saragramIdRow || position == saragramAccountAgeRow || position == saragramNoteRow || position == saragramQrRow || position == saragramContactHistoryRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -16139,6 +16157,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, saragramAccountAgeRow, sparseIntArray);
             put(++pointer, saragramNoteRow, sparseIntArray);
             put(++pointer, saragramQrRow, sparseIntArray);
+            put(++pointer, saragramContactHistoryRow, sparseIntArray);
             put(++pointer, notificationsDividerRow, sparseIntArray);
             put(++pointer, reportDividerRow, sparseIntArray);
             put(++pointer, notificationsRow, sparseIntArray);

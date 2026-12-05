@@ -1559,6 +1559,26 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (AndroidUtilities.handleProxyIntent(this, intent, true)) {
             return true;
         }
+        if (intent != null && intent.hasExtra(org.telegram.saragram.SaragramReminderManager.EXTRA_DIALOG_ID)) {
+            long remDid = intent.getLongExtra(org.telegram.saragram.SaragramReminderManager.EXTRA_DIALOG_ID, 0L);
+            int remMid = intent.getIntExtra(org.telegram.saragram.SaragramReminderManager.EXTRA_MSG_ID, 0);
+            int remAcc = intent.getIntExtra(org.telegram.saragram.SaragramReminderManager.EXTRA_ACCOUNT, UserConfig.selectedAccount);
+            intent.removeExtra(org.telegram.saragram.SaragramReminderManager.EXTRA_DIALOG_ID);
+            if (remDid != 0) {
+                switchToAccount(remAcc, true);
+                Bundle remArgs = new Bundle();
+                if (remDid > 0) {
+                    remArgs.putLong("user_id", remDid);
+                } else {
+                    remArgs.putLong("chat_id", -remDid);
+                }
+                if (remMid != 0) {
+                    remArgs.putInt("message_id", remMid);
+                }
+                presentFragment(new ChatActivity(remArgs));
+                return true;
+            }
+        }
         if (intent == null || !Intent.ACTION_MAIN.equals(intent.getAction())) {
             if (PhotoViewer.hasInstance() && PhotoViewer.getInstance().isVisible()) {
                 PhotoViewer.getInstance().closePhoto(false, true);
@@ -6914,6 +6934,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         voipLaunchedInBackground = false;
     }
 
+    public void applySaragramScreenSecurity() {
+        try {
+            if (getWindow() == null) {
+                return;
+            }
+            if (org.telegram.saragram.SaragramConfig.isScreenSecurityEnabled()) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            } else if (SharedConfig.allowScreenCapture || SharedConfig.passcodeHash.isEmpty()) {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        } catch (Throwable ignore) {
+        }
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -7300,6 +7334,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         checkAppUpdate(false, null);
         org.telegram.saragram.SaragramUpdater.checkForUpdates(this, false);
         org.telegram.saragram.SaragramProxyManager.onAppResume(UserConfig.selectedAccount);
+        org.telegram.saragram.SaragramAudioGuard.ensureRegistered(this);
+        applySaragramScreenSecurity();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

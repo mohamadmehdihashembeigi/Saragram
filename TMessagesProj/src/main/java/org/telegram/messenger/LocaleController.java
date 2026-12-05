@@ -2918,6 +2918,9 @@ public class LocaleController {
         try {
             date *= 1000;
             if (Math.abs(System.currentTimeMillis() - date) >= 31536000000L) {
+                if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                    return org.telegram.saragram.JalaliCalendar.formatShortNumeric(date);
+                }
                 return getInstance().getFormatterYear().format(new Date(date));
             } else {
                 Calendar rightNow = Calendar.getInstance();
@@ -2929,8 +2932,14 @@ public class LocaleController {
                 if (dayDiff == 0 || dayDiff == -1 && System.currentTimeMillis() - date < 60 * 60 * 8 * 1000) {
                     return getInstance().getFormatterDay().format(new Date(date));
                 } else if (dayDiff > -7 && dayDiff <= -1) {
+                    if (org.telegram.saragram.SaragramStrings.isPersian() || org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                        return org.telegram.saragram.JalaliCalendar.formatWeekday(date);
+                    }
                     return getInstance().getFormatterWeek().format(new Date(date));
                 } else {
+                    if (org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                        return org.telegram.saragram.JalaliCalendar.formatDayMonth(date);
+                    }
                     return getInstance().getFormatterDayMonth().format(new Date(date));
                 }
             }
@@ -4733,7 +4742,11 @@ public class LocaleController {
         forceFull |= e.flags == 0;
 
         if (e.day_of_week) {
-            weekComponent = getInstance().getFormatterWeekLong().format(whenMillis);
+            if (org.telegram.saragram.SaragramStrings.isPersian() || org.telegram.saragram.SaragramConfig.isJalaliEnabled()) {
+                weekComponent = org.telegram.saragram.JalaliCalendar.formatWeekday(whenMillis);
+            } else {
+                weekComponent = getInstance().getFormatterWeekLong().format(whenMillis);
+            }
         }
         if (forceFull) {
             dateComponent = getInstance().getFormatterGiveawayCard().format(whenMillis);
