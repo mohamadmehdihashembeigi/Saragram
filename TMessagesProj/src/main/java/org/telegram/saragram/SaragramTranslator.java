@@ -9,6 +9,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.ChatActivityEnterView;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -32,6 +33,57 @@ public final class SaragramTranslator {
         }
         String defaultTarget = containsPersianChars(trimmed) ? "en" : "fa";
         translateWithTarget(context, fragment, trimmed, defaultTarget);
+    }
+
+    public static void translateComposerText(Context context, BaseFragment fragment, ChatActivityEnterView enterView) {
+        if (context == null || enterView == null || enterView.getEditField() == null) {
+            return;
+        }
+        CharSequence cur = enterView.getEditField().getText();
+        String raw = cur != null ? cur.toString().trim() : "";
+        if (raw.isEmpty()) {
+            if (fragment != null) {
+                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("outgoing_translate_empty")).show();
+            }
+            return;
+        }
+        String target = SaragramConfig.getOutgoingTranslateTarget();
+        if ("en".equals(target) && !containsPersianChars(raw)) {
+            target = "fa";
+        }
+        final String finalTarget = target;
+        AlertDialog progress = new AlertDialog(context, AlertDialog.ALERT_TYPE_SPINNER);
+        progress.setCanCancel(true);
+        final boolean[] cancelled = new boolean[]{false};
+        progress.setOnCancelListener(d -> cancelled[0] = true);
+        try {
+            progress.show();
+        } catch (Exception ignore) {
+        }
+        Utilities.globalQueue.postRunnable(() -> {
+            String result = fetchGoogleTranslation(raw, finalTarget);
+            AndroidUtilities.runOnUIThread(() -> {
+                try {
+                    progress.dismiss();
+                } catch (Exception ignore) {
+                }
+                if (cancelled[0]) {
+                    return;
+                }
+                if (TextUtils.isEmpty(result)) {
+                    if (fragment != null) {
+                        BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("gtranslate_failed")).show();
+                    }
+                    return;
+                }
+                enterView.setFieldText(result);
+                enterView.getEditField().setSelection(result.length());
+                SaragramAccessibility.announce(SaragramStrings.get("outgoing_translate_done"));
+                if (fragment != null) {
+                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("outgoing_translate_done")).show();
+                }
+            });
+        });
     }
 
     private static void translateWithTarget(Context context, BaseFragment fragment, String text, String targetLang) {

@@ -6,7 +6,9 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
+import android.text.TextUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLoader;
@@ -73,7 +75,43 @@ public final class SaragramMediaSaver {
         });
     }
 
+    public static Uri copyToCustomDirectory(Context context, File source, String fileName, String mime) {
+        if (context == null || source == null || !source.exists()) {
+            return null;
+        }
+        String treeStr = SaragramConfig.getCustomDownloadDirUri();
+        if (TextUtils.isEmpty(treeStr)) {
+            return null;
+        }
+        try {
+            Uri treeUri = Uri.parse(treeStr);
+            String docId = DocumentsContract.getTreeDocumentId(treeUri);
+            Uri parentDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId);
+            ContentResolver resolver = context.getContentResolver();
+            String safeName = TextUtils.isEmpty(fileName) ? source.getName() : fileName;
+            String safeMime = TextUtils.isEmpty(mime) ? "application/octet-stream" : mime;
+            Uri created = DocumentsContract.createDocument(resolver, parentDocUri, safeMime, safeName);
+            if (created == null) {
+                return null;
+            }
+            try (InputStream in = new FileInputStream(source);
+                 OutputStream out = resolver.openOutputStream(created)) {
+                if (out == null) {
+                    return null;
+                }
+                copyStream(in, out);
+            }
+            return created;
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
     private static boolean copyToDownloads(Context context, File source, String fileName, String mime) {
+        Uri customSaved = copyToCustomDirectory(context, source, fileName, mime);
+        if (customSaved != null) {
+            return true;
+        }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentResolver resolver = context.getContentResolver();

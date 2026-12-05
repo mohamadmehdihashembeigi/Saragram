@@ -219,6 +219,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     }
                     sb.append(messageText);
                 }
+                boolean saragramProgressAppended = false;
                 if (cell.documentAttach != null && (cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_DOCUMENT || cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_GIF || cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_VIDEO)) {
                     if (cell.buttonState == 1 && cell.loadingProgressLayout != null) {
                         sb.append("\n");
@@ -226,6 +227,25 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         final String key = sending ? "AccDescrUploadProgress" : "AccDescrDownloadProgress";
                         final int resId = sending ? R.string.AccDescrUploadProgress : R.string.AccDescrDownloadProgress;
                         sb.append(formatString(key, resId, AndroidUtilities.formatFileSize(cell.currentMessageObject.loadedFileSize), AndroidUtilities.formatFileSize(cell.lastLoadingSizeTotal)));
+                        if (org.telegram.saragram.SaragramConfig.isShowProgressPercent()) {
+                            float frac = cell.lastLoadingSizeTotal > 0 ? (float) cell.currentMessageObject.loadedFileSize / (float) cell.lastLoadingSizeTotal : (cell.radialProgress != null ? cell.radialProgress.getProgress() : 0f);
+                            int pct = Math.max(0, Math.min(100, Math.round(frac * 100f)));
+                            sb.append(" (").append(pct).append("%)");
+                        }
+                        saragramProgressAppended = true;
+                    }
+                }
+                if (!saragramProgressAppended && !cell.currentMessageObject.isSending() && org.telegram.saragram.SaragramConfig.isShowProgressPercent()) {
+                    boolean isDownloading = cell.buttonState == 1 || cell.miniButtonState == 1
+                            || (cell.radialProgress != null && cell.radialProgress.getIcon() == org.telegram.ui.Components.MediaActionDrawable.ICON_CANCEL);
+                    if (isDownloading) {
+                        float dlProg = cell.radialProgress != null ? cell.radialProgress.getProgress() : 0f;
+                        if (dlProg <= 0f && cell.lastLoadingSizeTotal > 0 && cell.currentMessageObject.loadedFileSize > 0) {
+                            dlProg = (float) cell.currentMessageObject.loadedFileSize / (float) cell.lastLoadingSizeTotal;
+                        }
+                        int pct = Math.max(0, Math.min(99, Math.round(dlProg * 100f)));
+                        sb.append("\n");
+                        sb.append(org.telegram.saragram.SaragramStrings.format("acc_downloading_pct_fmt", pct));
                     }
                 }
                 if (cell.currentMessageObject.isMusic()) {
@@ -307,9 +327,13 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     } else if (cell.currentMessageObject.isSending()) {
                         sb.append("\n");
                         sb.append(getString("AccDescrMsgSending", R.string.AccDescrMsgSending));
-                        final float sendingProgress = cell.radialProgress.getProgress();
-                        if (sendingProgress > 0f) {
-                            sb.append(Integer.toString(Math.round(sendingProgress * 100))).append("%");
+                        float sendingProgress = cell.radialProgress != null ? cell.radialProgress.getProgress() : 0f;
+                        if (sendingProgress <= 0f && cell.lastLoadingSizeTotal > 0 && cell.currentMessageObject.loadedFileSize > 0) {
+                            sendingProgress = (float) cell.currentMessageObject.loadedFileSize / (float) cell.lastLoadingSizeTotal;
+                        }
+                        if (sendingProgress > 0f || (org.telegram.saragram.SaragramConfig.isShowProgressPercent() && cell.buttonState == 1)) {
+                            int pct = Math.max(0, Math.min(99, Math.round(sendingProgress * 100f)));
+                            sb.append(" ").append(pct).append("%");
                         }
                     } else if (cell.currentMessageObject.isSendError()) {
                         sb.append("\n");

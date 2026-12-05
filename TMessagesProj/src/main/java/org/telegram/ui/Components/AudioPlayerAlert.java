@@ -2870,6 +2870,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             o.dismiss();
             onSubItemClick(4);
         });
+        o.add(R.drawable.msg_autodelete, org.telegram.saragram.SaragramStrings.get("sleep_timer_title") + " (" + org.telegram.saragram.SaragramSleepTimer.getStatusLabel() + ")", () -> {
+            o.dismiss();
+            org.telegram.saragram.SaragramSleepTimer.showPickerDialog(getContext(), null, null);
+        });
         if (castAvailable) {
             castItem = o.add();
             castItem.setTextAndIcon(getString(R.string.VideoPlayerChromecast), R.drawable.menu_video_chromecast);

@@ -3868,6 +3868,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     @SuppressLint("DrawAllocation")
     @Override
     protected void onDraw(Canvas canvas) {
+        if (org.telegram.saragram.SaragramConfig.isHideChatAppearance()) {
+            return;
+        }
         if (currentDialogId == 0 && customDialog == null) {
             return;
         }

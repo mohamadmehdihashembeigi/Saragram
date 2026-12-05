@@ -2941,6 +2941,15 @@ public class LocaleController {
     }
 
     public static String formatShortNumber(int number, int[] rounded) {
+        if (org.telegram.saragram.SaragramConfig.isExactCounts()) {
+            if (rounded != null) {
+                rounded[0] = number;
+            }
+            String exact = AndroidUtilities.formatCount(number);
+            return org.telegram.saragram.SaragramStrings.isPersian()
+                    ? org.telegram.saragram.SaragramStrings.toPersianDigits(exact)
+                    : exact;
+        }
         StringBuilder K = new StringBuilder();
         int lastDec = 0;
         int KCount = 0;

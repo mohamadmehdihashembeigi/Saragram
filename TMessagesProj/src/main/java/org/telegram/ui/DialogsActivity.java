@@ -515,6 +515,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuSubItem proxyMenuSubItem;
     private ActionBarMenuItem saragramProxyHeaderItem;
     private ProxyDrawable saragramHeaderProxyDrawable;
+    private ActionBarMenuItem saragramAccountSwitcherItem;
     private HintView2 storyHint;
     private HintView2 storyPremiumHint;
     private boolean canShowStoryHint;
@@ -3232,6 +3233,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 return true;
             });
             saragramProxyHeaderItem.setVisibility(org.telegram.saragram.SaragramConfig.isAlwaysShowProxyIcon() ? View.VISIBLE : View.GONE);
+
+            saragramAccountSwitcherItem = menu.addItem(-49, R.drawable.msg_contacts);
+            saragramAccountSwitcherItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("switch_account_title"));
+            saragramAccountSwitcherItem.setOnClickListener(v -> saragramShowAccountSwitcher());
+            saragramAccountSwitcherItem.setVisibility(org.telegram.saragram.SaragramConfig.isShowAccountSwitcherBtn() ? View.VISIBLE : View.GONE);
 
             downloadsItem = menu.addItem(3, new ColorDrawable(Color.TRANSPARENT));
             downloadsItem.addView(downloadProgressIcon = new DownloadProgressIcon(currentAccount, context));
@@ -7053,16 +7059,87 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private String getSaragramHeaderTitle() {
+        String base = org.telegram.saragram.SaragramStrings.get("app_name");
         if (org.telegram.saragram.SaragramConfig.isShowNameInHeader()) {
             TLRPC.User u = UserConfig.getInstance(currentAccount).getCurrentUser();
             if (u != null) {
                 String name = UserObject.getUserName(u);
                 if (!TextUtils.isEmpty(name)) {
-                    return name;
+                    base = name;
                 }
             }
         }
-        return org.telegram.saragram.SaragramStrings.get("app_name");
+        StringBuilder sb = new StringBuilder(base);
+        if (org.telegram.saragram.SaragramConfig.isShowUnreadInHeader()) {
+            int unreadChats = 0;
+            ArrayList<TLRPC.Dialog> allDialogs = getMessagesController().getAllDialogs();
+            if (allDialogs != null) {
+                for (int i = 0; i < allDialogs.size(); i++) {
+                    TLRPC.Dialog d = allDialogs.get(i);
+                    if (d != null && d.folder_id == 0 && (d.unread_count > 0 || d.unread_mark)) {
+                        unreadChats++;
+                    }
+                }
+            }
+            if (unreadChats > 0) {
+                String num = String.valueOf(unreadChats);
+                if (org.telegram.saragram.SaragramStrings.isPersian()) {
+                    num = org.telegram.saragram.SaragramStrings.toPersianDigits(num);
+                }
+                sb.append(" (").append(num).append(")");
+            }
+        }
+        if (org.telegram.saragram.SaragramConfig.isShowProxyPingInHeader()
+                && SharedConfig.isProxyEnabled()
+                && SharedConfig.currentProxy != null
+                && SharedConfig.currentProxy.ping > 0) {
+            sb.append(" · ").append(SharedConfig.currentProxy.ping).append("ms");
+        }
+        return sb.toString();
+    }
+
+    private void saragramShowAccountSwitcher() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        ArrayList<Integer> accIds = new ArrayList<>();
+        ArrayList<CharSequence> labels = new ArrayList<>();
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            UserConfig uc = UserConfig.getInstance(a);
+            if (uc.isClientActivated()) {
+                TLRPC.User u = uc.getCurrentUser();
+                String name = u != null ? UserObject.getUserName(u) : ("Account " + (a + 1));
+                if (a == currentAccount) {
+                    name = name + " ✓";
+                }
+                accIds.add(a);
+                labels.add(name);
+            }
+        }
+        if (accIds.size() < UserConfig.MAX_ACCOUNT_COUNT) {
+            accIds.add(-1);
+            labels.add("+ " + org.telegram.saragram.SaragramStrings.get("add_account_action"));
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(org.telegram.saragram.SaragramStrings.get("switch_account_title"));
+        builder.setItems(labels.toArray(new CharSequence[0]), (d, which) -> {
+            int chosen = accIds.get(which);
+            if (chosen == -1) {
+                int freeAcc = -1;
+                for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                    if (!UserConfig.getInstance(a).isClientActivated()) {
+                        freeAcc = a;
+                        break;
+                    }
+                }
+                if (freeAcc >= 0) {
+                    presentFragment(new LoginActivity(freeAcc));
+                }
+            } else if (chosen != currentAccount && getParentActivity() instanceof LaunchActivity) {
+                ((LaunchActivity) getParentActivity()).switchToAccount(chosen, true);
+            }
+        });
+        showDialog(builder.create());
     }
 
     @Override
@@ -7070,6 +7147,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         super.onResume();
         if (actionBar != null && !onlySelect && folderId == 0 && communityId == 0) {
             actionBar.setTitle(getSaragramHeaderTitle(), statusDrawable);
+        }
+        if (saragramAccountSwitcherItem != null) {
+            saragramAccountSwitcherItem.setVisibility(org.telegram.saragram.SaragramConfig.isShowAccountSwitcherBtn() ? View.VISIBLE : View.GONE);
         }
         updateFloatingButtonVisibility(false);
         listViewTick();
@@ -10475,6 +10555,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             saragramProxyHeaderItem.setVisibility(org.telegram.saragram.SaragramConfig.isAlwaysShowProxyIcon() ? View.VISIBLE : View.GONE);
             saragramHeaderProxyDrawable.setConnected(proxyEnabled, connected, animated);
         }
+        if (actionBar != null && !onlySelect && folderId == 0 && communityId == 0 && org.telegram.saragram.SaragramConfig.isShowProxyPingInHeader()) {
+            actionBar.setTitle(getSaragramHeaderTitle(), statusDrawable);
+        }
     }
 
     private AnimatorSet doneItemAnimator;
@@ -13704,30 +13787,36 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
         });
         io.addGap();
-        io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
-            presentFragment(new ContactsActivity(null));
-        });
-        io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
-            presentFragment(new CallLogActivity());
-        });
+        if (!org.telegram.saragram.SaragramConfig.isHideMenuContacts()) {
+            io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
+                presentFragment(new ContactsActivity(null));
+            });
+        }
+        if (!org.telegram.saragram.SaragramConfig.isHideMenuCalls()) {
+            io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
+                presentFragment(new CallLogActivity());
+            });
+        }
         io.addGap();
         io.add(R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
             Bundle args = new Bundle();
             presentFragment(new GroupCreateActivity(args));
         });
-        io.add(R.drawable.outline_saved_24, getString(R.string.SavedMessages), () -> {
-            Bundle args = new Bundle();
-            args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
-            presentFragment(new ChatActivity(args));
-        });
+        if (!org.telegram.saragram.SaragramConfig.isHideMenuSaved()) {
+            io.add(R.drawable.outline_saved_24, getString(R.string.SavedMessages), () -> {
+                Bundle args = new Bundle();
+                args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                presentFragment(new ChatActivity(args));
+            });
+        }
         if (ApplicationLoader.applicationLoaderInstance != null) {
             ApplicationLoader.applicationLoaderInstance.addItemOptions(io);
         }
-        if (getMessagesController().config.walletAvailable.get()) {
+        if (!org.telegram.saragram.SaragramConfig.isHideMenuWallet() && getMessagesController().config.walletAvailable.get()) {
             io.add(R.drawable.ic_gram, LocaleController.getString(R.string.WalletAttachMoney), () -> {
                 presentFragment(new WalletActivity());
             });
-        } else {
+        } else if (!org.telegram.saragram.SaragramConfig.isHideMenuWallet()) {
             TLRPC.TL_attachMenuBots menuBots = MediaDataController.getInstance(UserConfig.selectedAccount).getAttachMenuBots();
             if (launchActivity != null && menuBots != null && menuBots.bots != null && !menuBots.bots.isEmpty()) {
                 for (TLRPC.TL_attachMenuBot attachMenuBot : menuBots.bots) {
@@ -13765,6 +13854,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         if (org.telegram.saragram.SaragramConfig.isShowMarkAllRead()) {
             io.add(R.drawable.msg_markread, org.telegram.saragram.SaragramStrings.get("mark_all_read_action"), this::saragramConfirmMarkAllRead);
+        }
+        if (org.telegram.saragram.SaragramConfig.isShowBookmarksFeature()) {
+            io.add(R.drawable.outline_saved_24, org.telegram.saragram.SaragramStrings.get("bookmarks_title"), () -> {
+                presentFragment(new org.telegram.saragram.SaragramBookmarksActivity());
+            });
         }
 
         if (proxyMenuSubItem != null) {

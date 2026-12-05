@@ -2353,6 +2353,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     private void setUseFrontSpeaker(boolean value) {
+        int outMode = org.telegram.saragram.SaragramConfig.getVoiceOutputMode();
+        if (outMode == org.telegram.saragram.SaragramConfig.VOICE_OUT_SPEAKER) {
+            value = false;
+        } else if (outMode == org.telegram.saragram.SaragramConfig.VOICE_OUT_EARPIECE) {
+            value = true;
+        }
         useFrontSpeaker = value;
         AudioManager audioManager = NotificationsController.audioManager;
         if (useFrontSpeaker) {
@@ -2503,6 +2509,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void cleanupPlayer(boolean notify, boolean stopService, boolean byVoiceEnd, boolean transferPlayerToPhotoViewer) {
+        org.telegram.saragram.SaragramAudioBoost.release();
         if (stopService && restoreMusicPlaylistState()) {
             return;
         }
@@ -3927,7 +3934,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                             NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, messageObject.getId(), 0);
                             final boolean restored = restoreMusicPlaylistState();
                             if (!restored) {
-                                if (messageObject.isVoice() && org.telegram.saragram.SaragramConfig.isDisableNextVoiceAutoplay()) {
+                                if (org.telegram.saragram.SaragramSleepTimer.consumeEndOfTrack() || (messageObject.isVoice() && org.telegram.saragram.SaragramConfig.isDisableNextVoiceAutoplay())) {
                                     cleanupPlayer(true, true, false, false);
                                 } else if (!playlist.isEmpty() && (playlist.size() > 1 || !messageObject.isVoice())) {
                                     playNextMessageWithoutOrder(true);
@@ -3940,6 +3947,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                             audioPlayer.seekTo(seekTo);
                             lastProgress = seekTo;
                             seekToProgressPending = 0;
+                        }
+                        if (audioPlayer != null && playbackState == ExoPlayer.STATE_READY) {
+                            org.telegram.saragram.SaragramAudioBoost.attach(audioPlayer.getAudioSessionId(), messageObject.isVoice() || messageObject.isRoundVideo());
                         }
                         if (audioPlayer != null && CastSync.isActive()) {
                             audioPlayer.setMute(true);
@@ -4055,6 +4065,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }
                 if (audioPlayer.player != null && reporter != null) {
                     audioPlayer.player.addListener(reporter.getPlayerListener(audioPlayer.player));
+                }
+                int saragramOutMode = org.telegram.saragram.SaragramConfig.getVoiceOutputMode();
+                if (saragramOutMode == org.telegram.saragram.SaragramConfig.VOICE_OUT_SPEAKER) {
+                    setUseFrontSpeaker(false);
+                } else if (saragramOutMode == org.telegram.saragram.SaragramConfig.VOICE_OUT_EARPIECE) {
+                    setUseFrontSpeaker(true);
                 }
                 audioPlayer.setStreamType(useFrontSpeaker ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
                 audioPlayer.play();
@@ -5221,7 +5237,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void startRecording(int currentAccount, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem replyStory, int guid, boolean manual, SendMessageChatArguments sendMessageChatArguments, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
-        org.telegram.saragram.SaragramVoiceQuality.syncNative();
+        sampleRate = org.telegram.saragram.SaragramVoiceQuality.getSampleRate();
+        org.telegram.saragram.SaragramVoiceQuality.syncNative(1);
         org.telegram.saragram.SaragramVoiceChanger.reset();
         boolean paused = false;
         if (playingMessageObject != null && isPlayingMessage(playingMessageObject) && !isMessagePaused()) {
@@ -6063,9 +6080,15 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
             new Thread(() -> {
                 try {
-                    Uri uri;
+                    Uri uri = null;
                     boolean result = true;
-                    if (Build.VERSION.SDK_INT >= 29) {
+                    if (!TextUtils.isEmpty(org.telegram.saragram.SaragramConfig.getCustomDownloadDirUri())) {
+                        String customName = !TextUtils.isEmpty(name) ? name : sourceFile.getName();
+                        uri = org.telegram.saragram.SaragramMediaSaver.copyToCustomDirectory(context, sourceFile, customName, mime);
+                    }
+                    if (uri != null) {
+                        result = true;
+                    } else if (Build.VERSION.SDK_INT >= 29) {
                         uri = saveFileInternal(type, sourceFile, org.telegram.saragram.SaragramConfig.isKeepOriginalFilename() && !TextUtils.isEmpty(name) ? name : null);
                         result = uri != null;
                     } else {

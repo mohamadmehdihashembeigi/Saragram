@@ -75,6 +75,10 @@ public class RadialProgress2 {
 
     public float iconScale = 1f;
 
+    private Paint saragramPctBgPaint;
+    private Paint saragramPctTextPaint;
+    private RectF saragramPctRect;
+
     public RadialProgress2(View parentView) {
         this(parentView, null);
     }
@@ -566,6 +570,57 @@ public class RadialProgress2 {
         if (iconScale != 1f) {
             canvas.restore();
         }
+        drawSaragramPercentBadge(canvas, wholeAlpha);
+    }
+
+    private void drawSaragramPercentBadge(Canvas canvas, float wholeAlpha) {
+        if (!org.telegram.saragram.SaragramConfig.isShowProgressPercent()) {
+            return;
+        }
+        boolean mainCanceling = mediaActionDrawable.getCurrentIcon() == MediaActionDrawable.ICON_CANCEL;
+        boolean miniCanceling = drawMiniIcon && miniMediaActionDrawable.getCurrentIcon() == MediaActionDrawable.ICON_CANCEL;
+        if (!mainCanceling && !miniCanceling) {
+            return;
+        }
+        if (progressRect.width() < AndroidUtilities.dp(24)) {
+            return;
+        }
+        float prog = miniCanceling ? miniMediaActionDrawable.getProgress() : mediaActionDrawable.getProgress();
+        if (prog < 0f || prog >= 0.999f) {
+            return;
+        }
+        int pct = Math.max(0, Math.min(99, Math.round(prog * 100f)));
+        String label = pct + "%";
+        if (org.telegram.saragram.SaragramStrings.isPersian()) {
+            label = org.telegram.saragram.SaragramStrings.toPersianDigits(label);
+        }
+        if (saragramPctBgPaint == null) {
+            saragramPctBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            saragramPctTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            saragramPctTextPaint.setColor(Color.WHITE);
+            saragramPctTextPaint.setTextSize(AndroidUtilities.dp(9.5f));
+            saragramPctTextPaint.setTypeface(AndroidUtilities.bold());
+            saragramPctTextPaint.setTextAlign(Paint.Align.CENTER);
+            saragramPctRect = new RectF();
+        }
+        float alpha = Math.max(0f, Math.min(1f, wholeAlpha * overrideAlpha));
+        if (alpha <= 0.05f) {
+            return;
+        }
+        saragramPctBgPaint.setColor(Color.argb((int) (205 * alpha), 12, 16, 24));
+        saragramPctTextPaint.setAlpha((int) (255 * alpha));
+        float textW = saragramPctTextPaint.measureText(label);
+        float padH = AndroidUtilities.dp(4.5f);
+        float boxH = AndroidUtilities.dp(14f);
+        float cx = progressRect.centerX();
+        float bottomY = progressRect.bottom + AndroidUtilities.dp(2f);
+        float topY = bottomY - boxH;
+        saragramPctRect.set(cx - textW / 2f - padH, topY, cx + textW / 2f + padH, bottomY);
+        float radius = boxH / 2f;
+        canvas.drawRoundRect(saragramPctRect, radius, radius, saragramPctBgPaint);
+        Paint.FontMetrics fm = saragramPctTextPaint.getFontMetrics();
+        float textBaseline = saragramPctRect.centerY() - (fm.ascent + fm.descent) / 2f;
+        canvas.drawText(label, cx, textBaseline, saragramPctTextPaint);
     }
 
     public int getCircleColorKey() {

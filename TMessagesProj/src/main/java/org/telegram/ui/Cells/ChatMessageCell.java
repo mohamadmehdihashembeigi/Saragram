@@ -6772,7 +6772,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         }
                         reactionsLayoutInBubble.setMessage(groupedMessages.findPrimaryMessageObject(), !messageObject.shouldDrawReactionsInLayout(), isTag, resourcesProvider);
                     } else {
-                        reactionsLayoutInBubble.setMessage(messageObject, isSmall, isTag, resourcesProvider);
+                        reactionsLayoutInBubble.setMessage(org.telegram.saragram.SaragramConfig.isHideVisualReactions() ? null : messageObject, isSmall, isTag, resourcesProvider);
                     }
                 } else {
                     reactionsLayoutInBubble.setMessage(null, false, false, resourcesProvider);
@@ -15815,6 +15815,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 currentTimeString = TextUtils.concat(formatString(R.string.MessageScheduledRepeatSeconds, period), ", ", currentTimeString);
             }
         }
+        if (currentMessageObject != null && org.telegram.saragram.SaragramAntiDeleteManager.isDeleted(currentAccount, currentMessageObject.getDialogId(), currentMessageObject.getId())) {
+            currentTimeString = TextUtils.concat(org.telegram.saragram.SaragramStrings.get("msg_deleted_tag"), " · ", currentTimeString == null ? "" : currentTimeString);
+        }
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
         if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
             timeWidth -= dp(8);
@@ -17580,6 +17583,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     @SuppressLint("WrongCall")
     @Override
     protected void onDraw(Canvas canvas) {
+        if (org.telegram.saragram.SaragramConfig.isHideChatAppearance()) {
+            return;
+        }
         drawInternal(canvas);
     }
     public void drawInternal(Canvas canvas) {

@@ -20,6 +20,7 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_UPLOAD_SPEED_BOOST = 2;
     private static final int ID_SEND_HQ_PHOTOS = 3;
     private static final int ID_KEEP_ORIGINAL_FILENAME = 4;
+    private static final int ID_SHOW_PROGRESS_PERCENT = 5;
 
     private static final int ID_DOUBLE_TAP_ACTION = 10;
     private static final int ID_SHOW_JUMP_FIRST_MSG = 11;
@@ -35,8 +36,17 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_SHOW_DELETE_MY_MSGS = 21;
     private static final int ID_FWD_NO_QUOTE_DEFAULT = 22;
     private static final int ID_FWD_HIDE_CAPTION_DEFAULT = 23;
+    private static final int ID_AUTO_SPLIT_LONG = 24;
+    private static final int ID_SHOW_OUTGOING_TRANSLATE = 25;
+    private static final int ID_OUTGOING_TRANSLATE_TARGET = 26;
+    private static final int ID_ENABLE_INLINE_CALC = 27;
+    private static final int ID_SHOW_TEXT_TOOLS = 28;
+    private static final int ID_SHOW_BOOKMARKS = 29;
+    private static final int ID_READING_POS_MEMORY = 291;
 
     private static final int ID_VOICE_QUALITY = 30;
+    private static final int ID_VOICE_CHANNEL_MODE = 301;
+    private static final int ID_VOICE_SAMPLE_RATE = 302;
     private static final int ID_CLEAN_MIC_SOURCE = 31;
     private static final int ID_VOICE_NOISE_SUPPRESSION = 32;
     private static final int ID_USE_LEGACY_VOICE_RECORDER = 33;
@@ -44,6 +54,9 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_SHOW_VOICE_CHANGER_MENU = 35;
     private static final int ID_VOICE_SKIP_STEP = 36;
     private static final int ID_EXTENDED_VOICE_SPEEDS = 37;
+    private static final int ID_VOICE_VOLUME_BOOST = 371;
+    private static final int ID_VOICE_OUTPUT_MODE = 372;
+    private static final int ID_SLEEP_TIMER = 373;
     private static final int ID_DISABLE_PROXIMITY = 38;
     private static final int ID_DISABLE_NEXT_VOICE_AUTOPLAY = 39;
     private static final int ID_REAR_CAMERA_ROUND_VIDEO = 40;
@@ -57,6 +70,11 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_SIMILAR_CHANNELS = 52;
     private static final int ID_HIDE_JOIN_LEAVE_MSGS = 53;
     private static final int ID_HIDE_CHAT_GIFT_BUTTON = 54;
+    private static final int ID_HIDE_SEND_AS_BTN = 541;
+    private static final int ID_HIDE_AI_EDITOR_BTN = 542;
+    private static final int ID_HIDE_RICH_EDITOR_BTN = 543;
+    private static final int ID_HIDE_PINNED_MSG = 544;
+    private static final int ID_HIDE_VISUAL_REACTIONS = 545;
     private static final int ID_DISABLE_SWIPE_REPLY = 55;
     private static final int ID_HIDE_KEYBOARD_ON_SCROLL = 56;
     private static final int ID_CONFIRM_CALL = 57;
@@ -104,6 +122,8 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SharedConfig.photoHighQualityDefault));
         items.add(UItem.asCheck(ID_KEEP_ORIGINAL_FILENAME, SaragramStrings.get("keep_original_filename"))
                 .setChecked(SaragramConfig.isKeepOriginalFilename()));
+        items.add(UItem.asCheck(ID_SHOW_PROGRESS_PERCENT, SaragramStrings.get("show_progress_percent"))
+                .setChecked(SaragramConfig.isShowProgressPercent()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_forward")));
         items.add(UItem.asButton(ID_DOUBLE_TAP_ACTION, SaragramStrings.get("double_tap_action"), getDoubleTapLabel()));
@@ -133,9 +153,24 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isForwardNoQuoteDefault()));
         items.add(UItem.asCheck(ID_FWD_HIDE_CAPTION_DEFAULT, SaragramStrings.get("fwd_hide_caption_default"))
                 .setChecked(SaragramConfig.isForwardHideCaptionDefault()));
+        items.add(UItem.asCheck(ID_AUTO_SPLIT_LONG, SaragramStrings.get("auto_split_long_msgs"))
+                .setChecked(SaragramConfig.isAutoSplitLongMessages()));
+        items.add(UItem.asCheck(ID_SHOW_OUTGOING_TRANSLATE, SaragramStrings.get("show_outgoing_translate"))
+                .setChecked(SaragramConfig.isShowOutgoingTranslate()));
+        items.add(UItem.asButton(ID_OUTGOING_TRANSLATE_TARGET, SaragramStrings.get("outgoing_translate_target"), SaragramConfig.getOutgoingTranslateTarget().toUpperCase()));
+        items.add(UItem.asCheck(ID_ENABLE_INLINE_CALC, SaragramStrings.get("enable_inline_calc"))
+                .setChecked(SaragramConfig.isEnableInlineCalculator()));
+        items.add(UItem.asCheck(ID_SHOW_TEXT_TOOLS, SaragramStrings.get("show_text_tools"))
+                .setChecked(SaragramConfig.isShowTextTools()));
+        items.add(UItem.asCheck(ID_SHOW_BOOKMARKS, SaragramStrings.get("show_bookmarks_feature"))
+                .setChecked(SaragramConfig.isShowBookmarksFeature()));
+        items.add(UItem.asCheck(ID_READING_POS_MEMORY, SaragramStrings.get("enable_reading_pos_memory"))
+                .setChecked(SaragramConfig.isEnableReadingPositionMemory()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_voice_media")));
         items.add(UItem.asButton(ID_VOICE_QUALITY, SaragramStrings.get("voice_quality"), SaragramVoiceQuality.getCurrentLabel()));
+        items.add(UItem.asButton(ID_VOICE_CHANNEL_MODE, SaragramStrings.get("voice_channel_mode"), SaragramVoiceQuality.getChannelModeLabel()));
+        items.add(UItem.asButton(ID_VOICE_SAMPLE_RATE, SaragramStrings.get("voice_sample_rate"), SaragramVoiceQuality.getSampleRateLabel()));
         items.add(UItem.asCheck(ID_CLEAN_MIC_SOURCE, SaragramStrings.get("clean_mic_source"))
                 .setChecked(SaragramConfig.isCleanMicSource()));
         items.add(UItem.asCheck(ID_VOICE_NOISE_SUPPRESSION, SaragramStrings.get("voice_noise_suppression"))
@@ -156,6 +191,10 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
         ));
         items.add(UItem.asCheck(ID_EXTENDED_VOICE_SPEEDS, SaragramStrings.get("extended_voice_speeds"))
                 .setChecked(SaragramConfig.isExtendedVoiceSpeedsEnabled()));
+        items.add(UItem.asCheck(ID_VOICE_VOLUME_BOOST, SaragramStrings.get("voice_volume_boost"))
+                .setChecked(SaragramConfig.isVoiceVolumeBoost()));
+        items.add(UItem.asButton(ID_VOICE_OUTPUT_MODE, SaragramStrings.get("voice_output_mode"), getVoiceOutputLabel()));
+        items.add(UItem.asButton(ID_SLEEP_TIMER, SaragramStrings.get("sleep_timer_title"), SaragramSleepTimer.getStatusLabel()));
         items.add(UItem.asCheck(ID_DISABLE_PROXIMITY, SaragramStrings.get("disable_proximity"))
                 .setChecked(SaragramConfig.isDisableProximitySensor()));
         items.add(UItem.asCheck(ID_DISABLE_NEXT_VOICE_AUTOPLAY, SaragramStrings.get("disable_next_voice_autoplay"))
@@ -182,6 +221,16 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isHideJoinLeaveMessages()));
         items.add(UItem.asCheck(ID_HIDE_CHAT_GIFT_BUTTON, SaragramStrings.get("hide_chat_gift_button"))
                 .setChecked(SaragramConfig.isHideChatGiftButton()));
+        items.add(UItem.asCheck(ID_HIDE_SEND_AS_BTN, SaragramStrings.get("hide_send_as_btn"))
+                .setChecked(SaragramConfig.isHideSendAsButton()));
+        items.add(UItem.asCheck(ID_HIDE_AI_EDITOR_BTN, SaragramStrings.get("hide_ai_editor_btn"))
+                .setChecked(SaragramConfig.isHideAiEditorButton()));
+        items.add(UItem.asCheck(ID_HIDE_RICH_EDITOR_BTN, SaragramStrings.get("hide_rich_editor_btn"))
+                .setChecked(SaragramConfig.isHideRichEditorButton()));
+        items.add(UItem.asCheck(ID_HIDE_PINNED_MSG, SaragramStrings.get("hide_pinned_msg"))
+                .setChecked(SaragramConfig.isHidePinnedMessage()));
+        items.add(UItem.asCheck(ID_HIDE_VISUAL_REACTIONS, SaragramStrings.get("hide_visual_reactions"))
+                .setChecked(SaragramConfig.isHideVisualReactions()));
         items.add(UItem.asCheck(ID_DISABLE_SWIPE_REPLY, SaragramStrings.get("disable_swipe_reply"))
                 .setChecked(SaragramConfig.isDisableSwipeToReply()));
         items.add(UItem.asCheck(ID_HIDE_KEYBOARD_ON_SCROLL, SaragramStrings.get("hide_keyboard_on_scroll"))
@@ -216,6 +265,9 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_KEEP_ORIGINAL_FILENAME:
                 SaragramConfig.setKeepOriginalFilename(!SaragramConfig.isKeepOriginalFilename());
+                break;
+            case ID_SHOW_PROGRESS_PERCENT:
+                SaragramConfig.setShowProgressPercent(!SaragramConfig.isShowProgressPercent());
                 break;
             case ID_DOUBLE_TAP_ACTION:
                 showDoubleTapDialog();
@@ -259,8 +311,35 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
             case ID_FWD_HIDE_CAPTION_DEFAULT:
                 SaragramConfig.setForwardHideCaptionDefault(!SaragramConfig.isForwardHideCaptionDefault());
                 break;
+            case ID_AUTO_SPLIT_LONG:
+                SaragramConfig.setAutoSplitLongMessages(!SaragramConfig.isAutoSplitLongMessages());
+                break;
+            case ID_SHOW_OUTGOING_TRANSLATE:
+                SaragramConfig.setShowOutgoingTranslate(!SaragramConfig.isShowOutgoingTranslate());
+                break;
+            case ID_OUTGOING_TRANSLATE_TARGET:
+                showOutgoingTranslateTargetDialog();
+                return;
+            case ID_ENABLE_INLINE_CALC:
+                SaragramConfig.setEnableInlineCalculator(!SaragramConfig.isEnableInlineCalculator());
+                break;
+            case ID_SHOW_TEXT_TOOLS:
+                SaragramConfig.setShowTextTools(!SaragramConfig.isShowTextTools());
+                break;
+            case ID_SHOW_BOOKMARKS:
+                SaragramConfig.setShowBookmarksFeature(!SaragramConfig.isShowBookmarksFeature());
+                break;
+            case ID_READING_POS_MEMORY:
+                SaragramConfig.setEnableReadingPositionMemory(!SaragramConfig.isEnableReadingPositionMemory());
+                break;
             case ID_VOICE_QUALITY:
                 showVoiceQualityDialog();
+                return;
+            case ID_VOICE_CHANNEL_MODE:
+                showVoiceChannelDialog();
+                return;
+            case ID_VOICE_SAMPLE_RATE:
+                showVoiceSampleRateDialog();
                 return;
             case ID_CLEAN_MIC_SOURCE:
                 SaragramConfig.setCleanMicSource(!SaragramConfig.isCleanMicSource());
@@ -287,6 +366,19 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
             case ID_EXTENDED_VOICE_SPEEDS:
                 SaragramConfig.setExtendedVoiceSpeedsEnabled(!SaragramConfig.isExtendedVoiceSpeedsEnabled());
                 break;
+            case ID_VOICE_VOLUME_BOOST:
+                SaragramConfig.setVoiceVolumeBoost(!SaragramConfig.isVoiceVolumeBoost());
+                break;
+            case ID_VOICE_OUTPUT_MODE:
+                showVoiceOutputDialog();
+                return;
+            case ID_SLEEP_TIMER:
+                SaragramSleepTimer.showPickerDialog(getParentActivity(), this, () -> {
+                    if (listView != null && listView.adapter != null) {
+                        listView.adapter.update(true);
+                    }
+                });
+                return;
             case ID_DISABLE_PROXIMITY:
                 SaragramConfig.setDisableProximitySensor(!SaragramConfig.isDisableProximitySensor());
                 break;
@@ -322,6 +414,22 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_HIDE_CHAT_GIFT_BUTTON:
                 SaragramConfig.setHideChatGiftButton(!SaragramConfig.isHideChatGiftButton());
+                break;
+            case ID_HIDE_SEND_AS_BTN:
+                SaragramConfig.setHideSendAsButton(!SaragramConfig.isHideSendAsButton());
+                break;
+            case ID_HIDE_AI_EDITOR_BTN:
+                SaragramConfig.setHideAiEditorButton(!SaragramConfig.isHideAiEditorButton());
+                break;
+            case ID_HIDE_RICH_EDITOR_BTN:
+                SaragramConfig.setHideRichEditorButton(!SaragramConfig.isHideRichEditorButton());
+                break;
+            case ID_HIDE_PINNED_MSG:
+                SaragramConfig.setHidePinnedMessage(!SaragramConfig.isHidePinnedMessage());
+                break;
+            case ID_HIDE_VISUAL_REACTIONS:
+                SaragramConfig.setHideVisualReactions(!SaragramConfig.isHideVisualReactions());
+                getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
                 break;
             case ID_DISABLE_SWIPE_REPLY:
                 SaragramConfig.setDisableSwipeToReply(!SaragramConfig.isDisableSwipeToReply());
@@ -397,13 +505,99 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
         CharSequence[] choices = new CharSequence[]{
                 SaragramStrings.get("vq_standard"),
                 SaragramStrings.get("vq_hd"),
-                SaragramStrings.get("vq_studio")
+                SaragramStrings.get("vq_studio"),
+                SaragramStrings.get("vq_ultra"),
+                SaragramStrings.get("vq_master"),
+                SaragramStrings.get("vq_max")
         };
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
         builder.setTitle(SaragramStrings.get("voice_quality"));
         builder.setItems(choices, (dialog, which) -> {
             SaragramConfig.setVoiceQualityMode(which);
             listView.adapter.update(true);
+        });
+        showDialog(builder.create());
+    }
+
+    private void showVoiceChannelDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        CharSequence[] choices = new CharSequence[]{
+                SaragramStrings.get("vch_auto"),
+                SaragramStrings.get("vch_stereo"),
+                SaragramStrings.get("vch_mono")
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("voice_channel_mode"));
+        builder.setItems(choices, (dialog, which) -> {
+            SaragramConfig.setVoiceChannelMode(which);
+            listView.adapter.update(true);
+        });
+        showDialog(builder.create());
+    }
+
+    private void showVoiceSampleRateDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final int[] rates = new int[]{48000, 24000, 16000};
+        CharSequence[] choices = new CharSequence[]{"48000 Hz (48 kHz)", "24000 Hz (24 kHz)", "16000 Hz (16 kHz)"};
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("voice_sample_rate"));
+        builder.setItems(choices, (dialog, which) -> {
+            if (which >= 0 && which < rates.length) {
+                SaragramConfig.setVoiceSampleRate(rates[which]);
+                listView.adapter.update(true);
+            }
+        });
+        showDialog(builder.create());
+    }
+
+    private String getVoiceOutputLabel() {
+        switch (SaragramConfig.getVoiceOutputMode()) {
+            case SaragramConfig.VOICE_OUT_SPEAKER:
+                return SaragramStrings.get("vout_speaker");
+            case SaragramConfig.VOICE_OUT_EARPIECE:
+                return SaragramStrings.get("vout_earpiece");
+            default:
+                return SaragramStrings.get("vout_auto");
+        }
+    }
+
+    private void showVoiceOutputDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        CharSequence[] choices = new CharSequence[]{
+                SaragramStrings.get("vout_auto"),
+                SaragramStrings.get("vout_speaker"),
+                SaragramStrings.get("vout_earpiece")
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("voice_output_mode"));
+        builder.setItems(choices, (dialog, which) -> {
+            SaragramConfig.setVoiceOutputMode(which);
+            listView.adapter.update(true);
+        });
+        showDialog(builder.create());
+    }
+
+    private void showOutgoingTranslateTargetDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final String[] codes = new String[]{"en", "fa", "ar", "tr", "de", "fr", "ru"};
+        CharSequence[] choices = new CharSequence[]{
+                "English (EN)", "فارسی (FA)", "العربية (AR)", "Türkçe (TR)", "Deutsch (DE)", "Français (FR)", "Русский (RU)"
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("outgoing_translate_target"));
+        builder.setItems(choices, (dialog, which) -> {
+            if (which >= 0 && which < codes.length) {
+                SaragramConfig.setOutgoingTranslateTarget(codes[which]);
+                listView.adapter.update(true);
+            }
         });
         showDialog(builder.create());
     }

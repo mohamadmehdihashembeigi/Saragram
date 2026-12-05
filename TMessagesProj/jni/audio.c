@@ -225,6 +225,16 @@ static int writeOggPage(ogg_page *page, FILE *os) {
 const opus_int32 bitrate = 30 * 1024;
 static volatile opus_int32 saragram_opus_bitrate = 96 * 1024;
 static volatile opus_int32 saragram_opus_complexity = 10;
+static volatile int saragram_opus_channels = 1;
+
+static size_t saragram_frame_size_for_rate(opus_int32 sr) {
+    if (sr == 16000) {
+        return 320;
+    } else if (sr == 24000) {
+        return 480;
+    }
+    return 960;
+}
 static const int opus_application = OPUS_APPLICATION_AUDIO;
 const opus_int32 frame_size = 960;
 const int with_cvbr = 1;
@@ -329,7 +339,8 @@ int initRecorder(const char *path, opus_int32 sampleRate) {
     inopt.rawmode = 0;
     inopt.ignorelength = 0;
     inopt.samplesize = 16;
-    inopt.channels = 1;
+    int ch = (saragram_opus_channels == 2) ? 2 : 1;
+    inopt.channels = ch;
     inopt.skip = 0;
     
     comment_init(&inopt.comments, &inopt.comments_length, opus_get_version_string());
@@ -339,14 +350,14 @@ int initRecorder(const char *path, opus_int32 sampleRate) {
         return 0;
     }
     
-    header.channels = 1;
+    header.channels = ch;
     header.channel_mapping = 0;
     header.input_sample_rate = rate;
     header.gain = inopt.gain;
     header.nb_streams = 1;
     
     int result = OPUS_OK;
-    _encoder = opus_encoder_create(coding_rate, 1, opus_application, &result);
+    _encoder = opus_encoder_create(coding_rate, ch, opus_application, &result);
     if (result != OPUS_OK) {
         LOGE("Error cannot create encoder: %s", opus_strerror(result));
         return 0;
@@ -359,6 +370,14 @@ int initRecorder(const char *path, opus_int32 sampleRate) {
     result = opus_encoder_ctl(_encoder, OPUS_SET_BITRATE(active_bitrate));
     if (result == OPUS_OK && saragram_opus_complexity > 0) {
         opus_encoder_ctl(_encoder, OPUS_SET_COMPLEXITY(saragram_opus_complexity));
+    }
+    if (result == OPUS_OK && active_bitrate >= 64 * 1024) {
+#ifdef OPUS_SET_MAX_BANDWIDTH
+        opus_encoder_ctl(_encoder, OPUS_SET_MAX_BANDWIDTH(OPUS_BANDWIDTH_FULLBAND));
+#endif
+#ifdef OPUS_SET_BANDWIDTH
+        opus_encoder_ctl(_encoder, OPUS_SET_BANDWIDTH(OPUS_BANDWIDTH_FULLBAND));
+#endif
     }
     if (result != OPUS_OK) {
         LOGE("Error OPUS_SET_BITRATE returned: %s", opus_strerror(result));
@@ -442,10 +461,12 @@ int initRecorder(const char *path, opus_int32 sampleRate) {
 }
 
 int writeFrame(uint8_t *framePcmBytes, uint32_t frameByteCount, int end) {
-    size_t cur_frame_size = frame_size;
+    int ch = (header.channels == 2) ? 2 : 1;
+    size_t bytes_per_sample = (size_t) ch * 2;
+    size_t cur_frame_size = saragram_frame_size_for_rate(coding_rate);
     _packetId++;
     
-    opus_int32 nb_samples = frameByteCount / 2;
+    opus_int32 nb_samples = frameByteCount / bytes_per_sample;
     total_samples += nb_samples;
     op.e_o_s = end;
     
@@ -455,14 +476,14 @@ int writeFrame(uint8_t *framePcmBytes, uint32_t frameByteCount, int end) {
         uint8_t *paddedFrameBytes = framePcmBytes;
         int freePaddedFrameBytes = 0;
 
-        if (nb_samples < cur_frame_size) {
-            paddedFrameBytes = malloc(cur_frame_size * 2);
+        if ((size_t) nb_samples < cur_frame_size) {
+            paddedFrameBytes = malloc(cur_frame_size * bytes_per_sample);
             freePaddedFrameBytes = 1;
             memcpy(paddedFrameBytes, framePcmBytes, frameByteCount);
-            memset(paddedFrameBytes + nb_samples * 2, 0, cur_frame_size * 2 - nb_samples * 2);
+            memset(paddedFrameBytes + nb_samples * bytes_per_sample, 0, cur_frame_size * bytes_per_sample - nb_samples * bytes_per_sample);
         }
         
-        nbBytes = opus_encode(_encoder, (opus_int16 *)paddedFrameBytes, cur_frame_size, _packet, max_frame_bytes / 10);
+        nbBytes = opus_encode(_encoder, (opus_int16 *)paddedFrameBytes, cur_frame_size, _packet, max_frame_bytes);
         if (freePaddedFrameBytes) {
             free(paddedFrameBytes);
         }
@@ -520,13 +541,14 @@ int writeFrame(uint8_t *framePcmBytes, uint32_t frameByteCount, int end) {
     return 1;
 }
 
-JNIEXPORT void JNICALL Java_org_telegram_saragram_SaragramVoiceQuality_nSetOpusConfig(JNIEnv *env, jclass clazz, jint newBitrate, jint newComplexity) {
-    if (newBitrate >= 16 * 1024 && newBitrate <= 128 * 1024) {
+JNIEXPORT void JNICALL Java_org_telegram_saragram_SaragramVoiceQuality_nSetOpusConfig(JNIEnv *env, jclass clazz, jint newBitrate, jint newComplexity, jint newChannels) {
+    if (newBitrate >= 16 * 1024 && newBitrate <= 320 * 1024) {
         saragram_opus_bitrate = (opus_int32) newBitrate;
     }
     if (newComplexity >= 0 && newComplexity <= 10) {
         saragram_opus_complexity = (opus_int32) newComplexity;
     }
+    saragram_opus_channels = (newChannels == 2) ? 2 : 1;
 }
 
 JNIEXPORT jint Java_org_telegram_messenger_MediaController_startRecord(JNIEnv *env, jclass class, jstring path, jint sampleRate) {
@@ -1236,7 +1258,7 @@ typedef struct {
     ogg_int64_t encoded_granule_position;
     ogg_int64_t last_granule_position;
     int last_segments;
-    int16_t pending_frame[960];
+    int16_t pending_frame[960 * 2];
     int pending_samples;
 } AudioRecorderContext;
 
@@ -1270,11 +1292,13 @@ static void destroyAudioRecorderContext(AudioRecorderContext *recorder) {
     free(recorder);
 }
 
-static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_int32 sampleRate) {
+static AudioRecorderContext *createAudioRecorderContextWithChannels(const char *path, opus_int32 sampleRate, int channels) {
     if (!path) {
         LOGE("path is null");
         return NULL;
     }
+
+    int ch = (channels == 2) ? 2 : 1;
 
     AudioRecorderContext *recorder = calloc(1, sizeof(AudioRecorderContext));
     if (!recorder) {
@@ -1300,7 +1324,7 @@ static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_i
     recorder->options.rawmode = 0;
     recorder->options.ignorelength = 0;
     recorder->options.samplesize = 16;
-    recorder->options.channels = 1;
+    recorder->options.channels = ch;
     recorder->options.skip = 0;
 
     comment_init(
@@ -1320,7 +1344,7 @@ static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_i
         return NULL;
     }
 
-    recorder->header.channels = 1;
+    recorder->header.channels = ch;
     recorder->header.channel_mapping = 0;
     recorder->header.input_sample_rate = recorder->rate;
     recorder->header.gain = recorder->options.gain;
@@ -1329,7 +1353,7 @@ static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_i
     int result = OPUS_OK;
     recorder->encoder = opus_encoder_create(
             recorder->coding_rate,
-            1,
+            ch,
             opus_application,
             &result
     );
@@ -1352,6 +1376,14 @@ static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_i
     result = opus_encoder_ctl(recorder->encoder, OPUS_SET_BITRATE(active_bitrate));
     if (result == OPUS_OK && saragram_opus_complexity > 0) {
         opus_encoder_ctl(recorder->encoder, OPUS_SET_COMPLEXITY(saragram_opus_complexity));
+    }
+    if (result == OPUS_OK && active_bitrate >= 64 * 1024) {
+#ifdef OPUS_SET_MAX_BANDWIDTH
+        opus_encoder_ctl(recorder->encoder, OPUS_SET_MAX_BANDWIDTH(OPUS_BANDWIDTH_FULLBAND));
+#endif
+#ifdef OPUS_SET_BANDWIDTH
+        opus_encoder_ctl(recorder->encoder, OPUS_SET_BANDWIDTH(OPUS_BANDWIDTH_FULLBAND));
+#endif
     }
     if (result != OPUS_OK) {
         LOGE("Error OPUS_SET_BITRATE returned: %s", opus_strerror(result));
@@ -1455,6 +1487,10 @@ static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_i
     return recorder;
 }
 
+static AudioRecorderContext *createAudioRecorderContext(const char *path, opus_int32 sampleRate) {
+    return createAudioRecorderContextWithChannels(path, sampleRate, saragram_opus_channels);
+}
+
 // countedSamples is how many of the encoded samples belong to the stream duration; padding
 // frames that only flush the encoder lookahead count zero.
 static int writeAudioRecorderContextPacket(
@@ -1467,10 +1503,12 @@ static int writeAudioRecorderContextPacket(
     if (!recorder || !recorder->encoder || !recorder->file) {
         return 0;
     }
-    size_t cur_frame_size = frame_size;
+    int ch = (recorder->header.channels == 2) ? 2 : 1;
+    size_t bytes_per_sample = (size_t) ch * 2;
+    size_t cur_frame_size = saragram_frame_size_for_rate(recorder->coding_rate);
     recorder->packet_id++;
 
-    opus_int32 nb_samples = frameByteCount / 2;
+    opus_int32 nb_samples = frameByteCount / bytes_per_sample;
     recorder->total_samples += countedSamples;
     recorder->ogg_packet.e_o_s = end;
 
@@ -1481,11 +1519,11 @@ static int writeAudioRecorderContextPacket(
         uint8_t *paddedFrameBytes = framePcmBytes;
         int freePaddedFrameBytes = 0;
 
-        if (nb_samples < cur_frame_size) {
-            paddedFrameBytes = malloc(cur_frame_size * 2);
+        if ((size_t) nb_samples < cur_frame_size) {
+            paddedFrameBytes = malloc(cur_frame_size * bytes_per_sample);
             freePaddedFrameBytes = 1;
             memcpy(paddedFrameBytes, framePcmBytes, frameByteCount);
-            memset(paddedFrameBytes + nb_samples * 2, 0, cur_frame_size * 2 - nb_samples * 2);
+            memset(paddedFrameBytes + nb_samples * bytes_per_sample, 0, cur_frame_size * bytes_per_sample - nb_samples * bytes_per_sample);
         }
 
         nbBytes = opus_encode(
@@ -1493,7 +1531,7 @@ static int writeAudioRecorderContextPacket(
                 (opus_int16 *) paddedFrameBytes,
                 cur_frame_size,
                 recorder->packet,
-                recorder->max_frame_bytes / 10
+                recorder->max_frame_bytes
         );
         if (freePaddedFrameBytes) {
             free(paddedFrameBytes);
@@ -1576,11 +1614,12 @@ static int writeAudioRecorderContextFrame(
         uint32_t frameByteCount,
         int end
 ) {
+    int ch = (recorder && recorder->header.channels == 2) ? 2 : 1;
     return writeAudioRecorderContextPacket(
             recorder,
             framePcmBytes,
             frameByteCount,
-            (opus_int32) (frameByteCount / 2),
+            (opus_int32) (frameByteCount / (2 * ch)),
             end
     );
 }
@@ -1592,6 +1631,8 @@ static int finishAudioRecorderStream(AudioRecorderContext *recorder) {
     if (!recorder) {
         return 0;
     }
+    int ch = (recorder->header.channels == 2) ? 2 : 1;
+    size_t cur_fs = saragram_frame_size_for_rate(recorder->coding_rate);
     if (recorder->pending_samples > 0) {
         int pendingSamples = recorder->pending_samples;
         recorder->pending_samples = 0;
@@ -1607,15 +1648,16 @@ static int finishAudioRecorderStream(AudioRecorderContext *recorder) {
     ogg_int64_t endGranulePosition =
             (recorder->total_samples * 48000 + recorder->rate - 1) / recorder->rate
             + recorder->header.preskip;
-    int16_t silence[960];
+    int16_t silence[960 * 2];
     memset(silence, 0, sizeof(silence));
+    uint32_t silenceBytes = (uint32_t) (cur_fs * (size_t) ch * sizeof(int16_t));
     while (1) {
         int end = recorder->encoded_granule_position
-                + frame_size * 48000 / recorder->coding_rate >= endGranulePosition;
+                + cur_fs * 48000 / recorder->coding_rate >= endGranulePosition;
         if (!writeAudioRecorderContextPacket(
                 recorder,
                 (uint8_t *) silence,
-                sizeof(silence),
+                silenceBytes,
                 0,
                 end
         )) {
@@ -1676,7 +1718,7 @@ static int cropAudioRecorderOpusAudio(const char *inputPath, const char *outputP
         return 0;
     }
 
-    AudioRecorderContext *recorder = createAudioRecorderContext(outputPath, rate);
+    AudioRecorderContext *recorder = createAudioRecorderContextWithChannels(outputPath, rate, channels);
     if (!recorder) {
         LOGE("Failed to init recorder");
         op_free(opusFile);
@@ -1694,7 +1736,7 @@ static int cropAudioRecorderOpusAudio(const char *inputPath, const char *outputP
     int success = 1;
     opus_int64 remaining_samples = crop_length;
     while (remaining_samples > 0) {
-        int max_samples = (int) MIN(960, remaining_samples / channels);
+        int max_samples = (int) MIN(960, remaining_samples);
         if (max_samples <= 0) {
             break;
         }
@@ -1709,7 +1751,7 @@ static int cropAudioRecorderOpusAudio(const char *inputPath, const char *outputP
         }
         remaining_samples -= samples_read;
 
-        size_t byte_count = samples_read * sizeof(int16_t);
+        size_t byte_count = (size_t) samples_read * (size_t) channels * sizeof(int16_t);
         if (!writeAudioRecorderContextFrame(recorder, (uint8_t *)buffer, byte_count, 0)) {
             LOGE("Failed to write frame");
             success = 0;
@@ -1727,6 +1769,12 @@ static int cropAudioRecorderOpusAudio(const char *inputPath, const char *outputP
 
     return success;
 }
+
+static int writeAudioRecorderFrame(
+        AudioRecorderContext *recorder,
+        uint8_t *pcmBytes,
+        uint32_t byteCount
+);
 
 // Re-encodes [startMs, endMs) of the prefix file into the recorder; a negative endMs keeps the
 // rest of the file.
@@ -1751,11 +1799,16 @@ static int appendRecorderPrefix(
     }
 
     const OpusHead *head = op_head(prefixFile, -1);
-    if (!head || head->channel_count != 1) {
+    if (!head || (head->channel_count != 1 && head->channel_count != 2)) {
         LOGE("Unsupported Opus prefix channel count");
         op_free(prefixFile);
         return 0;
     }
+
+    int prefixCh = head->channel_count;
+    int recCh = (recorder->header.channels == 2) ? 2 : 1;
+    int rateStep = (recorder->coding_rate > 0 && 48000 % recorder->coding_rate == 0)
+            ? (48000 / recorder->coding_rate) : 1;
 
     opus_int64 remainingSamples = INT64_MAX;
     if (startMs > 0 || endMs >= 0) {
@@ -1777,22 +1830,20 @@ static int appendRecorderPrefix(
         remainingSamples = endSample - startSample;
     }
 
-    int16_t *buffer = malloc(sizeof(int16_t) * frame_size);
-    if (!buffer) {
+    int16_t *readBuf = malloc(sizeof(int16_t) * frame_size * prefixCh);
+    int16_t *outBuf = malloc(sizeof(int16_t) * frame_size * recCh);
+    if (!readBuf || !outBuf) {
         LOGE("Out of memory while rebuilding Opus prefix");
+        free(readBuf);
+        free(outBuf);
         op_free(prefixFile);
         return 0;
     }
 
     int success = 1;
-    int bufferedSamples = 0;
     while (remainingSamples > 0) {
-        int samplesRead = op_read(
-                prefixFile,
-                buffer + bufferedSamples,
-                (int) MIN(frame_size - bufferedSamples, remainingSamples),
-                NULL
-        );
+        int toRead = (int) MIN(frame_size, remainingSamples);
+        int samplesRead = op_read(prefixFile, readBuf, toRead * prefixCh, NULL);
         if (samplesRead < 0) {
             LOGE("Failed to decode Opus prefix: %d", samplesRead);
             success = 0;
@@ -1802,30 +1853,31 @@ static int appendRecorderPrefix(
             break;
         }
         remainingSamples -= samplesRead;
-        bufferedSamples += samplesRead;
-        if (bufferedSamples == frame_size) {
-            if (!writeAudioRecorderContextFrame(
-                    recorder,
-                    (uint8_t *) buffer,
-                    frame_size * sizeof(int16_t),
-                    0
-            )) {
-                success = 0;
-                break;
+
+        int outCount = 0;
+        for (int i = 0; i < samplesRead; i += rateStep) {
+            if (prefixCh == 1 && recCh == 1) {
+                outBuf[outCount++] = readBuf[i];
+            } else if (prefixCh == 1 && recCh == 2) {
+                int16_t s = readBuf[i];
+                outBuf[outCount++] = s;
+                outBuf[outCount++] = s;
+            } else if (prefixCh == 2 && recCh == 1) {
+                int32_t avg = ((int32_t) readBuf[i * 2] + (int32_t) readBuf[i * 2 + 1]) / 2;
+                outBuf[outCount++] = (int16_t) avg;
+            } else {
+                outBuf[outCount++] = readBuf[i * 2];
+                outBuf[outCount++] = readBuf[i * 2 + 1];
             }
-            bufferedSamples = 0;
+        }
+        if (outCount > 0 && !writeAudioRecorderFrame(recorder, (uint8_t *) outBuf, (uint32_t) (outCount * sizeof(int16_t)))) {
+            success = 0;
+            break;
         }
     }
 
-    if (success && bufferedSamples > 0) {
-        memcpy(
-                recorder->pending_frame,
-                buffer,
-                bufferedSamples * sizeof(int16_t)
-        );
-        recorder->pending_samples = bufferedSamples;
-    }
-    free(buffer);
+    free(readBuf);
+    free(outBuf);
     op_free(prefixFile);
     return success;
 }
@@ -1839,27 +1891,29 @@ static int writeAudioRecorderFrame(
         return 0;
     }
 
+    int ch = (recorder->header.channels == 2) ? 2 : 1;
+    int frameShorts = (int) saragram_frame_size_for_rate(recorder->coding_rate) * ch;
     int16_t *samples = (int16_t *) pcmBytes;
     int sampleCount = (int) byteCount / 2;
     int sampleOffset = 0;
 
     while (sampleOffset < sampleCount) {
         if (recorder->pending_samples == 0
-                && sampleCount - sampleOffset >= frame_size) {
+                && sampleCount - sampleOffset >= frameShorts) {
             if (!writeAudioRecorderContextFrame(
                     recorder,
                     (uint8_t *) (samples + sampleOffset),
-                    frame_size * sizeof(int16_t),
+                    frameShorts * sizeof(int16_t),
                     0
             )) {
                 return 0;
             }
-            sampleOffset += frame_size;
+            sampleOffset += frameShorts;
             continue;
         }
 
         int copySamples = MIN(
-                frame_size - recorder->pending_samples,
+                frameShorts - recorder->pending_samples,
                 sampleCount - sampleOffset
         );
         memcpy(
@@ -1870,11 +1924,11 @@ static int writeAudioRecorderFrame(
         recorder->pending_samples += copySamples;
         sampleOffset += copySamples;
 
-        if (recorder->pending_samples == frame_size) {
+        if (recorder->pending_samples == frameShorts) {
             if (!writeAudioRecorderContextFrame(
                     recorder,
                     (uint8_t *) recorder->pending_frame,
-                    frame_size * sizeof(int16_t),
+                    frameShorts * sizeof(int16_t),
                     0
             )) {
                 return 0;

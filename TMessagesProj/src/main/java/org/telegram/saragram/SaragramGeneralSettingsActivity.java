@@ -21,15 +21,20 @@ import java.util.ArrayList;
 public class SaragramGeneralSettingsActivity extends UniversalFragment {
 
     private static final int REQ_PICK_FONT = 7491;
+    private static final int REQ_PICK_DOWNLOAD_DIR = 7495;
 
     private static final int ID_APP_FONT = 1;
     private static final int ID_IMPORT_FONT = 2;
+    private static final int ID_CUSTOM_DOWNLOAD_DIR = 3;
 
     private static final int ID_JALALI_MODE = 10;
     private static final int ID_SHOW_TIME_SECONDS = 11;
     private static final int ID_SHOW_WEEKDAY_DATES = 12;
 
     private static final int ID_SHOW_NAME_HEADER = 20;
+    private static final int ID_SHOW_UNREAD_HEADER = 201;
+    private static final int ID_SHOW_PROXY_PING_HEADER = 202;
+    private static final int ID_SHOW_ACCOUNT_SWITCHER = 203;
     private static final int ID_ALWAYS_SHOW_PROXY_ICON = 21;
     private static final int ID_HIDE_STORIES = 22;
     private static final int ID_HIDE_FAB = 23;
@@ -58,6 +63,14 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     private static final int ID_OPEN_LINKS_EXTERNAL = 50;
     private static final int ID_CLEAN_TRACKING_LINKS = 51;
     private static final int ID_CONFIRM_EXTERNAL_LINKS = 52;
+    private static final int ID_EXACT_COUNTS = 53;
+    private static final int ID_SHOW_QR_GENERATOR = 54;
+
+    private static final int ID_HIDE_MENU_WALLET = 60;
+    private static final int ID_HIDE_MENU_PREMIUM = 61;
+    private static final int ID_HIDE_MENU_CALLS = 62;
+    private static final int ID_HIDE_MENU_CONTACTS = 63;
+    private static final int ID_HIDE_MENU_SAVED = 64;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -106,6 +119,12 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(SaragramStrings.get("sec_header_chatlist")));
         items.add(UItem.asCheck(ID_SHOW_NAME_HEADER, SaragramStrings.get("show_name_in_header"))
                 .setChecked(SaragramConfig.isShowNameInHeader()));
+        items.add(UItem.asCheck(ID_SHOW_UNREAD_HEADER, SaragramStrings.get("show_unread_header"))
+                .setChecked(SaragramConfig.isShowUnreadInHeader()));
+        items.add(UItem.asCheck(ID_SHOW_PROXY_PING_HEADER, SaragramStrings.get("show_proxy_ping_header"))
+                .setChecked(SaragramConfig.isShowProxyPingInHeader()));
+        items.add(UItem.asCheck(ID_SHOW_ACCOUNT_SWITCHER, SaragramStrings.get("show_account_switcher"))
+                .setChecked(SaragramConfig.isShowAccountSwitcherBtn()));
         items.add(UItem.asCheck(ID_ALWAYS_SHOW_PROXY_ICON, SaragramStrings.get("always_show_proxy_icon"))
                 .setChecked(SaragramConfig.isAlwaysShowProxyIcon()));
         items.add(UItem.asCheck(ID_HIDE_STORIES, SaragramStrings.get("hide_stories"))
@@ -151,9 +170,31 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isUnlimitedPhotoZoom()));
         items.add(UItem.asCheck(ID_EXACT_FILE_SIZE, SaragramStrings.get("exact_file_size"))
                 .setChecked(SaragramConfig.isExactFileSize()));
+        items.add(UItem.asCheck(ID_EXACT_COUNTS, SaragramStrings.get("exact_counts"))
+                .setChecked(SaragramConfig.isExactCounts()));
+        items.add(UItem.asCheck(ID_SHOW_QR_GENERATOR, SaragramStrings.get("show_qr_generator"))
+                .setChecked(SaragramConfig.isShowQrGenerator()));
+        String dlDirLabel = SaragramConfig.getCustomDownloadDirLabel();
+        items.add(UItem.asButton(
+                ID_CUSTOM_DOWNLOAD_DIR,
+                SaragramStrings.get("custom_download_dir"),
+                (dlDirLabel == null || dlDirLabel.isEmpty()) ? SaragramStrings.get("custom_download_dir_default") : dlDirLabel
+        ));
         items.add(UItem.asCheck(ID_CONFIRM_EXIT_APP, SaragramStrings.get("confirm_exit_app"))
                 .setChecked(SaragramConfig.isConfirmExitApp()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_general_ui_info")));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_menu_customizer")));
+        items.add(UItem.asCheck(ID_HIDE_MENU_WALLET, SaragramStrings.get("hide_menu_wallet"))
+                .setChecked(SaragramConfig.isHideMenuWallet()));
+        items.add(UItem.asCheck(ID_HIDE_MENU_PREMIUM, SaragramStrings.get("hide_menu_premium"))
+                .setChecked(SaragramConfig.isHideMenuPremium()));
+        items.add(UItem.asCheck(ID_HIDE_MENU_CALLS, SaragramStrings.get("hide_menu_calls"))
+                .setChecked(SaragramConfig.isHideMenuCalls()));
+        items.add(UItem.asCheck(ID_HIDE_MENU_CONTACTS, SaragramStrings.get("hide_menu_contacts"))
+                .setChecked(SaragramConfig.isHideMenuContacts()));
+        items.add(UItem.asCheck(ID_HIDE_MENU_SAVED, SaragramStrings.get("hide_menu_saved"))
+                .setChecked(SaragramConfig.isHideMenuSaved()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_links")));
         items.add(UItem.asCheck(ID_OPEN_LINKS_EXTERNAL, SaragramStrings.get("open_links_external"))
@@ -174,6 +215,9 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_IMPORT_FONT:
                 launchFontFilePicker();
                 return;
+            case ID_CUSTOM_DOWNLOAD_DIR:
+                showDownloadDirOptions();
+                return;
             case ID_JALALI_MODE:
                 showJalaliModeDialog();
                 return;
@@ -188,6 +232,18 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 break;
             case ID_SHOW_NAME_HEADER:
                 SaragramConfig.setShowNameInHeader(!SaragramConfig.isShowNameInHeader());
+                getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
+                break;
+            case ID_SHOW_UNREAD_HEADER:
+                SaragramConfig.setShowUnreadInHeader(!SaragramConfig.isShowUnreadInHeader());
+                getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
+                break;
+            case ID_SHOW_PROXY_PING_HEADER:
+                SaragramConfig.setShowProxyPingInHeader(!SaragramConfig.isShowProxyPingInHeader());
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+                break;
+            case ID_SHOW_ACCOUNT_SWITCHER:
+                SaragramConfig.setShowAccountSwitcherBtn(!SaragramConfig.isShowAccountSwitcherBtn());
                 getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
                 break;
             case ID_ALWAYS_SHOW_PROXY_ICON:
@@ -275,6 +331,28 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 break;
             case ID_CONFIRM_EXTERNAL_LINKS:
                 SaragramConfig.setConfirmExternalLinks(!SaragramConfig.isConfirmExternalLinks());
+                break;
+            case ID_EXACT_COUNTS:
+                SaragramConfig.setExactCounts(!SaragramConfig.isExactCounts());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_SHOW_QR_GENERATOR:
+                SaragramConfig.setShowQrGenerator(!SaragramConfig.isShowQrGenerator());
+                break;
+            case ID_HIDE_MENU_WALLET:
+                SaragramConfig.setHideMenuWallet(!SaragramConfig.isHideMenuWallet());
+                break;
+            case ID_HIDE_MENU_PREMIUM:
+                SaragramConfig.setHideMenuPremium(!SaragramConfig.isHideMenuPremium());
+                break;
+            case ID_HIDE_MENU_CALLS:
+                SaragramConfig.setHideMenuCalls(!SaragramConfig.isHideMenuCalls());
+                break;
+            case ID_HIDE_MENU_CONTACTS:
+                SaragramConfig.setHideMenuContacts(!SaragramConfig.isHideMenuContacts());
+                break;
+            case ID_HIDE_MENU_SAVED:
+                SaragramConfig.setHideMenuSaved(!SaragramConfig.isHideMenuSaved());
                 break;
             default:
                 return;
@@ -371,6 +449,74 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                     ).show();
                 }
             }
+        } else if (requestCode == REQ_PICK_DOWNLOAD_DIR && resultCode == Activity.RESULT_OK && data != null) {
+            Uri treeUri = data.getData();
+            Context context = getParentActivity();
+            if (treeUri != null && context != null) {
+                try {
+                    int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                    if (flags == 0) {
+                        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+                    }
+                    context.getContentResolver().takePersistableUriPermission(treeUri, flags);
+                } catch (Throwable ignore) {
+                }
+                String label = treeUri.getLastPathSegment();
+                if (label == null || label.isEmpty()) {
+                    label = treeUri.toString();
+                }
+                SaragramConfig.setCustomDownloadDir(treeUri.toString(), label);
+                if (listView != null && listView.adapter != null) {
+                    listView.adapter.update(true);
+                }
+                BulletinFactory.of(this).createSimpleBulletin(
+                        org.telegram.messenger.R.raw.contact_check,
+                        SaragramStrings.get("custom_download_dir_saved")
+                ).show();
+            }
+        }
+    }
+
+    private void showDownloadDirOptions() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        String current = SaragramConfig.getCustomDownloadDirUri();
+        if (current == null || current.isEmpty()) {
+            launchDownloadDirPicker();
+            return;
+        }
+        CharSequence[] choices = new CharSequence[]{
+                SaragramStrings.get("custom_download_dir_pick_action"),
+                SaragramStrings.get("custom_download_dir_reset_action")
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(SaragramStrings.get("custom_download_dir"));
+        builder.setItems(choices, (d, which) -> {
+            if (which == 0) {
+                launchDownloadDirPicker();
+            } else {
+                SaragramConfig.setCustomDownloadDir("", "");
+                if (listView != null && listView.adapter != null) {
+                    listView.adapter.update(true);
+                }
+                BulletinFactory.of(this).createSimpleBulletin(
+                        org.telegram.messenger.R.raw.contact_check,
+                        SaragramStrings.get("custom_download_dir_reset")
+                ).show();
+            }
+        });
+        showDialog(builder.create());
+    }
+
+    private void launchDownloadDirPicker() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(intent, REQ_PICK_DOWNLOAD_DIR);
+        } catch (Exception ignore) {
         }
     }
 

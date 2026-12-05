@@ -65,14 +65,18 @@ final class AudioCapture {
     private volatile boolean stopRequested;
     private volatile boolean captureStopped;
 
+    private final int activeSampleRate = org.telegram.saragram.SaragramVoiceQuality.getSampleRate();
+    private final int frameSamples = activeSampleRate / 50;
+    private volatile int activeChannels = 1;
+    private volatile int activeFrameBytes = frameSamples * 2;
+
     // Capture thread.
     private AudioRecord audioRecord;
     private long capturedSamples;
     private long lastProgressMs;
 
     // Encoder thread.
-    private final ByteBuffer frameBuffer = ByteBuffer.allocateDirect(FRAME_BYTES)
-            .order(ByteOrder.nativeOrder());
+    private ByteBuffer frameBuffer;
     private AudioRecorderNative encoder;
     private AudioNoiseSuppressor noiseSuppressor;
     private Exception encoderFailure;
@@ -113,7 +117,6 @@ final class AudioCapture {
     }
 
     void start() {
-        encoderHandler.post(this::startEncoder);
         captureHandler.post(this::startCapture);
     }
 
@@ -130,32 +133,79 @@ final class AudioCapture {
                 stopCapture(null);
                 return;
             }
-            int minimumBufferSize = AudioRecord.getMinBufferSize(
-                    SAMPLE_RATE,
-                    AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT
-            );
-            if (minimumBufferSize <= 0) {
-                minimumBufferSize = FRAME_BYTES * 4;
+            int audioSource = org.telegram.saragram.SaragramConfig.isCleanMicSource()
+                    ? MediaRecorder.AudioSource.MIC
+                    : MediaRecorder.AudioSource.DEFAULT;
+            int resolvedChannels = 1;
+            int minimumBufferSize = -1;
+            int audioRecordBufferSize = frameSamples * 8;
+            if (org.telegram.saragram.SaragramVoiceQuality.shouldTryStereo()) {
+                try {
+                    int stereoMin = AudioRecord.getMinBufferSize(
+                            activeSampleRate,
+                            AudioFormat.CHANNEL_IN_STEREO,
+                            AudioFormat.ENCODING_PCM_16BIT
+                    );
+                    if (stereoMin > 0) {
+                        int stereoBuf = Math.max(stereoMin * 2, frameSamples * 4 * 4);
+                        AudioRecord stereoRec = new AudioRecord(
+                                audioSource,
+                                activeSampleRate,
+                                AudioFormat.CHANNEL_IN_STEREO,
+                                AudioFormat.ENCODING_PCM_16BIT,
+                                stereoBuf
+                        );
+                        if (stereoRec.getState() == AudioRecord.STATE_INITIALIZED) {
+                            audioRecord = stereoRec;
+                            resolvedChannels = 2;
+                            minimumBufferSize = stereoMin;
+                            audioRecordBufferSize = stereoBuf;
+                        } else {
+                            stereoRec.release();
+                        }
+                    }
+                } catch (Throwable ignore) {
+                    if (audioRecord != null) {
+                        try {
+                            audioRecord.release();
+                        } catch (Throwable ignore2) {
+                        }
+                        audioRecord = null;
+                    }
+                }
             }
-            int audioRecordBufferSize = Math.max(minimumBufferSize * 2, FRAME_BYTES * 4);
-            audioRecord = new AudioRecord(
-                    org.telegram.saragram.SaragramConfig.isCleanMicSource()
-                            ? MediaRecorder.AudioSource.MIC
-                            : MediaRecorder.AudioSource.DEFAULT,
-                    SAMPLE_RATE,
-                    AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT,
-                    audioRecordBufferSize
-            );
+            if (audioRecord == null) {
+                resolvedChannels = 1;
+                minimumBufferSize = AudioRecord.getMinBufferSize(
+                        activeSampleRate,
+                        AudioFormat.CHANNEL_IN_MONO,
+                        AudioFormat.ENCODING_PCM_16BIT
+                );
+                if (minimumBufferSize <= 0) {
+                    minimumBufferSize = frameSamples * 2 * 4;
+                }
+                audioRecordBufferSize = Math.max(minimumBufferSize * 2, frameSamples * 2 * 4);
+                audioRecord = new AudioRecord(
+                        audioSource,
+                        activeSampleRate,
+                        AudioFormat.CHANNEL_IN_MONO,
+                        AudioFormat.ENCODING_PCM_16BIT,
+                        audioRecordBufferSize
+                );
+            }
             if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
                 throw new IllegalStateException("Unable to initialize AudioRecord");
             }
+            activeChannels = resolvedChannels;
+            activeFrameBytes = frameSamples * 2 * activeChannels;
+            encoderHandler.post(this::startEncoder);
             audioRecord.startRecording();
             if (audioRecord.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                 throw new IllegalStateException("Unable to start AudioRecord");
             }
-            diagnostics.log("AudioRecord started: minBufferBytes=" + minimumBufferSize
+            diagnostics.log("AudioRecord started: sr=" + activeSampleRate
+                    + ", ch=" + activeChannels
+                    + ", minBufferBytes=" + minimumBufferSize
                     + ", bufferBytes=" + audioRecordBufferSize
                     + ", sessionId=" + audioRecord.getAudioSessionId());
             lastProgressMs = SystemClock.elapsedRealtime();
@@ -180,14 +230,17 @@ final class AudioCapture {
                 throw new IllegalStateException("AudioRecord read failed: " + bytesRead);
             }
             chunk.limit(bytesRead);
-            org.telegram.messenger.VoiceLiveTap.feed(chunk, bytesRead, SAMPLE_RATE, org.telegram.messenger.VoiceLiveTap.SOURCE_V2); // [VOICE-LIVE] live transcript tap (no-op without a sink)
+            if (activeChannels == 1) {
+                org.telegram.messenger.VoiceLiveTap.feed(chunk, bytesRead, activeSampleRate, org.telegram.messenger.VoiceLiveTap.SOURCE_V2); // [VOICE-LIVE] live transcript tap (no-op without a sink)
+            }
             long sum = 0L;
             int sampleCount = bytesRead / 2;
             for (int offset = 0; offset + 1 < bytesRead; offset += 2) {
                 int sample = chunk.getShort(offset);
                 sum += (long) sample * sample;
             }
-            capturedSamples += sampleCount;
+            long perChannelFrames = bytesRead / (2L * activeChannels);
+            capturedSamples += (perChannelFrames * SAMPLE_RATE) / activeSampleRate;
             queuedChunks.incrementAndGet();
             encoderHandler.post(() -> encodeChunk(chunk));
             queued = true;
@@ -231,13 +284,14 @@ final class AudioCapture {
     }
 
     private void startEncoder() {
-        org.telegram.saragram.SaragramVoiceQuality.syncNative();
+        org.telegram.saragram.SaragramVoiceQuality.syncNative(activeChannels);
         org.telegram.saragram.SaragramVoiceChanger.reset();
+        frameBuffer = ByteBuffer.allocateDirect(activeFrameBytes).order(ByteOrder.nativeOrder());
         try {
             long startedAtMs = SystemClock.elapsedRealtime();
             encoder = AudioRecorderNative.create(
                     outputFile,
-                    SAMPLE_RATE,
+                    activeSampleRate,
                     prefixFile,
                     prefixStartMs,
                     prefixEndMs
@@ -245,13 +299,15 @@ final class AudioCapture {
             if (encoder == null) {
                 throw new IllegalStateException("Unable to initialize native Opus recorder");
             }
-            if (noiseSuppression == AudioRecordingSession.NoiseSuppression.RNNOISE) {
+            if (noiseSuppression == AudioRecordingSession.NoiseSuppression.RNNOISE
+                    && activeSampleRate == SAMPLE_RATE
+                    && activeChannels == 1) {
                 noiseSuppressor = AudioNoiseSuppressor.create();
                 if (noiseSuppressor == null) {
                     diagnostics.log("RNNoise unavailable; recording unprocessed PCM");
                 } else {
-                    diagnostics.log("RNNoise started: sampleRate=" + SAMPLE_RATE
-                            + ", captureFrameSamples=" + FRAME_SAMPLES);
+                    diagnostics.log("RNNoise started: sampleRate=" + activeSampleRate
+                            + ", captureFrameSamples=" + frameSamples);
                 }
             }
             long initialFileSize = encoder.flush();
@@ -307,7 +363,7 @@ final class AudioCapture {
             frameBuffer.put(chunk);
             chunk.limit(previousLimit);
             if (!frameBuffer.hasRemaining()) {
-                encodeFrame(FRAME_BYTES);
+                encodeFrame(activeFrameBytes);
                 frameBuffer.clear();
             }
         }
@@ -335,7 +391,7 @@ final class AudioCapture {
             frameBuffer.position(0);
             frameBuffer.limit(byteCount);
         }
-        org.telegram.saragram.SaragramVoiceChanger.processPcm(frameBuffer, byteCount, SAMPLE_RATE);
+        org.telegram.saragram.SaragramVoiceChanger.processPcm(frameBuffer, byteCount, activeSampleRate, activeChannels);
         if (encoder == null || encoder.writeFrame(frameBuffer, byteCount) == 0) {
             throw new IllegalStateException("Native Opus encoding failed");
         }
@@ -346,7 +402,7 @@ final class AudioCapture {
         encodingFinished = true;
         Exception failure = encoderFailure != null ? encoderFailure : captureFailure;
         try {
-            if (failure == null && encoder != null && frameBuffer.position() > 0) {
+            if (failure == null && encoder != null && frameBuffer != null && frameBuffer.position() > 0) {
                 encodeFrame(frameBuffer.position());
                 frameBuffer.clear();
             }
@@ -392,8 +448,8 @@ final class AudioCapture {
     @NonNull
     private ByteBuffer obtainChunk() {
         ByteBuffer chunk = chunkPool.poll();
-        if (chunk == null) {
-            chunk = ByteBuffer.allocateDirect(FRAME_BYTES).order(ByteOrder.nativeOrder());
+        if (chunk == null || chunk.capacity() != activeFrameBytes) {
+            chunk = ByteBuffer.allocateDirect(activeFrameBytes).order(ByteOrder.nativeOrder());
         }
         chunk.clear();
         return chunk;

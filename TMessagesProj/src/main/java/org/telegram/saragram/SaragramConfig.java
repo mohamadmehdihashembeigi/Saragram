@@ -32,6 +32,14 @@ public final class SaragramConfig {
     public static final int DOUBLE_TAP_SAVE = 4;
     public static final int DOUBLE_TAP_NONE = 5;
 
+    public static final int VOICE_CH_AUTO = 0;
+    public static final int VOICE_CH_STEREO = 1;
+    public static final int VOICE_CH_MONO = 2;
+
+    public static final int VOICE_OUT_AUTO = 0;
+    public static final int VOICE_OUT_SPEAKER = 1;
+    public static final int VOICE_OUT_EARPIECE = 2;
+
     private static final String KEY_JALALI_MODE = "jalali_mode";
     private static final String KEY_FIX_WRONG_TODAY = "fix_wrong_today";
     private static final String KEY_QUICK_MSG_ACTIONS = "quick_msg_actions";
@@ -133,6 +141,55 @@ public final class SaragramConfig {
     private static final String KEY_DISABLE_BIG_EMOJIS = "disable_big_emojis";
     private static final String KEY_HIDE_SIMILAR_CHANNELS = "hide_similar_channels";
     private static final String KEY_DISABLE_VIDEO_GIF_AUTOPLAY = "disable_video_gif_autoplay";
+
+    // Phase 7 audio stereo/sample rate, progress %, privacy/ghost/anti-delete, accessibility & 19 pro features
+    private static final String KEY_VOICE_CHANNEL_MODE = "voice_channel_mode";
+    private static final String KEY_VOICE_SAMPLE_RATE = "voice_sample_rate";
+    private static final String KEY_VOICE_VOLUME_BOOST = "voice_volume_boost";
+    private static final String KEY_VOICE_OUTPUT_MODE = "voice_output_mode";
+    private static final String KEY_SHOW_PROGRESS_PERCENT = "show_progress_percent";
+
+    private static final String KEY_HIDE_CHAT_APPEARANCE = "hide_chat_appearance";
+    private static final String KEY_EXACT_COUNTS = "exact_counts";
+    private static final String KEY_HIDE_SEND_AS_BTN = "hide_send_as_btn";
+    private static final String KEY_HIDE_AI_EDITOR_BTN = "hide_ai_editor_btn";
+    private static final String KEY_HIDE_RICH_EDITOR_BTN = "hide_rich_editor_btn";
+    private static final String KEY_HIDE_PINNED_MSG = "hide_pinned_msg";
+    private static final String KEY_CUSTOM_DOWNLOAD_URI = "custom_download_uri";
+    private static final String KEY_CUSTOM_DOWNLOAD_LABEL = "custom_download_label";
+    private static final String KEY_SHOW_ACCOUNT_SWITCHER = "show_account_switcher";
+
+    private static final String KEY_GHOST_DONT_READ = "ghost_dont_read";
+    private static final String KEY_GHOST_DONT_TYPE = "ghost_dont_type";
+    private static final String KEY_GHOST_STAY_OFFLINE = "ghost_stay_offline";
+    private static final String KEY_GHOST_READ_ON_SEND = "ghost_read_on_send";
+    private static final String KEY_ANTI_DELETE_ENABLED = "anti_delete_enabled";
+    private static final String KEY_SAVE_EDIT_HISTORY = "save_edit_history";
+    private static final String KEY_HIDE_PROXY_SPONSOR = "hide_proxy_sponsor";
+    private static final String KEY_DISABLE_ADS = "disable_ads";
+
+    private static final String KEY_AUTO_SPLIT_LONG_MSGS = "auto_split_long_msgs";
+    private static final String KEY_SHOW_OUTGOING_TRANSLATE = "show_outgoing_translate";
+    private static final String KEY_OUTGOING_TRANSLATE_TARGET = "outgoing_translate_target";
+    private static final String KEY_ENABLE_INLINE_CALC = "enable_inline_calc";
+    private static final String KEY_SHOW_TEXT_TOOLS = "show_text_tools";
+    private static final String KEY_SHOW_BOOKMARKS = "show_bookmarks";
+    private static final String KEY_DISABLE_SEARCH_HISTORY = "disable_search_history";
+    private static final String KEY_HIDE_MENU_WALLET = "hide_menu_wallet";
+    private static final String KEY_HIDE_MENU_PREMIUM = "hide_menu_premium";
+    private static final String KEY_HIDE_MENU_CALLS = "hide_menu_calls";
+    private static final String KEY_HIDE_MENU_CONTACTS = "hide_menu_contacts";
+    private static final String KEY_HIDE_MENU_SAVED = "hide_menu_saved";
+    private static final String KEY_HIDE_MENU_ARCHIVED = "hide_menu_archived";
+    private static final String KEY_HIDE_MENU_STORIES = "hide_menu_stories";
+    private static final String KEY_LOCAL_CHAT_LOCK = "local_chat_lock";
+    private static final String KEY_STRIP_PHOTO_EXIF = "strip_photo_exif";
+    private static final String KEY_HIDE_VISUAL_REACTIONS = "hide_visual_reactions";
+    private static final String KEY_READING_POS_MEMORY = "reading_pos_memory";
+    private static final String KEY_SHOW_QR_GENERATOR = "show_qr_generator";
+    private static final String KEY_DISABLE_CLOUD_DRAFTS = "disable_cloud_drafts";
+    private static final String KEY_SHOW_UNREAD_HEADER = "show_unread_header";
+    private static final String KEY_SHOW_PROXY_PING_HEADER = "show_proxy_ping_header";
 
     private static volatile SharedPreferences prefs;
 
@@ -1306,6 +1363,552 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putBoolean(KEY_DISABLE_VIDEO_GIF_AUTOPLAY, value).apply();
+        }
+    }
+
+    // --- Phase 7 Audio & Playback ---
+
+    public static int getVoiceChannelMode() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_VOICE_CHANNEL_MODE, VOICE_CH_AUTO) : VOICE_CH_AUTO;
+    }
+
+    public static void setVoiceChannelMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_VOICE_CHANNEL_MODE, mode).apply();
+        }
+    }
+
+    public static int getVoiceSampleRate() {
+        SharedPreferences p = getPrefs();
+        int sr = p != null ? p.getInt(KEY_VOICE_SAMPLE_RATE, 48000) : 48000;
+        if (sr != 16000 && sr != 24000 && sr != 48000) {
+            return 48000;
+        }
+        return sr;
+    }
+
+    public static void setVoiceSampleRate(int sampleRate) {
+        if (sampleRate != 16000 && sampleRate != 24000 && sampleRate != 48000) {
+            sampleRate = 48000;
+        }
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_VOICE_SAMPLE_RATE, sampleRate).apply();
+        }
+    }
+
+    public static boolean isVoiceVolumeBoost() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_VOICE_VOLUME_BOOST, false);
+    }
+
+    public static void setVoiceVolumeBoost(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_VOICE_VOLUME_BOOST, value).apply();
+        }
+    }
+
+    public static int getVoiceOutputMode() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_VOICE_OUTPUT_MODE, VOICE_OUT_AUTO) : VOICE_OUT_AUTO;
+    }
+
+    public static void setVoiceOutputMode(int mode) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_VOICE_OUTPUT_MODE, mode).apply();
+        }
+    }
+
+    public static boolean isShowProgressPercent() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_SHOW_PROGRESS_PERCENT, true);
+    }
+
+    public static void setShowProgressPercent(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_PROGRESS_PERCENT, value).apply();
+        }
+        bumpAccessibilityVersion();
+    }
+
+    // --- Phase 7 Accessibility, Composer & Custom Folder (all default OFF) ---
+
+    public static boolean isHideChatAppearance() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_CHAT_APPEARANCE, false);
+    }
+
+    public static void setHideChatAppearance(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_CHAT_APPEARANCE, value).apply();
+        }
+        bumpAccessibilityVersion();
+    }
+
+    public static boolean isExactCounts() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_EXACT_COUNTS, false);
+    }
+
+    public static void setExactCounts(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_EXACT_COUNTS, value).apply();
+        }
+        bumpAccessibilityVersion();
+    }
+
+    public static boolean isHideSendAsButton() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_SEND_AS_BTN, false);
+    }
+
+    public static void setHideSendAsButton(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_SEND_AS_BTN, value).apply();
+        }
+    }
+
+    public static boolean isHideAiEditorButton() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_AI_EDITOR_BTN, false);
+    }
+
+    public static void setHideAiEditorButton(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_AI_EDITOR_BTN, value).apply();
+        }
+    }
+
+    public static boolean isHideRichEditorButton() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_RICH_EDITOR_BTN, false);
+    }
+
+    public static void setHideRichEditorButton(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_RICH_EDITOR_BTN, value).apply();
+        }
+    }
+
+    public static boolean isHidePinnedMessage() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_PINNED_MSG, false);
+    }
+
+    public static void setHidePinnedMessage(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_PINNED_MSG, value).apply();
+        }
+    }
+
+    public static String getCustomDownloadDirUri() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getString(KEY_CUSTOM_DOWNLOAD_URI, "") : "";
+    }
+
+    public static String getCustomDownloadDirLabel() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getString(KEY_CUSTOM_DOWNLOAD_LABEL, "") : "";
+    }
+
+    public static void setCustomDownloadDir(String uri, String label) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit()
+                    .putString(KEY_CUSTOM_DOWNLOAD_URI, uri == null ? "" : uri)
+                    .putString(KEY_CUSTOM_DOWNLOAD_LABEL, label == null ? "" : label)
+                    .apply();
+        }
+    }
+
+    public static boolean isShowAccountSwitcherBtn() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_ACCOUNT_SWITCHER, false);
+    }
+
+    public static void setShowAccountSwitcherBtn(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_ACCOUNT_SWITCHER, value).apply();
+        }
+    }
+
+    // --- Phase 7 Ghost Mode, Anti-Delete, Edit History, Sponsor & Ads (ALL default OFF) ---
+
+    public static boolean isGhostDontRead() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_GHOST_DONT_READ, false);
+    }
+
+    public static void setGhostDontRead(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_GHOST_DONT_READ, value).apply();
+        }
+    }
+
+    public static boolean isGhostDontType() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_GHOST_DONT_TYPE, false);
+    }
+
+    public static void setGhostDontType(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_GHOST_DONT_TYPE, value).apply();
+        }
+    }
+
+    public static boolean isGhostStayOffline() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_GHOST_STAY_OFFLINE, false);
+    }
+
+    public static void setGhostStayOffline(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_GHOST_STAY_OFFLINE, value).apply();
+        }
+    }
+
+    public static boolean isGhostReadOnSend() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_GHOST_READ_ON_SEND, true);
+    }
+
+    public static void setGhostReadOnSend(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_GHOST_READ_ON_SEND, value).apply();
+        }
+    }
+
+    public static boolean isAnyGhostActive() {
+        return isGhostDontRead() || isGhostDontType() || isGhostStayOffline();
+    }
+
+    public static boolean isAntiDeleteEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ANTI_DELETE_ENABLED, false);
+    }
+
+    public static void setAntiDeleteEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ANTI_DELETE_ENABLED, value).apply();
+        }
+    }
+
+    public static boolean isSaveEditHistoryEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SAVE_EDIT_HISTORY, false);
+    }
+
+    public static void setSaveEditHistoryEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SAVE_EDIT_HISTORY, value).apply();
+        }
+    }
+
+    public static boolean isHideProxySponsor() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_PROXY_SPONSOR, false);
+    }
+
+    public static void setHideProxySponsor(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_PROXY_SPONSOR, value).apply();
+        }
+    }
+
+    public static boolean isDisableAds() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_ADS, false);
+    }
+
+    public static void setDisableAds(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_ADS, value).apply();
+        }
+    }
+
+    // --- Phase 7 Pro Tools (ALL default OFF) ---
+
+    public static boolean isAutoSplitLongMessages() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_AUTO_SPLIT_LONG_MSGS, false);
+    }
+
+    public static void setAutoSplitLongMessages(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_AUTO_SPLIT_LONG_MSGS, value).apply();
+        }
+    }
+
+    public static boolean isShowOutgoingTranslate() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_OUTGOING_TRANSLATE, false);
+    }
+
+    public static void setShowOutgoingTranslate(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_OUTGOING_TRANSLATE, value).apply();
+        }
+    }
+
+    public static String getOutgoingTranslateTarget() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getString(KEY_OUTGOING_TRANSLATE_TARGET, "en") : "en";
+    }
+
+    public static void setOutgoingTranslateTarget(String lang) {
+        SharedPreferences p = getPrefs();
+        if (p != null && lang != null && !lang.isEmpty()) {
+            p.edit().putString(KEY_OUTGOING_TRANSLATE_TARGET, lang).apply();
+        }
+    }
+
+    public static boolean isEnableInlineCalculator() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ENABLE_INLINE_CALC, false);
+    }
+
+    public static void setEnableInlineCalculator(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ENABLE_INLINE_CALC, value).apply();
+        }
+    }
+
+    public static boolean isShowTextTools() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_TEXT_TOOLS, false);
+    }
+
+    public static void setShowTextTools(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_TEXT_TOOLS, value).apply();
+        }
+    }
+
+    public static boolean isShowBookmarksFeature() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_BOOKMARKS, false);
+    }
+
+    public static void setShowBookmarksFeature(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_BOOKMARKS, value).apply();
+        }
+    }
+
+    public static boolean isDisableSaveSearchHistory() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_SEARCH_HISTORY, false);
+    }
+
+    public static void setDisableSaveSearchHistory(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_SEARCH_HISTORY, value).apply();
+        }
+    }
+
+    public static boolean isHideMenuWallet() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_MENU_WALLET, false);
+    }
+
+    public static void setHideMenuWallet(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_MENU_WALLET, value).apply();
+        }
+    }
+
+    public static boolean isHideMenuPremium() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_MENU_PREMIUM, false);
+    }
+
+    public static void setHideMenuPremium(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_MENU_PREMIUM, value).apply();
+        }
+    }
+
+    public static boolean isHideMenuCalls() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_MENU_CALLS, false);
+    }
+
+    public static void setHideMenuCalls(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_MENU_CALLS, value).apply();
+        }
+    }
+
+    public static boolean isHideMenuContacts() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_MENU_CONTACTS, false);
+    }
+
+    public static void setHideMenuContacts(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_MENU_CONTACTS, value).apply();
+        }
+    }
+
+    public static boolean isHideMenuSaved() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_MENU_SAVED, false);
+    }
+
+    public static void setHideMenuSaved(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_MENU_SAVED, value).apply();
+        }
+    }
+
+    public static boolean isHideMenuArchived() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_MENU_ARCHIVED, false);
+    }
+
+    public static void setHideMenuArchived(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_MENU_ARCHIVED, value).apply();
+        }
+    }
+
+    public static boolean isHideMenuStories() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_MENU_STORIES, false);
+    }
+
+    public static void setHideMenuStories(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_MENU_STORIES, value).apply();
+        }
+    }
+
+    public static boolean isLocalChatLockEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_LOCAL_CHAT_LOCK, false);
+    }
+
+    public static void setLocalChatLockEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_LOCAL_CHAT_LOCK, value).apply();
+        }
+    }
+
+    public static boolean isStripPhotoExif() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_STRIP_PHOTO_EXIF, false);
+    }
+
+    public static void setStripPhotoExif(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_STRIP_PHOTO_EXIF, value).apply();
+        }
+    }
+
+    public static boolean isHideVisualReactions() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_HIDE_VISUAL_REACTIONS, false);
+    }
+
+    public static void setHideVisualReactions(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_HIDE_VISUAL_REACTIONS, value).apply();
+        }
+    }
+
+    public static boolean isEnableReadingPositionMemory() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_READING_POS_MEMORY, false);
+    }
+
+    public static void setEnableReadingPositionMemory(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_READING_POS_MEMORY, value).apply();
+        }
+    }
+
+    public static boolean isShowQrGenerator() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_QR_GENERATOR, false);
+    }
+
+    public static void setShowQrGenerator(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_QR_GENERATOR, value).apply();
+        }
+    }
+
+    public static boolean isDisableCloudDrafts() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_DISABLE_CLOUD_DRAFTS, false);
+    }
+
+    public static void setDisableCloudDrafts(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_DISABLE_CLOUD_DRAFTS, value).apply();
+        }
+    }
+
+    public static boolean isShowUnreadInHeader() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_UNREAD_HEADER, false);
+    }
+
+    public static void setShowUnreadInHeader(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_UNREAD_HEADER, value).apply();
+        }
+    }
+
+    public static boolean isShowProxyPingInHeader() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SHOW_PROXY_PING_HEADER, false);
+    }
+
+    public static void setShowProxyPingInHeader(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SHOW_PROXY_PING_HEADER, value).apply();
         }
     }
 }

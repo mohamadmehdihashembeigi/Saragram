@@ -4493,6 +4493,40 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             user = null;
         }
 
+        if (peer != 0 && org.telegram.saragram.SaragramConfig.isGhostDontRead() && org.telegram.saragram.SaragramConfig.isGhostReadOnSend()) {
+            org.telegram.saragram.SaragramGhostManager.allowExplicitReadBriefly();
+        }
+        if (path != null && org.telegram.saragram.SaragramConfig.isStripPhotoExif()) {
+            org.telegram.saragram.SaragramExifCleaner.stripIfEnabled(path);
+        }
+        if (message != null && photo == null && document == null && location == null) {
+            if (org.telegram.saragram.SaragramConfig.isEnableInlineCalculator() && message.trim().startsWith("=")) {
+                String calcVal = org.telegram.saragram.SaragramTextTools.evaluateInlineCalc(message);
+                if (calcVal != null) {
+                    message = calcVal;
+                    sendMessageParams.message = calcVal;
+                }
+            }
+            if (org.telegram.saragram.SaragramConfig.isAutoSplitLongMessages() && message.length() > 4096) {
+                java.util.List<String> parts = org.telegram.saragram.SaragramTextTools.splitMessage(message, 4000);
+                if (parts.size() > 1) {
+                    for (int idx = 0; idx < parts.size(); idx++) {
+                        SendMessageParams chunkParams = SendMessageParams.of(parts.get(idx), peer);
+                        chunkParams.notify = notify;
+                        chunkParams.scheduleDate = scheduleDate;
+                        chunkParams.scheduleRepeatPeriod = scheduleRepeatPeriod;
+                        chunkParams.replyToTopMsg = replyToTopMsg;
+                        if (idx == 0) {
+                            chunkParams.replyToMsg = replyToMsg;
+                            chunkParams.replyQuote = replyQuote;
+                        }
+                        sendMessage(chunkParams);
+                    }
+                    return;
+                }
+            }
+        }
+
         if (user != null && user.phone == null) {
             return;
         }

@@ -62,6 +62,13 @@ public final class SaragramMessageDetailsHelper {
         if (dcId > 0) {
             appendLine(sb, SaragramStrings.get("msg_details_dc"), "DC" + dcId);
         }
+        if (SaragramAntiDeleteManager.isDeleted(msg.currentAccount, dialogId, msg.getId())) {
+            appendLine(sb, SaragramStrings.get("msg_details_status"), SaragramStrings.get("msg_deleted_tag"));
+        }
+        String editHistory = SaragramAntiDeleteManager.formatEditHistoryText(msg.currentAccount, dialogId, msg.getId(), msg.messageOwner.message);
+        if (!TextUtils.isEmpty(editHistory)) {
+            sb.append("\n\n").append(SaragramStrings.get("edit_history_title")).append(":\n").append(editHistory);
+        }
 
         final String details = sb.toString().trim();
         AlertDialog.Builder builder = new AlertDialog.Builder(context);

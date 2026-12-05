@@ -1309,6 +1309,9 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SARAGRAM_GOOGLE_TRANSLATE = 205;
     public final static int OPTION_SARAGRAM_USER_MESSAGES = 206;
     public final static int OPTION_SARAGRAM_SAVE_VOICE = 207;
+    public final static int OPTION_SARAGRAM_BOOKMARK = 208;
+    public final static int OPTION_SARAGRAM_MSG_QR = 209;
+    public final static int OPTION_SARAGRAM_EDIT_HISTORY = 210;
 
     private boolean saragramForwardNoQuote;
     private boolean saragramPendingForwardNoQuote;
@@ -1753,7 +1756,39 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_delete_my_msgs = 78;
     private final static int chat_menu_jump_msg_id = 79;
     private final static int chat_menu_mention_all = 80;
+    private final static int chat_menu_translate_draft = 81;
+    private final static int chat_menu_text_tools = 82;
+    private final static int chat_menu_chat_lock = 83;
+    private final static int chat_menu_back_read_pos = 84;
     private ActionBarMenuItem.Item saragramVoiceChangerItem;
+    private int saragramSavedReadPosId = 0;
+
+    private void saragramCaptureReadingPos() {
+        if (!org.telegram.saragram.SaragramConfig.isEnableReadingPositionMemory() || chatListView == null) {
+            return;
+        }
+        int childCount = chatListView.getChildCount();
+        for (int i = childCount - 1; i >= 0; i--) {
+            View child = chatListView.getChildAt(i);
+            if (child instanceof ChatMessageCell) {
+                MessageObject mo = ((ChatMessageCell) child).getMessageObject();
+                if (mo != null && mo.getId() > 0) {
+                    saragramSavedReadPosId = mo.getId();
+                    return;
+                }
+            }
+        }
+    }
+
+    private String saragramBuildChatTitle() {
+        if (currentChat != null && !TextUtils.isEmpty(currentChat.title)) {
+            return currentChat.title;
+        }
+        if (currentUser != null) {
+            return UserObject.getUserName(currentUser);
+        }
+        return "";
+    }
 
     private static boolean isSaragramHiddenJoinLeave(TLRPC.MessageAction action) {
         return org.telegram.saragram.SaragramConfig.isHideJoinLeaveMessages()
@@ -4197,6 +4232,18 @@ public class ChatActivity extends BaseFragment implements
                     saragramShowJumpToMessageIdDialog();
                 } else if (id == chat_menu_mention_all) {
                     org.telegram.saragram.SaragramMentionAllHelper.insertMentionAll(ChatActivity.this, currentAccount, currentChat, chatInfo, chatActivityEnterView);
+                } else if (id == chat_menu_translate_draft) {
+                    org.telegram.saragram.SaragramTranslator.translateComposerText(getParentActivity(), ChatActivity.this, chatActivityEnterView);
+                } else if (id == chat_menu_text_tools) {
+                    org.telegram.saragram.SaragramTextTools.showToolsDialog(getParentActivity(), ChatActivity.this, chatActivityEnterView);
+                } else if (id == chat_menu_chat_lock) {
+                    org.telegram.saragram.SaragramChatLockManager.toggleLockForChat(getParentActivity(), ChatActivity.this, dialog_id);
+                } else if (id == chat_menu_back_read_pos) {
+                    if (saragramSavedReadPosId > 0) {
+                        scrollToMessageId(saragramSavedReadPosId, 0, false, 0, true, 0);
+                    } else {
+                        BulletinFactory.of(ChatActivity.this).createErrorBulletin(org.telegram.saragram.SaragramStrings.get("read_pos_none")).show();
+                    }
                 } else if (id == translate) {
                     getMessagesController().getTranslateController().setHideTranslateDialog(getDialogId(), false, true);
                     if (!getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId(), true)) {
@@ -4617,6 +4664,23 @@ public class ChatActivity extends BaseFragment implements
                     && ChatObject.canWriteToChat(currentChat)
                     && currentEncryptedChat == null) {
                 headerItem.lazilyAddSubItem(chat_menu_mention_all, R.drawable.msg_mention, org.telegram.saragram.SaragramStrings.get("mention_all_action"));
+            }
+            if (org.telegram.saragram.SaragramConfig.isShowOutgoingTranslate()
+                    && (currentChat == null || ChatObject.canWriteToChat(currentChat))) {
+                headerItem.lazilyAddSubItem(chat_menu_translate_draft, R.drawable.msg_translate, org.telegram.saragram.SaragramStrings.get("outgoing_translate_action"));
+            }
+            if (org.telegram.saragram.SaragramConfig.isShowTextTools()
+                    && (currentChat == null || ChatObject.canWriteToChat(currentChat))) {
+                headerItem.lazilyAddSubItem(chat_menu_text_tools, R.drawable.msg_edit, org.telegram.saragram.SaragramStrings.get("text_tools_title"));
+            }
+            if (org.telegram.saragram.SaragramConfig.isEnableReadingPositionMemory() && currentEncryptedChat == null) {
+                headerItem.lazilyAddSubItem(chat_menu_back_read_pos, R.drawable.msg_home, org.telegram.saragram.SaragramStrings.get("read_pos_back_action"));
+            }
+            if (org.telegram.saragram.SaragramConfig.isLocalChatLockEnabled() && dialog_id != 0) {
+                String lockLabel = org.telegram.saragram.SaragramChatLockManager.isDialogLocked(dialog_id)
+                        ? org.telegram.saragram.SaragramStrings.get("chat_lock_unlock_action")
+                        : org.telegram.saragram.SaragramStrings.get("chat_lock_lock_action");
+                headerItem.lazilyAddSubItem(chat_menu_chat_lock, R.drawable.msg_secret, lockLabel);
             }
             if (org.telegram.saragram.SaragramConfig.isShowVoiceChangerInMenu()
                     && (currentChat == null || ChatObject.canWriteToChat(currentChat))) {
@@ -16714,6 +16778,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public void scrollToLastMessage(boolean skipSponsored, boolean top, Runnable inCaseLoading) {
+        saragramCaptureReadingPos();
         if (chatListView.isFastScrollAnimationRunning()) {
             return;
         }
@@ -30009,7 +30074,10 @@ public class ChatActivity extends BaseFragment implements
         int pinned_msg_id;
         boolean changed = false;
         MessageObject pinnedMessageObject;
-        if (isThreadChat() && threadMessageVisible) {
+        if (org.telegram.saragram.SaragramConfig.isHidePinnedMessage()) {
+            pinnedMessageObject = null;
+            pinned_msg_id = 0;
+        } else if (isThreadChat() && threadMessageVisible) {
             pinnedMessageObject = null;
             pinned_msg_id = 0;
         } else if (isThreadChat() && !isTopic) {
@@ -31489,6 +31557,24 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (dialog_id != 0 && org.telegram.saragram.SaragramChatLockManager.needsUnlockPrompt(dialog_id) && getParentActivity() != null) {
+            if (fragmentView != null) {
+                fragmentView.setVisibility(View.INVISIBLE);
+            }
+            org.telegram.saragram.SaragramChatLockManager.promptUnlock(
+                    getParentActivity(),
+                    this,
+                    dialog_id,
+                    () -> {
+                        if (fragmentView != null) {
+                            fragmentView.setVisibility(View.VISIBLE);
+                        }
+                    },
+                    () -> finishFragment()
+            );
+        } else if (fragmentView != null && fragmentView.getVisibility() == View.INVISIBLE) {
+            fragmentView.setVisibility(View.VISIBLE);
+        }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -35254,6 +35340,50 @@ public class ChatActivity extends BaseFragment implements
             case OPTION_SARAGRAM_SAVE_VOICE: {
                 if (selectedObject != null && (selectedObject.isVoice() || selectedObject.isRoundVideo())) {
                     org.telegram.saragram.SaragramMediaSaver.saveVoiceOrRoundVideo(getParentActivity(), this, currentAccount, selectedObject);
+                }
+                break;
+            }
+            case OPTION_SARAGRAM_BOOKMARK: {
+                if (selectedObject != null && selectedObject.getId() > 0) {
+                    String snippet = !TextUtils.isEmpty(selectedObject.messageText)
+                            ? selectedObject.messageText.toString()
+                            : (!TextUtils.isEmpty(selectedObject.caption) ? selectedObject.caption.toString() : "");
+                    boolean added = org.telegram.saragram.SaragramBookmarksManager.toggle(dialog_id, selectedObject.getId(), saragramBuildChatTitle(), snippet);
+                    String msg = org.telegram.saragram.SaragramStrings.get(added ? "bookmark_added" : "bookmark_removed");
+                    BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, msg).show();
+                    org.telegram.saragram.SaragramAccessibility.announce(msg);
+                }
+                break;
+            }
+            case OPTION_SARAGRAM_MSG_QR: {
+                if (selectedObject != null) {
+                    String qrPayload = null;
+                    if (currentChat != null && ChatObject.isChannel(currentChat)) {
+                        String uname = ChatObject.getPublicUsername(currentChat);
+                        if (!TextUtils.isEmpty(uname)) {
+                            qrPayload = "https://t.me/" + uname + "/" + selectedObject.getId();
+                        } else {
+                            qrPayload = "https://t.me/c/" + currentChat.id + "/" + selectedObject.getId();
+                        }
+                    }
+                    if (TextUtils.isEmpty(qrPayload)) {
+                        CharSequence txt = !TextUtils.isEmpty(selectedObject.messageText) ? selectedObject.messageText : selectedObject.caption;
+                        qrPayload = !TextUtils.isEmpty(txt) ? txt.toString() : ("#" + selectedObject.getId());
+                    }
+                    org.telegram.saragram.SaragramQrGenerator.showQrDialog(getParentActivity(), this, saragramBuildChatTitle(), qrPayload);
+                }
+                break;
+            }
+            case OPTION_SARAGRAM_EDIT_HISTORY: {
+                if (selectedObject != null && selectedObject.messageOwner != null) {
+                    org.telegram.saragram.SaragramAntiDeleteManager.showEditHistoryDialog(
+                            getParentActivity(),
+                            this,
+                            currentAccount,
+                            selectedObject.getDialogId(),
+                            selectedObject.getId(),
+                            selectedObject.messageOwner.message
+                    );
                 }
                 break;
             }
@@ -48042,6 +48172,24 @@ public class ChatActivity extends BaseFragment implements
                     items.add(org.telegram.saragram.SaragramStrings.get("save_voice_action"));
                     options.add(OPTION_SARAGRAM_SAVE_VOICE);
                     icons.add(R.drawable.msg_download);
+                }
+                if (org.telegram.saragram.SaragramConfig.isShowBookmarksFeature()
+                        && selectedObject != null
+                        && selectedObject.getId() > 0) {
+                    boolean bm = org.telegram.saragram.SaragramBookmarksManager.isBookmarked(dialog_id, selectedObject.getId());
+                    items.add(org.telegram.saragram.SaragramStrings.get(bm ? "bookmark_remove_action" : "bookmark_add_action"));
+                    options.add(OPTION_SARAGRAM_BOOKMARK);
+                    icons.add(R.drawable.outline_saved_24);
+                }
+                if (org.telegram.saragram.SaragramConfig.isShowQrGenerator() && selectedObject != null) {
+                    items.add(org.telegram.saragram.SaragramStrings.get("qr_gen_action"));
+                    options.add(OPTION_SARAGRAM_MSG_QR);
+                    icons.add(R.drawable.msg_qrcode);
+                }
+                if (selectedObject != null && org.telegram.saragram.SaragramAntiDeleteManager.hasEditHistory(currentAccount, selectedObject.getDialogId(), selectedObject.getId())) {
+                    items.add(org.telegram.saragram.SaragramStrings.get("edit_history_title"));
+                    options.add(OPTION_SARAGRAM_EDIT_HISTORY);
+                    icons.add(R.drawable.msg_info);
                 }
                 if (allowUnpin) {
                     items.add(LocaleController.getString(R.string.UnpinMessage));

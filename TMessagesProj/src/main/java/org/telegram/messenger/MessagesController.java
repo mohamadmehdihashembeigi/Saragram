@@ -2001,7 +2001,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         continue;
                     }
                 }
-                if (promoDialogId != 0 && promoDialogId == d.id) {
+                if (!org.telegram.saragram.SaragramConfig.isHideProxySponsor() && promoDialogId != 0 && promoDialogId == d.id) {
                     promoDialog = d;
                 }
                 if (d.last_message_date == 0) {
@@ -8921,6 +8921,11 @@ public class MessagesController extends BaseController implements NotificationCe
     private long lastCheckPromoInfoTime;
 
     private void checkPromoInfoInternal(boolean reset) {
+        if (org.telegram.saragram.SaragramConfig.isHideProxySponsor()) {
+            promoDialog = null;
+            promoDialogId = 0;
+            return;
+        }
         if (reset && checkingPromoInfo) {
             checkingPromoInfo = false;
         }
@@ -11573,7 +11578,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         continue;
                     }
                 }
-                if (promoDialogId != 0 && promoDialogId == d.id) {
+                if (!org.telegram.saragram.SaragramConfig.isHideProxySponsor() && promoDialogId != 0 && promoDialogId == d.id) {
                     promoDialog = d;
                 }
                 if (d.last_message_date == 0) {
@@ -12778,6 +12783,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {
+        if (org.telegram.saragram.SaragramConfig.isGhostDontRead() && !org.telegram.saragram.SaragramGhostManager.isExplicitReadAllowed()) {
+            return;
+        }
         boolean createReadTask;
 
         if (threadId != 0) {
@@ -16974,15 +16982,20 @@ public class MessagesController extends BaseController implements NotificationCe
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteMessages) {
                 TL_update.TL_updateDeleteMessages update = (TL_update.TL_updateDeleteMessages) baseUpdate;
-                if (deletedMessages == null) {
-                    deletedMessages = new LongSparseArray<>();
+                if (org.telegram.saragram.SaragramConfig.isAntiDeleteEnabled()) {
+                    org.telegram.saragram.SaragramAntiDeleteManager.markDeleted(currentAccount, 0L, update.messages);
+                    AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_ALL));
+                } else {
+                    if (deletedMessages == null) {
+                        deletedMessages = new LongSparseArray<>();
+                    }
+                    ArrayList<Integer> arrayList = deletedMessages.get(0);
+                    if (arrayList == null) {
+                        arrayList = new ArrayList<>();
+                        deletedMessages.put(0, arrayList);
+                    }
+                    arrayList.addAll(update.messages);
                 }
-                ArrayList<Integer> arrayList = deletedMessages.get(0);
-                if (arrayList == null) {
-                    arrayList = new ArrayList<>();
-                    deletedMessages.put(0, arrayList);
-                }
-                arrayList.addAll(update.messages);
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteQuickReplyMessages) {
                 TL_update.TL_updateDeleteQuickReplyMessages update = (TL_update.TL_updateDeleteQuickReplyMessages) baseUpdate;
                 if (deletedQuickReplyMessages == null) {
@@ -17504,16 +17517,21 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.d(baseUpdate + " channelId = " + update.channel_id);
                 }
-                if (deletedMessages == null) {
-                    deletedMessages = new LongSparseArray<>();
-                }
                 long dialogId = -update.channel_id;
-                ArrayList<Integer> arrayList = deletedMessages.get(dialogId);
-                if (arrayList == null) {
-                    arrayList = new ArrayList<>();
-                    deletedMessages.put(dialogId, arrayList);
+                if (org.telegram.saragram.SaragramConfig.isAntiDeleteEnabled()) {
+                    org.telegram.saragram.SaragramAntiDeleteManager.markDeleted(currentAccount, dialogId, update.messages);
+                    AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_ALL));
+                } else {
+                    if (deletedMessages == null) {
+                        deletedMessages = new LongSparseArray<>();
+                    }
+                    ArrayList<Integer> arrayList = deletedMessages.get(dialogId);
+                    if (arrayList == null) {
+                        arrayList = new ArrayList<>();
+                        deletedMessages.put(dialogId, arrayList);
+                    }
+                    arrayList.addAll(update.messages);
                 }
-                arrayList.addAll(update.messages);
             } else if (baseUpdate instanceof TL_update.TL_updateChannel) {
                 if (BuildVars.LOGS_ENABLED) {
                     TL_update.TL_updateChannel update = (TL_update.TL_updateChannel) baseUpdate;
@@ -17592,6 +17610,16 @@ public class MessagesController extends BaseController implements NotificationCe
                         message.unread = false;
                         message.media_unread = false;
                         message.out = true;
+                    }
+                }
+                if (org.telegram.saragram.SaragramConfig.isSaveEditHistoryEnabled() && message != null) {
+                    try {
+                        long editDid = MessageObject.getDialogId(message);
+                        TLRPC.Message oldMsg = getMessagesStorage().getMessage(editDid, message.id);
+                        if (oldMsg != null && !TextUtils.isEmpty(oldMsg.message)) {
+                            org.telegram.saragram.SaragramAntiDeleteManager.recordEdit(currentAccount, editDid, message.id, oldMsg.message, message.message, message.edit_date);
+                        }
+                    } catch (Throwable ignore) {
                     }
                 }
                 if (!message.out) {
@@ -19832,6 +19860,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+        if (org.telegram.saragram.SaragramConfig.isDisableAds()) {
+            return null;
+        }
         SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
         if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
             return info;

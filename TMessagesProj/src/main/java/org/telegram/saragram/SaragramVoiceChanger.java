@@ -129,8 +129,31 @@ public final class SaragramVoiceChanger {
     }
 
     public static void processPcm(ByteBuffer buffer, int byteCount, int sampleRate) {
+        processPcm(buffer, byteCount, sampleRate, 1);
+    }
+
+    public static void processPcm(ByteBuffer buffer, int byteCount, int sampleRate, int channels) {
         int mode = SaragramConfig.getVoiceChangerMode();
         if (mode == MODE_NORMAL || buffer == null || byteCount < 2) {
+            return;
+        }
+        if (channels == 2 && byteCount >= 4) {
+            int frames = byteCount / 4;
+            ByteBuffer mono = ByteBuffer.allocate(frames * 2).order(ByteOrder.LITTLE_ENDIAN);
+            ByteOrder prev = buffer.order();
+            buffer.order(ByteOrder.LITTLE_ENDIAN);
+            for (int i = 0; i < frames; i++) {
+                int l = buffer.getShort(i * 4);
+                int r = buffer.getShort(i * 4 + 2);
+                mono.putShort(i * 2, (short) ((l + r) >> 1));
+            }
+            processPcm(mono, frames * 2, sampleRate, 1);
+            for (int i = 0; i < frames; i++) {
+                short s = mono.getShort(i * 2);
+                buffer.putShort(i * 4, s);
+                buffer.putShort(i * 4 + 2, s);
+            }
+            buffer.order(prev);
             return;
         }
         if (sampleRate <= 0) {

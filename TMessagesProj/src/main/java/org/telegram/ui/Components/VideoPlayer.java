@@ -1565,6 +1565,16 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         return 1.0f;
     }
 
+    public int getAudioSessionId() {
+        if (player != null) {
+            return player.getAudioSessionId();
+        }
+        if (audioPlayer != null) {
+            return audioPlayer.getAudioSessionId();
+        }
+        return 0;
+    }
+
     public void seekTo(long positionMs) {
         seekTo(positionMs, false);
     }

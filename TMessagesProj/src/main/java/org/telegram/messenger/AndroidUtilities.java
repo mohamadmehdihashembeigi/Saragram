@@ -4212,6 +4212,9 @@ public class AndroidUtilities {
         if (v == 0) {
             return "0";
         }
+        if (org.telegram.saragram.SaragramConfig.isExactCounts()) {
+            return AndroidUtilities.formatCount(v);
+        }
         float num_ = v;
         int count = 0;
         if (dif == 0) dif = v;

@@ -20,6 +20,9 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_VIEWS = 6;
     private static final int ID_HIDE_REACTIONS = 7;
     private static final int ID_COMPACT_CHAT_LIST = 8;
+    private static final int ID_HIDE_CHAT_APPEARANCE = 9;
+    private static final int ID_EXACT_COUNTS = 10;
+    private static final int ID_SHOW_PROGRESS_PERCENT = 11;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -69,6 +72,13 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isHideReactionsInMessages()));
         items.add(UItem.asCheck(ID_COMPACT_CHAT_LIST, SaragramStrings.get("compact_chat_list"))
                 .setChecked(SaragramConfig.isCompactChatListReading()));
+        items.add(UItem.asCheck(ID_EXACT_COUNTS, SaragramStrings.get("exact_counts"))
+                .setChecked(SaragramConfig.isExactCounts()));
+        items.add(UItem.asCheck(ID_SHOW_PROGRESS_PERCENT, SaragramStrings.get("show_progress_percent"))
+                .setChecked(SaragramConfig.isShowProgressPercent()));
+        items.add(UItem.asCheck(ID_HIDE_CHAT_APPEARANCE, SaragramStrings.get("hide_chat_appearance"))
+                .setChecked(SaragramConfig.isHideChatAppearance()));
+        items.add(UItem.asShadow(SaragramStrings.get("hide_chat_appearance_info")));
         items.add(UItem.asShadow(SaragramStrings.get("sec_accessibility_info")));
     }
 
@@ -98,6 +108,17 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 break;
             case ID_COMPACT_CHAT_LIST:
                 SaragramConfig.setCompactChatListReading(!SaragramConfig.isCompactChatListReading());
+                break;
+            case ID_EXACT_COUNTS:
+                SaragramConfig.setExactCounts(!SaragramConfig.isExactCounts());
+                getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_SHOW_PROGRESS_PERCENT:
+                SaragramConfig.setShowProgressPercent(!SaragramConfig.isShowProgressPercent());
+                break;
+            case ID_HIDE_CHAT_APPEARANCE:
+                SaragramConfig.setHideChatAppearance(!SaragramConfig.isHideChatAppearance());
+                getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
                 break;
             default:
                 return;

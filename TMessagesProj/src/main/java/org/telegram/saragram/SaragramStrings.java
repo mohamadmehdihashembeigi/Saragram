@@ -384,6 +384,170 @@ public final class SaragramStrings {
         put("cache_clean_confirm_fmt", "حدود %s فایل کش موقت پاک شود؟ (پیام‌ها و حساب کاربری شما دست نمی‌خورند.)", "Clear approximately %s of temporary cache? (Your messages and accounts remain intact.)");
         put("cache_clean_done_fmt", "%s فضای خالی آزاد شد", "Freed %s of storage");
         put("cache_already_clean", "کش برنامه خالی است", "Cache is already clean");
+
+        // Phase 7: Search, Stereo/48kHz/256kbps Voice, Progress %, Privacy/Ghost/Anti-Delete, Accessibility & 19 Pro Tools
+        put("settings_search_hint", "جستجو در تنظیمات ساراگرام...", "Search Saragram settings...");
+        put("settings_search_empty", "تنظیمی با این عبارت پیدا نشد", "No matching settings found");
+        put("settings_search_results_fmt", "نتایج جستجو (%d)", "Search results (%d)");
+        put("cat_privacy", "حریم خصوصی و حالت روح", "Privacy & Ghost Mode");
+        put("cat_privacy_on", "حالت روح فعال", "Ghost active");
+
+        // Studio voice stereo, sample rate, extended bitrates, boost, output, sleep timer
+        put("vq_ultra", "فوق‌استودیویی (۱۲۸ کیلوبیت)", "Ultra Studio (128 kbps)");
+        put("vq_master", "مسترینگ (۱۹۲ کیلوبیت)", "Mastering (192 kbps)");
+        put("vq_max", "حداکثر کیفیت (۲۵۶ کیلوبیت)", "Maximum (256 kbps)");
+        put("voice_channel_mode", "حالت کانال ضبط ویس", "Voice recording channels");
+        put("vch_auto", "خودکار (استریو در گوشی‌های پشتیبان)", "Auto (Stereo if supported)");
+        put("vch_stereo", "استریو (۲ کاناله)", "Stereo (2-channel)");
+        put("vch_mono", "مونو (تک‌کاناله)", "Mono (1-channel)");
+        put("voice_sample_rate", "سمپل‌ریت ضبط ویس", "Voice sample rate");
+        put("voice_volume_boost", "تقویت صدای ویس‌ها و ویدیومسیج‌های کم‌صدا (تا ۲۰۰٪)", "Boost quiet voice & video notes (up to 200%)");
+        put("voice_output_mode", "خروجی پخش ویس", "Voice playback output");
+        put("vout_auto", "خودکار", "Auto");
+        put("vout_speaker", "همیشه بلندگو", "Always speaker");
+        put("vout_earpiece", "همیشه گوشی تماس", "Always earpiece");
+
+        put("sleep_timer_title", "تایمر خواب پخش صدا", "Audio sleep timer");
+        put("sleep_off", "خاموش", "Off");
+        put("sleep_15m", "۱۵ دقیقه", "15 minutes");
+        put("sleep_30m", "۳۰ دقیقه", "30 minutes");
+        put("sleep_60m", "۶۰ دقیقه", "60 minutes");
+        put("sleep_end_track", "پایان همین فایل", "End of current track");
+        put("sleep_remaining_fmt", "%d دقیقه باقی‌مانده", "%d min remaining");
+        put("sleep_set_fmt", "تایمر خواب تنظیم شد: %s", "Sleep timer: %s");
+        put("sleep_triggered", "تایمر خواب تمام شد و پخش متوقف گردید", "Sleep timer finished, playback paused");
+
+        // Upload & download progress %
+        put("show_progress_percent", "نمایش و خوانش درصد دانلود و آپلود رسانه‌ها", "Show & announce upload/download percentage");
+        put("acc_downloading_pct_fmt", "در حال دانلود %d درصد", "Downloading %d%%");
+
+        // Accessibility: Screen curtain & exact counts
+        put("hide_chat_appearance", "مخفی کردن ظاهر گفتگوها و پیام‌ها", "Hide chat & message appearance");
+        put("hide_chat_appearance_info", "از ترسیم گفتگوها و پیام‌ها صرف‌نظر می‌کند؛ صفحه‌خوان سریع‌تر می‌شود و صفحه از دید اطرافیان پنهان می‌ماند، در حالی که همه‌چیز برای صفحه‌خوان خوانا است.", "Skips visual drawing of chat lists and messages for faster screen-reader response and visual privacy while keeping everything readable.");
+        put("exact_counts", "اعلام تعداد دقیق اعضا و بازدیدها", "Show & announce exact member and view counts");
+
+        // Composer hides, pinned bar, custom download folder, account switcher
+        put("hide_send_as_btn", "پنهان کردن دکمه «ارسال به عنوان»", "Hide \"Send As\" button");
+        put("hide_ai_editor_btn", "پنهان کردن دکمه ویرایشگر هوش مصنوعی", "Hide AI editor button");
+        put("hide_rich_editor_btn", "پنهان کردن دکمه ویرایشگر پیشرفته", "Hide advanced editor button");
+        put("hide_pinned_msg", "پنهان کردن پیام سنجاق‌شده در گفتگوها", "Hide pinned message bar in chats");
+        put("hide_visual_reactions", "مخفی کردن ری‌اکشن‌های زیر پیام‌ها", "Hide reactions under messages");
+
+        put("custom_download_dir", "پوشه ذخیره فایل‌های دانلودی", "Custom downloads folder");
+        put("custom_download_dir_default", "پیش‌فرض سیستم (Downloads)", "System default (Downloads)");
+        put("custom_download_dir_saved", "پوشه ذخیره فایل‌ها تنظیم شد", "Custom downloads folder saved");
+        put("custom_download_dir_reset", "پوشه دانلود به حالت پیش‌فرض برگشت", "Reset downloads folder to default");
+        put("custom_download_dir_reset_action", "بازگشت به پیش‌فرض", "Reset to default");
+        put("custom_download_dir_pick_action", "انتخاب پوشه جدید", "Choose folder");
+
+        put("show_account_switcher", "نمایش دکمه تعویض سریع حساب در نوار بالا", "Show quick account switcher in header");
+        put("switch_account_title", "تعویض حساب", "Switch Account");
+        put("add_account_action", "افزودن حساب جدید", "Add account");
+
+        // Privacy, Ghost, Anti-Delete, Edit History, Sponsor, Ads
+        put("sec_ghost_mode", "حالت روح (پیش‌فرض خاموش)", "Ghost Mode (default off)");
+        put("ghost_dont_read", "نخواندن پیام‌ها (ارسال نشدن تیک دوم)", "Don't send read receipts");
+        put("ghost_dont_type", "مخفی کردن وضعیت در حال نوشتن و ضبط ویس", "Hide typing & recording status");
+        put("ghost_stay_offline", "آنلاین نشدن (ماندن در وضعیت آفلاین)", "Stay offline (don't appear online)");
+        put("ghost_read_on_send", "خوانده شدن خودکار هنگام ارسال پاسخ", "Mark as read when I reply");
+        put("sec_ghost_info", "تمامی گزینه‌های حالت روح به صورت پیش‌فرض خاموش هستند و هر زمان می‌توانید جداگانه روشن یا خاموش کنید.", "All ghost mode options are off by default and can be toggled individually at any time.");
+
+        put("sec_anti_delete", "ضد حذف و تاریخچه ویرایش (آنتی‌دلیت)", "Anti-Delete & Edit History");
+        put("anti_delete_enabled", "جلوگیری از حذف پیام‌ها توسط دیگران (آنتی‌دلیت)", "Keep deleted messages locally (Anti-Delete)");
+        put("save_edit_history", "ذخیره متن قبلی پیام‌های ویرایش‌شده", "Save previous text of edited messages");
+        put("clear_antidelete_data", "پاک‌سازی آرشیو پیام‌های حذف و ویرایش‌شده", "Clear deleted & edit history archive");
+        put("clear_antidelete_confirm", "تمام نشانگرهای حذف و تاریخچه ویرایش‌های ذخیره‌شده پاک شوند؟", "Clear all saved deleted markers and edit history?");
+        put("clear_antidelete_done", "آرشیو ضد حذف و ویرایش پاک شد", "Anti-delete & edit history cleared");
+        put("sec_antidelete_info", "پیام‌هایی که پس از فعال‌سازی حذف شوند با برچسب «حذف‌شده» روی گوشی شما باقی می‌مانند و نسخه‌های قبلی پیام‌های ویرایش‌شده از منوی «تاریخچه ویرایش» و «جزئیات پیام» قابل مشاهده هستند.", "Messages deleted after enabling remain locally with a Deleted tag, and edited versions are viewable in Edit History and Message Details.");
+        put("msg_deleted_tag", "حذف‌شده", "Deleted");
+        put("msg_details_status", "وضعیت محلی", "Local status");
+        put("edit_history_title", "تاریخچه ویرایش‌ها", "Edit History");
+        put("edit_history_version_fmt", "نسخه %d (%s):", "Version %d (%s):");
+        put("edit_history_current", "نسخه فعلی:", "Current version:");
+
+        put("sec_local_privacy", "حریم خصوصی محلی", "Local Privacy");
+        put("local_chat_lock", "قفل اختصاصی چت‌های منتخب با رمز پین", "Per-chat local PIN lock");
+        put("chat_lock_change_pin", "تنظیم یا تغییر رمز قفل چت‌ها", "Set or change chat lock PIN");
+        put("chat_lock_pin_set", "تنظیم شده", "Set");
+        put("chat_lock_pin_not_set", "تنظیم نشده", "Not set");
+        put("chat_lock_set_pin_title", "تعیین رمز قفل چت", "Set Chat Lock PIN");
+        put("chat_lock_set_pin_hint", "حداقل ۴ رقم وارد کنید", "Enter at least 4 digits");
+        put("chat_lock_pin_short", "رمز باید حداقل ۴ رقم باشد", "PIN must be at least 4 digits");
+        put("chat_lock_pin_saved", "رمز قفل چت ذخیره شد", "Chat lock PIN saved");
+        put("chat_lock_enter_pin_title", "ورود رمز قفل چت", "Enter Chat Lock PIN");
+        put("chat_lock_enter_pin_hint", "رمز پین را وارد کنید", "Enter PIN");
+        put("chat_lock_wrong_pin", "رمز اشتباه است", "Incorrect PIN");
+        put("chat_lock_lock_action", "قفل کردن این گفتگو", "Lock this chat");
+        put("chat_lock_unlock_action", "برداشتن قفل این گفتگو", "Unlock this chat");
+        put("chat_lock_locked_done", "این گفتگو قفل شد", "Chat locked");
+        put("chat_lock_unlocked_done", "قفل این گفتگو برداشته شد", "Chat unlocked");
+
+        put("strip_photo_exif", "حذف اطلاعات محرمانه EXIF (لوکیشن و مدل گوشی) از عکس‌ها", "Strip EXIF metadata (GPS/camera) from photos");
+        put("disable_cloud_drafts", "غیرفعال کردن همگام‌سازی پیش‌نویس‌های ابری", "Disable cloud draft synchronization");
+        put("disable_search_history", "غیرفعال کردن ذخیره تاریخچه جستجوها", "Disable saving search history");
+        put("clear_search_history", "پاک‌سازی یک‌ضربه تاریخچه جستجو", "Clear search history now");
+        put("search_history_cleared", "تاریخچه جستجو پاک شد", "Search history cleared");
+
+        put("sec_ads_sponsor", "اسپانسر و تبلیغات (اختیاری)", "Sponsor & Ads (Optional)");
+        put("hide_proxy_sponsor", "مخفی کردن کانال اسپانسر پروکسی", "Hide proxy sponsor channel");
+        put("disable_ads", "غیرفعال کردن پیام‌های تبلیغاتی تلگرام", "Disable sponsored messages & ads");
+        put("sec_ads_sponsor_info", "این گزینه‌ها پیش‌فرض خاموش هستند و صرفاً نمایش محلی کانال حامی پروکسی و تبلیغات را کنترل می‌کنند.", "These options are off by default and control local display of proxy sponsor channels and ads.");
+
+        // 19 Pro Tools strings
+        put("auto_split_long_msgs", "تقسیم خودکار پیام‌های طولانی‌تر از ۴۰۹۶ کاراکتر", "Auto-split messages longer than 4096 chars");
+        put("show_outgoing_translate", "گزینه «ترجمه متن کادر» قبل از ارسال در منوی چت", "\"Translate draft\" before sending in chat menu");
+        put("outgoing_translate_target", "زبان مقصد ترجمه قبل از ارسال", "Outgoing translate target language");
+        put("outgoing_translate_action", "ترجمه متن کادر", "Translate draft text");
+        put("outgoing_translate_empty", "ابتدا متنی در کادر پیام بنویسید", "Type a message in the input box first");
+        put("outgoing_translate_done", "متن کادر ترجمه شد", "Draft text translated");
+
+        put("enable_inline_calc", "ماشین‌حساب هوشمند داخل کادر چت (مثل =250000*12)", "Inline calculator in chat (=250000*12)");
+        put("show_text_tools", "ابزار اصلاح سریع متن (اعداد و فاصله‌ها) در منوی چت", "Quick text tools (digits & spacing) in chat menu");
+        put("text_tools_title", "ابزارهای اصلاح متن", "Quick Text Tools");
+        put("text_tools_empty", "کادر پیام خالی است", "Message input is empty");
+        put("text_tool_to_fa_digits", "تبدیل اعداد به فارسی (۱۲۳)", "Convert digits to Persian");
+        put("text_tool_to_en_digits", "تبدیل اعداد به انگلیسی (123)", "Convert digits to English");
+        put("text_tool_clean_spaces", "حذف فاصله‌های اضافه و مرتب‌سازی خطوط", "Clean extra spaces & blank lines");
+        put("text_tool_eval_calc", "محاسبه عبارت ریاضی (=)", "Evaluate math expression");
+        put("text_tool_calc_invalid", "عبارت ریاضی معتبر نیست", "Invalid math expression");
+        put("text_tools_applied", "اصلاح متن اعمال شد", "Text updated");
+
+        put("show_bookmarks_feature", "فعال کردن بوک‌مارک (نشانه‌گذاری) پیام‌ها", "Enable message bookmarks");
+        put("bookmarks_title", "پیام‌های نشانه‌گذاری‌شده", "Bookmarked Messages");
+        put("bookmarks_empty", "هنوز پیامی نشانه‌گذاری نکرده‌اید. با فعال کردن بوک‌مارک، از منوی هر پیام می‌توانید آن را اینجا ذخیره کنید.", "No bookmarked messages yet. Enable bookmarks and save any message from its popup menu.");
+        put("bookmarks_count_fmt", "نشانه‌ها (%d)", "Bookmarks (%d)");
+        put("bookmarks_hint", "برای پرش مستقیم به اصل پیام لمس کنید؛ برای حذف، طولانی نگه دارید.", "Tap a bookmark to jump to the original message; long-press to remove.");
+        put("bookmark_add_action", "نشانه‌گذاری پیام", "Bookmark message");
+        put("bookmark_remove_action", "حذف نشانه", "Remove bookmark");
+        put("bookmark_added", "پیام نشانه‌گذاری شد", "Message bookmarked");
+        put("bookmark_removed", "نشانه پیام حذف شد", "Bookmark removed");
+        put("bookmark_remove_title", "حذف نشانه پیام", "Remove Bookmark");
+        put("bookmark_media_fallback", "پیام رسانه‌ای", "Media message");
+
+        put("enable_reading_pos_memory", "حافظه موقعیت خواندن (برگشت به محل قبلی در چت)", "Reading position memory (return to previous spot)");
+        put("read_pos_back_action", "برگشت به محل قبلی خواندن", "Return to previous reading spot");
+        put("read_pos_none", "هنوز موقعیت قبلی در این گفتگو ثبت نشده است", "No previous reading position saved in this chat yet");
+
+        put("show_qr_generator", "ساخت سریع QR Code برای پیام، کاربر و کانال", "Quick QR Code generator for messages & profiles");
+        put("qr_gen_title", "کد QR", "QR Code");
+        put("qr_gen_action", "ساخت کد QR", "Generate QR Code");
+
+        put("show_unread_header", "نمایش تعداد چت‌های خوانده‌نشده در عنوان هدر", "Show unread chats count in header");
+        put("show_proxy_ping_header", "نمایش پینگ زنده پروکسی در عنوان هدر", "Show live proxy ping in header");
+
+        put("sec_menu_customizer", "شخصی‌سازی منوی اصلی و تنظیمات", "Menu Customizer");
+        put("hide_menu_wallet", "مخفی کردن کیف پول (Wallet)", "Hide Wallet");
+        put("hide_menu_premium", "مخفی کردن گزینه پرمیوم در تنظیمات", "Hide Premium in Settings");
+        put("hide_menu_calls", "مخفی کردن «تماس‌ها» از منوی اصلی", "Hide Calls from main menu");
+        put("hide_menu_contacts", "مخفی کردن «مخاطبین» از منوی اصلی", "Hide Contacts from main menu");
+        put("hide_menu_saved", "مخفی کردن «پیام‌های ذخیره‌شده» از منوی اصلی", "Hide Saved Messages from main menu");
+
+        put("selective_cache_clean", "پاک‌سازی انتخابی کش", "Selective cache cleaner");
+        put("cache_cat_images", "فقط عکس‌ها", "Photos only");
+        put("cache_cat_videos", "فقط ویدیوها", "Videos only");
+        put("cache_cat_audio", "فقط ویس‌ها و صداها", "Voices & audio only");
+        put("cache_cat_docs", "فقط اسناد و فایل‌ها", "Documents & files only");
+        put("cache_cat_older_7d", "فایل‌های کش قدیمی‌تر از ۷ روز", "Cached files older than 7 days");
     }
 
     private SaragramStrings() {
