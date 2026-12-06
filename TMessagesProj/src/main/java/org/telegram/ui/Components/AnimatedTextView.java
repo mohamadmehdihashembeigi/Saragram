@@ -222,12 +222,19 @@ public class AnimatedTextView extends View {
             this(splitByWords, preserveIndex, startFromEnd, enforceByLetter, false);
         }
 
+        private boolean saragramRequestedBold;
+        private boolean saragramRequestedItalic;
+
         public AnimatedTextDrawable(boolean splitByWords, boolean preserveIndex, boolean startFromEnd, boolean enforceByLetter, boolean startEndDiff) {
             this.splitByWords = splitByWords;
             this.preserveIndex = preserveIndex;
             this.startFromEnd = startFromEnd;
             this.enforceByLetter = enforceByLetter;
             this.startEndDiff = startEndDiff;
+            Typeface saragramTf = org.telegram.saragram.SaragramFontManager.getRegularTypeface();
+            if (saragramTf != null) {
+                textPaint.setTypeface(saragramTf);
+            }
         }
 
         public void setAllowCancel(boolean allowCancel) {
@@ -1158,7 +1165,26 @@ public class AnimatedTextView extends View {
         }
 
         public void setTypeface(Typeface typeface) {
-            textPaint.setTypeface(typeface);
+            saragramRequestedBold = org.telegram.saragram.SaragramFontManager.isBoldTypeface(typeface);
+            saragramRequestedItalic = typeface != null && typeface.isItalic();
+            textPaint.setTypeface(org.telegram.saragram.SaragramFontManager.resolvePaintTypeface(typeface));
+        }
+
+        public void refreshSaragramTypeface() {
+            if (org.telegram.saragram.SaragramFontManager.isMonospace(textPaint.getTypeface())) {
+                return;
+            }
+            Typeface cur = textPaint.getTypeface();
+            Typeface target = org.telegram.saragram.SaragramFontManager.isCustomFontActive()
+                    ? org.telegram.saragram.SaragramFontManager.resolveStyleTypeface(saragramRequestedBold, saragramRequestedItalic)
+                    : (saragramRequestedBold ? AndroidUtilities.bold() : Typeface.DEFAULT);
+            if (target != null && cur != target) {
+                textPaint.setTypeface(target);
+                if (currentText != null) {
+                    setText(currentText, false, true);
+                }
+                invalidateSelf();
+            }
         }
 
         public void setGravity(int gravity) {
@@ -1444,6 +1470,10 @@ public class AnimatedTextView extends View {
 
     public void setTypeface(Typeface typeface) {
         drawable.setTypeface(typeface);
+    }
+
+    public void refreshSaragramTypeface() {
+        drawable.refreshSaragramTypeface();
     }
 
     public void setGravity(int gravity) {

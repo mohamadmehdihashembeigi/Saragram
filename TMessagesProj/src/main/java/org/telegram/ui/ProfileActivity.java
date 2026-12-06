@@ -617,6 +617,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int enable_no_forwards = 46;
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
+    private final static int saragram_schedule_call = 49;
 
     private Rect rect = new Rect();
 
@@ -2834,6 +2835,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 } else if (id == call_item || id == video_call_item) {
                     onCallClicked(id == video_call_item);
+                } else if (id == saragram_schedule_call) {
+                    TLRPC.User targetUser = getMessagesController().getUser(userId);
+                    if (targetUser != null && getParentActivity() != null) {
+                        org.telegram.saragram.SaragramCallScheduler.showScheduleDialog(getParentActivity(), ProfileActivity.this, currentAccount, targetUser);
+                    }
                 } else if (id == search_members) {
                     Bundle args = new Bundle();
                     args.putLong("chat_id", chatId);
@@ -12648,6 +12654,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                     otherItem.addSubItem(start_secret_chat, R.drawable.msg_secret, LocaleController.getString(R.string.StartEncryptedChat));
                     otherItem.setSubItemShown(start_secret_chat, DialogObject.isEmpty(getMessagesController().isUserContactBlocked(userId)));
+                    if (!user.self && org.telegram.saragram.SaragramConfig.isCallSchedulerEnabled()) {
+                        otherItem.addSubItem(saragram_schedule_call, R.drawable.msg_callback, org.telegram.saragram.SaragramStrings.get("call_schedule_action"));
+                    }
 
                     if (userInfo != null) {
                         otherItem.addSubItem(enable_no_forwards, R.drawable.menu_share_off_24, getString(R.string.DisableSharing));

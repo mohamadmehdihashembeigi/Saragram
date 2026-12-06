@@ -142,9 +142,16 @@ public class SimpleTextView extends View implements Drawable.Callback {
         emojiStackColorFilter = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
     }
 
+    private boolean saragramRequestedBold;
+    private boolean saragramRequestedItalic;
+
     public SimpleTextView(Context context) {
         super(context);
         textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        Typeface saragramTf = org.telegram.saragram.SaragramFontManager.getRegularTypeface();
+        if (saragramTf != null) {
+            textPaint.setTypeface(saragramTf);
+        }
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
 
@@ -300,7 +307,25 @@ public class SimpleTextView extends View implements Drawable.Callback {
     }
 
     public void setTypeface(Typeface typeface) {
-        textPaint.setTypeface(typeface);
+        saragramRequestedBold = org.telegram.saragram.SaragramFontManager.isBoldTypeface(typeface);
+        saragramRequestedItalic = typeface != null && typeface.isItalic();
+        textPaint.setTypeface(org.telegram.saragram.SaragramFontManager.resolvePaintTypeface(typeface));
+    }
+
+    public void refreshSaragramTypeface() {
+        if (org.telegram.saragram.SaragramFontManager.isMonospace(textPaint.getTypeface())) {
+            return;
+        }
+        Typeface cur = textPaint.getTypeface();
+        Typeface target = org.telegram.saragram.SaragramFontManager.isCustomFontActive()
+                ? org.telegram.saragram.SaragramFontManager.resolveStyleTypeface(saragramRequestedBold, saragramRequestedItalic)
+                : (saragramRequestedBold ? AndroidUtilities.bold() : Typeface.DEFAULT);
+        if (target != null && cur != target) {
+            textPaint.setTypeface(target);
+            if (!recreateLayoutMaybe()) {
+                invalidate();
+            }
+        }
     }
 
     public int getSideDrawablesSize() {

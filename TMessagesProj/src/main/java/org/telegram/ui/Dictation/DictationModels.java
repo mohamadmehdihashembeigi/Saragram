@@ -243,6 +243,9 @@ final class DictationModels {
     /** user 11-14: the auto-download preset of the network now (Wi-Fi / mobile / roaming) is on — a missing model, the
      *  VAD or tinylid may download by itself; off: only what the user asks for (the settings, a language picked) */
     public static boolean canAutoDownload() {
+        if (ApplicationLoader.isConnectedToWiFi()) {
+            return true;
+        }
         final DownloadController dc = DownloadController.getInstance(account());
         final int type = ApplicationLoader.getAutodownloadNetworkType();
         final DownloadController.Preset p = type == org.telegram.messenger.StatsController.TYPE_WIFI ? dc.getCurrentWiFiPreset()

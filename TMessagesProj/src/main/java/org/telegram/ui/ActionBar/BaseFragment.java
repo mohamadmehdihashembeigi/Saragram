@@ -330,6 +330,10 @@ public abstract class BaseFragment {
     @CallSuper
     protected void onViewCreated(View view) {
         glassEngine.setRoot(view);
+        org.telegram.saragram.SaragramFontManager.applyToViewTree(view);
+        if (actionBar != null) {
+            org.telegram.saragram.SaragramFontManager.applyToViewTree(actionBar);
+        }
     }
 
     protected View createView(Context context) {

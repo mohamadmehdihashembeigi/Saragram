@@ -262,7 +262,10 @@ public class AndroidUtilities {
 
     public static Typeface bold() {
         if (mediumTypeface == null) {
-            if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Typeface saragramBold = org.telegram.saragram.SaragramFontManager.getBoldTypeface();
+            if (saragramBold != null) {
+                mediumTypeface = saragramBold;
+            } else if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 mediumTypeface = Typeface.create(null, 500, false);
             } else {
                 mediumTypeface = getTypeface(TYPEFACE_ROBOTO_MEDIUM);
@@ -2519,10 +2522,12 @@ public class AndroidUtilities {
     }
 
     public static void clearSaragramTypefaceCache() {
+        mediumTypeface = null;
         synchronized (typefaceCache) {
             typefaceCache.clear();
         }
         org.telegram.saragram.SaragramFontManager.invalidateCache();
+        Theme.applySaragramFonts();
     }
 
     public static Typeface getTypeface(String assetPath) {

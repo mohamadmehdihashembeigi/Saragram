@@ -117,6 +117,29 @@ public final class SaragramAntiDeleteManager {
         return false;
     }
 
+    public static boolean isDeletedStyled(int account, long dialogId, int msgId) {
+        return SaragramConfig.isAntiDeleteStyleEnabled() && isDeleted(account, dialogId, msgId);
+    }
+
+    public static String getDeletedTagText() {
+        String custom = SaragramConfig.getAntiDeleteCustomTag();
+        return TextUtils.isEmpty(custom) ? SaragramStrings.get("msg_deleted_tag") : custom;
+    }
+
+    public static CharSequence buildStyledDeletedTag() {
+        String text = getDeletedTagText();
+        if (!SaragramConfig.isAntiDeleteStyleEnabled()) {
+            return text;
+        }
+        int color = SaragramConfig.getAntiDeleteTagColor();
+        if (color == 0) {
+            return text;
+        }
+        android.text.SpannableString span = new android.text.SpannableString(text);
+        span.setSpan(new android.text.style.ForegroundColorSpan(color), 0, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return span;
+    }
+
     public static void recordEdit(int account, long dialogId, int msgId, String oldText, String newText, int editDateSec) {
         if (!SaragramConfig.isSaveEditHistoryEnabled() || msgId <= 0 || TextUtils.isEmpty(oldText)) {
             return;

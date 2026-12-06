@@ -1776,6 +1776,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             super.show();
         }
         setShowing(true);
+        if (container != null) {
+            org.telegram.saragram.SaragramFontManager.applyToViewTree(container);
+        }
         if (focusable) {
             getWindow().setSoftInputMode(focusableSoftInputMode);
         }

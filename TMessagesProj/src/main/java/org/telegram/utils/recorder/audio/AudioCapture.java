@@ -232,6 +232,8 @@ final class AudioCapture {
             chunk.limit(bytesRead);
             if (activeChannels == 1) {
                 org.telegram.messenger.VoiceLiveTap.feed(chunk, bytesRead, activeSampleRate, org.telegram.messenger.VoiceLiveTap.SOURCE_V2); // [VOICE-LIVE] live transcript tap (no-op without a sink)
+            } else if (activeChannels == 2) {
+                org.telegram.messenger.VoiceLiveTap.feedStereoAsMono(chunk, bytesRead, activeSampleRate, org.telegram.messenger.VoiceLiveTap.SOURCE_V2);
             }
             long sum = 0L;
             int sampleCount = bytesRead / 2;

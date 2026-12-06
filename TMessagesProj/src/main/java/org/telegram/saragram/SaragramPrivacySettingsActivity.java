@@ -22,8 +22,12 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
     private static final int ID_GHOST_READ_ON_SEND = 4;
 
     private static final int ID_ANTI_DELETE = 10;
+    private static final int ID_ANTI_DELETE_STYLE = 13;
     private static final int ID_SAVE_EDIT_HISTORY = 11;
     private static final int ID_CLEAR_ANTIDELETE_DATA = 12;
+
+    private static final int ID_SAVE_TIMED_MEDIA = 38;
+    private static final int ID_ALLOW_TIMED_SCREENSHOT = 39;
 
     private static final int ID_LOCAL_CHAT_LOCK = 20;
     private static final int ID_CHAT_LOCK_BIOMETRIC = 26;
@@ -60,6 +64,14 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (listView != null && listView.adapter != null) {
+            listView.adapter.update(false);
+        }
+    }
+
+    @Override
     protected RecyclerListView getListViewForSimpleGlass() {
         return listView;
     }
@@ -90,6 +102,7 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(SaragramStrings.get("sec_anti_delete")));
         items.add(UItem.asCheck(ID_ANTI_DELETE, SaragramStrings.get("anti_delete_enabled"))
                 .setChecked(SaragramConfig.isAntiDeleteEnabled()));
+        items.add(UItem.asButton(ID_ANTI_DELETE_STYLE, SaragramStrings.get("antidelete_style_title"), SaragramAntiDeleteStyleActivity.getSummary()));
         items.add(UItem.asCheck(ID_SAVE_EDIT_HISTORY, SaragramStrings.get("save_edit_history"))
                 .setChecked(SaragramConfig.isSaveEditHistoryEnabled()));
         items.add(UItem.asButton(ID_CLEAR_ANTIDELETE_DATA, SaragramStrings.get("clear_antidelete_data")));
@@ -126,6 +139,10 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_SCREENSHOT_LOG, SaragramStrings.get("screenshot_log_title")));
         items.add(UItem.asCheck(ID_NO_FORWARDS_SHORTCUT, SaragramStrings.get("no_forwards_shortcut"))
                 .setChecked(SaragramConfig.isNoForwardsShortcutEnabled()));
+        items.add(UItem.asCheck(ID_SAVE_TIMED_MEDIA, SaragramStrings.get("save_timed_media_enabled"))
+                .setChecked(SaragramConfig.isSaveTimedMediaEnabled()));
+        items.add(UItem.asCheck(ID_ALLOW_TIMED_SCREENSHOT, SaragramStrings.get("allow_timed_media_screenshot"))
+                .setChecked(SaragramConfig.isAllowTimedMediaScreenshot()));
         items.add(UItem.asCheck(ID_STRIP_PHOTO_EXIF, SaragramStrings.get("strip_photo_exif"))
                 .setChecked(SaragramConfig.isStripPhotoExif()));
         items.add(UItem.asCheck(ID_DISABLE_CLOUD_DRAFTS, SaragramStrings.get("disable_cloud_drafts"))
@@ -159,6 +176,15 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 break;
             case ID_ANTI_DELETE:
                 SaragramConfig.setAntiDeleteEnabled(!SaragramConfig.isAntiDeleteEnabled());
+                break;
+            case ID_ANTI_DELETE_STYLE:
+                presentFragment(new SaragramAntiDeleteStyleActivity());
+                return;
+            case ID_SAVE_TIMED_MEDIA:
+                SaragramConfig.setSaveTimedMediaEnabled(!SaragramConfig.isSaveTimedMediaEnabled());
+                break;
+            case ID_ALLOW_TIMED_SCREENSHOT:
+                SaragramConfig.setAllowTimedMediaScreenshot(!SaragramConfig.isAllowTimedMediaScreenshot());
                 break;
             case ID_SAVE_EDIT_HISTORY:
                 SaragramConfig.setSaveEditHistoryEnabled(!SaragramConfig.isSaveEditHistoryEnabled());

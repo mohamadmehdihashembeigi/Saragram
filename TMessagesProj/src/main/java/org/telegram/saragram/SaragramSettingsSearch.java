@@ -194,6 +194,15 @@ public final class SaragramSettingsSearch {
         addNav(list, id++, "quick_notes_title", "sec_categories", "دفترچه یادداشت چک لیست کارها notes todo checklist", f -> f.presentFragment(new SaragramQuickNotesActivity()));
         addToggle(list, id++, "chat_exporter", "cat_chat", "خروجی متنی چت ذخیره فایل txt export chat", SaragramConfig::isChatExporterEnabled, SaragramConfig::setChatExporterEnabled);
 
+        // Phase 9 Search Entries
+        addToggle(list, id++, "proxy_use_tg_channels", "cat_proxy", "پروکسی کانال تلگرام بدون فیلتر سرعت proxy telegram channels", SaragramConfig::isProxyUseTelegramChannels, SaragramConfig::setProxyUseTelegramChannels);
+        addNav(list, id++, "proxy_tg_channels_list", "cat_proxy", "کانال های پروکسی تلگرام منبع پروکسی proxy channels", f -> f.presentFragment(new SaragramProxySettingsActivity()));
+        addToggle(list, id++, "save_timed_media_enabled", "cat_privacy", "ذخیره عکس ویدیو تایم دار یکبار مصرف سکرت timed media view once save", SaragramConfig::isSaveTimedMediaEnabled, SaragramConfig::setSaveTimedMediaEnabled);
+        addToggle(list, id++, "allow_timed_media_screenshot", "cat_privacy", "اسکرین شات عکس تایم دار یکبار مصرف screenshot timed media", SaragramConfig::isAllowTimedMediaScreenshot, SaragramConfig::setAllowTimedMediaScreenshot);
+        addNav(list, id++, "antidelete_style_title", "cat_privacy", "ظاهر رنگ کمرنگی شفافیت پیام حذف شده آنتی دلیت anti delete opacity color dim", f -> f.presentFragment(new SaragramAntiDeleteStyleActivity()));
+        addNav(list, id++, "call_schedule_manager_title", "sec_categories", "زمان بندی تماس صوتی تصویری تقویم شمسی schedule call", f -> f.presentFragment(new SaragramScheduledCallsActivity()));
+        addToggle(list, id++, "call_scheduler_enabled", "cat_chat", "زمان بندی تماس خصوصی چت پروفایل schedule call menu", SaragramConfig::isCallSchedulerEnabled, SaragramConfig::setCallSchedulerEnabled);
+
         entries = list;
         return entries;
     }

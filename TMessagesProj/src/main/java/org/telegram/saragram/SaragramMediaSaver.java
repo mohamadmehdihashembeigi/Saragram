@@ -276,6 +276,145 @@ public final class SaragramMediaSaver {
         }
     }
 
+    public static void saveTimedMedia(Context context, int account, MessageObject msg, android.graphics.Bitmap fallbackBitmap) {
+        if (context == null || msg == null || msg.messageOwner == null) {
+            return;
+        }
+        final Context appCtx = context.getApplicationContext();
+        final org.telegram.tgnet.TLRPC.Document doc = msg.getDocument();
+        final boolean isGif = doc != null && MessageObject.isGifDocument(doc);
+        final boolean isVideo = doc != null && !isGif;
+        final String ext = isGif ? "gif" : (isVideo ? "mp4" : "jpg");
+        final String mime = isGif ? "image/gif" : (isVideo ? "video/mp4" : "image/jpeg");
+
+        long ts = msg.messageOwner.date > 0 ? msg.messageOwner.date * 1000L : System.currentTimeMillis();
+        String datePart;
+        if (SaragramConfig.isJalaliEnabled()) {
+            int[] j = JalaliCalendar.fromMillis(ts);
+            String timePart = new SimpleDateFormat("HH-mm-ss", Locale.US).format(new Date(ts));
+            datePart = String.format(Locale.US, "%04d-%02d-%02d_%s", j[0], j[1], j[2], timePart);
+        } else {
+            datePart = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(new Date(ts));
+        }
+        final String fileName = "Saragram_Timed_" + datePart + "_" + msg.getId() + "." + ext;
+
+        // Snapshot bitmap on UI thread before background work in case viewer closes quickly.
+        final android.graphics.Bitmap bitmapCopy;
+        if (!isVideo && !isGif && fallbackBitmap != null && !fallbackBitmap.isRecycled()) {
+            android.graphics.Bitmap tmpCopy = null;
+            try {
+                tmpCopy = fallbackBitmap.copy(android.graphics.Bitmap.Config.ARGB_8888, false);
+            } catch (Throwable ignore) {
+            }
+            bitmapCopy = tmpCopy;
+        } else {
+            bitmapCopy = null;
+        }
+
+        Utilities.globalQueue.postRunnable(() -> {
+            boolean ok = false;
+            File tempDecrypted = null;
+            try {
+                File source = null;
+                if (!TextUtils.isEmpty(msg.messageOwner.attachPath)) {
+                    File attach = new File(msg.messageOwner.attachPath);
+                    if (attach.exists() && attach.length() > 0) {
+                        source = attach;
+                    }
+                }
+                if (source == null) {
+                    File candidate = msg.isLivePhoto() && doc != null
+                            ? FileLoader.getInstance(account).getPathToAttach(doc, null, true)
+                            : FileLoader.getInstance(account).getPathToMessage(msg.messageOwner);
+                    if (candidate != null && candidate.exists() && candidate.length() > 0) {
+                        source = candidate;
+                    } else if (candidate != null) {
+                        File enc = new File(candidate.getAbsolutePath() + ".enc");
+                        File keyFile = new File(FileLoader.getInternalCacheDir(), enc.getName() + ".key");
+                        if (enc.exists() && enc.length() > 0 && keyFile.exists()) {
+                            tempDecrypted = new File(appCtx.getCacheDir(), "saragram_timed_dec_" + System.currentTimeMillis() + "." + ext);
+                            try (org.telegram.messenger.secretmedia.EncryptedFileInputStream in =
+                                         new org.telegram.messenger.secretmedia.EncryptedFileInputStream(enc, keyFile);
+                                 FileOutputStream out = new FileOutputStream(tempDecrypted)) {
+                                copyStream(in, out);
+                            }
+                            if (tempDecrypted.exists() && tempDecrypted.length() > 0) {
+                                source = tempDecrypted;
+                            }
+                        }
+                    }
+                }
+
+                if (source == null && bitmapCopy != null && !bitmapCopy.isRecycled()) {
+                    tempDecrypted = new File(appCtx.getCacheDir(), "saragram_timed_bmp_" + System.currentTimeMillis() + ".jpg");
+                    try (FileOutputStream out = new FileOutputStream(tempDecrypted)) {
+                        bitmapCopy.compress(android.graphics.Bitmap.CompressFormat.JPEG, 96, out);
+                        out.flush();
+                    }
+                    if (tempDecrypted.exists() && tempDecrypted.length() > 0) {
+                        source = tempDecrypted;
+                    }
+                }
+
+                if (source != null && source.exists() && source.length() > 0) {
+                    ok = saveMediaToGalleryOrDownloads(appCtx, source, fileName, mime, isVideo);
+                }
+            } catch (Throwable ignore) {
+            } finally {
+                if (tempDecrypted != null && tempDecrypted.exists()) {
+                    tempDecrypted.delete();
+                }
+                if (bitmapCopy != null && !bitmapCopy.isRecycled()) {
+                    bitmapCopy.recycle();
+                }
+            }
+
+            final boolean savedOk = ok;
+            AndroidUtilities.runOnUIThread(() -> {
+                String feedback = savedOk
+                        ? SaragramStrings.format("save_timed_media_done_fmt", fileName)
+                        : SaragramStrings.get("save_timed_media_failed");
+                android.widget.Toast.makeText(appCtx, feedback, android.widget.Toast.LENGTH_SHORT).show();
+                SaragramAccessibility.announce(feedback);
+            });
+        });
+    }
+
+    private static boolean saveMediaToGalleryOrDownloads(Context context, File source, String fileName, String mime, boolean isVideo) {
+        Uri customSaved = copyToCustomDirectory(context, source, fileName, mime);
+        if (customSaved != null) {
+            return true;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentResolver resolver = context.getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                Uri collection;
+                if (isVideo) {
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Saragram");
+                    collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+                } else {
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Saragram");
+                    collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                }
+                Uri uri = resolver.insert(collection, values);
+                if (uri != null) {
+                    try (InputStream in = new FileInputStream(source);
+                         OutputStream out = resolver.openOutputStream(uri)) {
+                        if (out != null) {
+                            copyStream(in, out);
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignore) {
+        }
+        return copyToDownloads(context, source, fileName, mime);
+    }
+
     public static String sanitizeFileName(String raw) {
         if (TextUtils.isEmpty(raw)) {
             return "Saragram_File";

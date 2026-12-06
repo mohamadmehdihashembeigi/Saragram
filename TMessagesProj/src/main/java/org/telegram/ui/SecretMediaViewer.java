@@ -339,6 +339,7 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
     private View navigationBar;
     private ImageReceiver centerImage = new ImageReceiver();
     private SecretDeleteTimer secretDeleteTimer;
+    private ImageView saragramSaveButton;
     private HintView2 secretHint;
     private boolean isVisible;
     private long currentDialogId;
@@ -788,6 +789,10 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
                     int y = (ActionBar.getCurrentActionBarHeight() - secretDeleteTimer.getMeasuredHeight()) / 2 + AndroidUtilities.statusBarHeight;
                     secretDeleteTimer.layout(secretDeleteTimer.getLeft(), y, secretDeleteTimer.getRight(), y + secretDeleteTimer.getMeasuredHeight());
                 }
+                if (saragramSaveButton != null) {
+                    int y = (ActionBar.getCurrentActionBarHeight() - saragramSaveButton.getMeasuredHeight()) / 2 + AndroidUtilities.statusBarHeight;
+                    saragramSaveButton.layout(saragramSaveButton.getLeft(), y, saragramSaveButton.getRight(), y + saragramSaveButton.getMeasuredHeight());
+                }
                 if (secretHint != null && secretDeleteTimer != null) {
                     int y = (ActionBar.getCurrentActionBarHeight() - secretDeleteTimer.getMeasuredHeight()) / 2 + AndroidUtilities.statusBarHeight + secretDeleteTimer.getMeasuredHeight() - dp(10);
                     secretHint.layout(secretHint.getLeft(), y, secretHint.getRight(), y + secretHint.getMeasuredHeight());
@@ -854,6 +859,9 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
                 super.setAlpha(alpha);
                 secretHint.setAlpha(alpha);
                 secretDeleteTimer.setAlpha(alpha);
+                if (saragramSaveButton != null) {
+                    saragramSaveButton.setAlpha(alpha);
+                }
             }
         };
         actionBar.setTitleColor(0xffffffff);
@@ -881,6 +889,21 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
 
         secretDeleteTimer = new SecretDeleteTimer(activity);
         containerView.addView(secretDeleteTimer, LayoutHelper.createFrame(119, 48, Gravity.TOP | Gravity.RIGHT, 0, 0, 0, 0));
+
+        saragramSaveButton = new ImageView(activity);
+        saragramSaveButton.setScaleType(ImageView.ScaleType.CENTER);
+        saragramSaveButton.setImageResource(R.drawable.msg_download);
+        saragramSaveButton.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+        saragramSaveButton.setBackground(Theme.createSelectorDrawable(Theme.ACTION_BAR_WHITE_SELECTOR_COLOR));
+        saragramSaveButton.setContentDescription(org.telegram.saragram.SaragramStrings.get("save_timed_media_action"));
+        saragramSaveButton.setVisibility(View.GONE);
+        saragramSaveButton.setOnClickListener(v -> {
+            if (currentMessageObject != null && parentActivity != null) {
+                org.telegram.saragram.SaragramMediaSaver.saveTimedMedia(
+                        parentActivity, currentAccount, currentMessageObject, centerImage != null ? centerImage.getBitmap() : null);
+            }
+        });
+        containerView.addView(saragramSaveButton, LayoutHelper.createFrame(48, 48, Gravity.TOP | Gravity.RIGHT, 0, 0, 120, 0));
 
         final VideoPlayerSeekBar.SeekBarDelegate seekBarDelegate = new VideoPlayerSeekBar.SeekBarDelegate() {
             @Override
@@ -1565,6 +1588,18 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
             FileLog.e(e);
         }
 
+        if (saragramSaveButton != null) {
+            boolean showSave = org.telegram.saragram.SaragramConfig.isSaveTimedMediaEnabled();
+            saragramSaveButton.setVisibility(showSave ? View.VISIBLE : View.GONE);
+            saragramSaveButton.setAlpha(1.0f);
+            saragramSaveButton.setContentDescription(org.telegram.saragram.SaragramStrings.get("save_timed_media_action"));
+        }
+        if (org.telegram.saragram.SaragramConfig.isAllowTimedMediaScreenshot()) {
+            windowLayoutParams.flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+        } else {
+            windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
+        }
+
         WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
         wm.addView(windowView, windowLayoutParams);
         secretDeleteTimer.invalidate();
@@ -1652,6 +1687,9 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
         }
         if (show) {
             actionBar.setVisibility(View.VISIBLE);
+            if (saragramSaveButton != null && org.telegram.saragram.SaragramConfig.isSaveTimedMediaEnabled()) {
+                saragramSaveButton.setVisibility(View.VISIBLE);
+            }
         }
         actionBar.setEnabled(show);
         isActionBarVisible = show;
@@ -1672,6 +1710,9 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
                     public void onAnimationEnd(Animator animation) {
                         if (currentActionBarAnimation != null && currentActionBarAnimation.equals(animation)) {
                             actionBar.setVisibility(View.GONE);
+                            if (saragramSaveButton != null) {
+                                saragramSaveButton.setVisibility(View.GONE);
+                            }
                             currentActionBarAnimation = null;
                             captionScrollView.scrollTo(0, 0);
                         }
@@ -1688,6 +1729,9 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
             navigationBar.setAlpha(show ? 1f : 0f);
             if (!show) {
                 actionBar.setVisibility(View.GONE);
+                if (saragramSaveButton != null) {
+                    saragramSaveButton.setVisibility(View.GONE);
+                }
                 captionScrollView.scrollTo(0, 0);
             }
         }

@@ -24,7 +24,10 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
     private static final int ID_PROXY_MODE = 1;
     private static final int ID_PROXY_STATUS = 2;
     private static final int ID_FIND_NOW = 3;
+    private static final int ID_FETCH_TG_CHANNELS = 7;
     private static final int ID_DISABLE_NOW = 4;
+    private static final int ID_USE_TG_CHANNELS = 8;
+    private static final int ID_TG_CHANNELS_LIST = 9;
     private static final int ID_CUSTOM_SOURCE = 5;
     private static final int ID_OPEN_LIST = 6;
 
@@ -92,13 +95,22 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_proxy_actions")));
         items.add(UItem.asButton(ID_FIND_NOW, SaragramStrings.get("proxy_find_now")));
+        items.add(UItem.asButton(ID_FETCH_TG_CHANNELS, SaragramStrings.get("proxy_fetch_tg_channels")));
         items.add(UItem.asButton(ID_DISABLE_NOW, SaragramStrings.get("proxy_disable_now")));
+        items.add(UItem.asCheck(ID_USE_TG_CHANNELS, SaragramStrings.get("proxy_use_tg_channels"))
+                .setChecked(SaragramConfig.isProxyUseTelegramChannels()));
+        String channels = SaragramConfig.getProxyTelegramChannels();
+        String chLabel = TextUtils.isEmpty(channels)
+                ? SaragramStrings.get("proxy_custom_source_unset")
+                : (channels.length() > 26 ? channels.substring(0, 23) + "..." : channels);
+        items.add(UItem.asButton(ID_TG_CHANNELS_LIST, SaragramStrings.get("proxy_tg_channels_list"), chLabel));
         String customUrl = SaragramConfig.getCustomProxySourceUrl();
         String customLabel = TextUtils.isEmpty(customUrl)
                 ? SaragramStrings.get("proxy_custom_source_unset")
                 : (customUrl.length() > 28 ? customUrl.substring(0, 25) + "..." : customUrl);
         items.add(UItem.asButton(ID_CUSTOM_SOURCE, SaragramStrings.get("proxy_custom_source"), customLabel));
         items.add(UItem.asButton(ID_OPEN_LIST, SaragramStrings.get("proxy_open_list")));
+        items.add(UItem.asShadow(SaragramStrings.get("proxy_sources_info")));
     }
 
     @Override
@@ -111,10 +123,20 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
             case ID_FIND_NOW:
                 triggerManualScan();
                 return;
+            case ID_FETCH_TG_CHANNELS:
+                triggerChannelScan();
+                return;
             case ID_DISABLE_NOW:
                 liveStatusOverride = null;
                 SaragramProxyManager.disableProxy();
                 listView.adapter.update(true);
+                return;
+            case ID_USE_TG_CHANNELS:
+                SaragramConfig.setProxyUseTelegramChannels(!SaragramConfig.isProxyUseTelegramChannels());
+                listView.adapter.update(true);
+                return;
+            case ID_TG_CHANNELS_LIST:
+                showTelegramChannelsDialog();
                 return;
             case ID_CUSTOM_SOURCE:
                 showCustomSourceDialog();
@@ -155,6 +177,18 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
         });
     }
 
+    private void triggerChannelScan() {
+        SaragramProxyManager.fetchFromTelegramChannelsNow(currentAccount, (statusMessage, finished, connected) -> {
+            if (destroyed) {
+                return;
+            }
+            liveStatusOverride = finished && connected ? null : statusMessage;
+            if (listView != null && listView.adapter != null) {
+                listView.adapter.update(true);
+            }
+        });
+    }
+
     private void showProxyModeDialog() {
         if (getParentActivity() == null) {
             return;
@@ -176,6 +210,41 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
             }
             listView.adapter.update(true);
         });
+        showDialog(builder.create());
+    }
+
+    private void showTelegramChannelsDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        Context context = getParentActivity();
+        FrameLayout container = new FrameLayout(context);
+        EditText input = new EditText(context);
+        input.setSingleLine(false);
+        input.setMaxLines(4);
+        input.setHint(SaragramStrings.get("proxy_tg_channels_hint"));
+        input.setText(SaragramConfig.getProxyTelegramChannels());
+        input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+        input.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
+        container.addView(input, LayoutHelper.createFrame(
+                LayoutHelper.MATCH_PARENT,
+                LayoutHelper.WRAP_CONTENT,
+                0,
+                24, 8, 24, 0
+        ));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle(SaragramStrings.get("proxy_tg_channels_list"));
+        builder.setView(container);
+        builder.setPositiveButton(SaragramStrings.get("save"), (dialog, which) -> {
+            SaragramConfig.setProxyTelegramChannels(input.getText() != null ? input.getText().toString() : "");
+            listView.adapter.update(true);
+        });
+        builder.setNeutralButton(SaragramStrings.get("reset_default"), (dialog, which) -> {
+            SaragramConfig.setProxyTelegramChannels(SaragramConfig.DEFAULT_PROXY_TG_CHANNELS);
+            listView.adapter.update(true);
+        });
+        builder.setNegativeButton(SaragramStrings.get("cancel"), null);
         showDialog(builder.create());
     }
 

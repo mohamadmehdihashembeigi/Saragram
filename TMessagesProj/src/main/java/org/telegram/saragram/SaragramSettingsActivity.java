@@ -45,6 +45,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
     private static final int ID_BOOKMARKS = 34;
     private static final int ID_QUICK_NOTES = 35;
     private static final int ID_REMINDERS = 36;
+    private static final int ID_SCHEDULED_CALLS = 38;
     private static final int ID_LOCAL_GIFS = 37;
 
     private long cachedSizeBytes = -1L;
@@ -182,6 +183,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_BOOKMARKS, SaragramStrings.get("bookmarks_title")));
         items.add(UItem.asButton(ID_QUICK_NOTES, SaragramStrings.get("quick_notes_title")));
         items.add(UItem.asButton(ID_REMINDERS, SaragramStrings.get("reminders_title")));
+        items.add(UItem.asButton(ID_SCHEDULED_CALLS, SaragramStrings.get("call_schedule_manager_title")));
         items.add(UItem.asButton(ID_LOCAL_GIFS, SaragramStrings.get("local_gifs_title")));
         items.add(UItem.asButton(ID_BACKUP_EXPORT, SaragramStrings.get("backup_export")));
         items.add(UItem.asButton(ID_BACKUP_IMPORT, SaragramStrings.get("backup_import")));
@@ -250,6 +252,9 @@ public class SaragramSettingsActivity extends UniversalFragment {
                 return;
             case ID_REMINDERS:
                 presentFragment(new SaragramRemindersActivity());
+                return;
+            case ID_SCHEDULED_CALLS:
+                presentFragment(new SaragramScheduledCallsActivity());
                 return;
             case ID_LOCAL_GIFS:
                 presentFragment(new SaragramLocalGifsActivity());

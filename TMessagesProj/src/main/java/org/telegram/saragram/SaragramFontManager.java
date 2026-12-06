@@ -1,20 +1,33 @@
 package org.telegram.saragram;
 
+import android.app.Activity;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.OpenableColumns;
+import android.text.TextPaint;
 import android.text.TextUtils;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.SimpleTextView;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.AnimatedTextView;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class SaragramFontManager {
 
@@ -22,12 +35,93 @@ public final class SaragramFontManager {
     private static final long MAX_FONT_BYTES = 16L * 1024L * 1024L;
 
     private static final ConcurrentHashMap<String, Typeface> CACHE = new ConcurrentHashMap<>();
+    private static final AtomicInteger FONT_VERSION = new AtomicInteger(1);
 
     private SaragramFontManager() {
     }
 
+    public static int getFontVersion() {
+        return FONT_VERSION.get();
+    }
+
     public static void invalidateCache() {
         CACHE.clear();
+        FONT_VERSION.incrementAndGet();
+    }
+
+    public static boolean isCustomFontActive() {
+        int mode = SaragramConfig.getFontMode();
+        int weightMode = SaragramConfig.getFontWeightMode();
+        return mode != SaragramConfig.FONT_DEFAULT || weightMode != SaragramConfig.FONT_WEIGHT_NORMAL;
+    }
+
+    public static boolean isMonospace(Typeface tf) {
+        if (tf == null) {
+            return false;
+        }
+        return tf == Typeface.MONOSPACE || tf.equals(Typeface.MONOSPACE);
+    }
+
+    public static boolean isBoldTypeface(Typeface tf) {
+        if (tf == null) {
+            return false;
+        }
+        if (tf.isBold()) {
+            return true;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                if (tf.getWeight() >= 500) {
+                    return true;
+                }
+            } catch (Throwable ignore) {
+            }
+        }
+        return tf == AndroidUtilities.mediumTypeface;
+    }
+
+    public static Typeface getRegularTypeface() {
+        return resolveStyleTypeface(false, false);
+    }
+
+    public static Typeface getBoldTypeface() {
+        return resolveStyleTypeface(true, false);
+    }
+
+    public static Typeface resolveStyleTypeface(boolean bold, boolean italic) {
+        int mode = SaragramConfig.getFontMode();
+        int weightMode = SaragramConfig.getFontWeightMode();
+        if (mode == SaragramConfig.FONT_DEFAULT && weightMode == SaragramConfig.FONT_WEIGHT_NORMAL) {
+            return null;
+        }
+        boolean effectiveBold = bold || weightMode == SaragramConfig.FONT_WEIGHT_BOLD;
+        int style = (effectiveBold && italic) ? Typeface.BOLD_ITALIC
+                : (effectiveBold ? Typeface.BOLD : (italic ? Typeface.ITALIC : Typeface.NORMAL));
+
+        if (mode == SaragramConfig.FONT_DEFAULT || mode == SaragramConfig.FONT_SYSTEM) {
+            String key = "sys:" + mode + ":" + style + ":" + weightMode;
+            Typeface cached = CACHE.get(key);
+            if (cached != null) {
+                return cached;
+            }
+            Typeface resolved = applyWeight(Typeface.DEFAULT, effectiveBold, italic, style, weightMode);
+            if (resolved != null) {
+                CACHE.put(key, resolved);
+            }
+            return resolved;
+        }
+
+        String cacheKey = mode + ":" + style + ":" + weightMode;
+        Typeface cached = CACHE.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+
+        Typeface loaded = loadForMode(mode, effectiveBold, italic, style, weightMode);
+        if (loaded != null) {
+            CACHE.put(cacheKey, loaded);
+        }
+        return loaded;
     }
 
     public static Typeface resolveTypeface(String assetPath) {
@@ -40,34 +134,108 @@ public final class SaragramFontManager {
         if (path.contains("mono")) {
             return Typeface.MONOSPACE;
         }
-        boolean bold = path.contains("medium") || path.contains("bold") || weightMode == SaragramConfig.FONT_WEIGHT_BOLD;
+        boolean bold = path.contains("medium") || path.contains("bold");
         boolean italic = path.contains("italic");
-        int style = (bold && italic) ? Typeface.BOLD_ITALIC
-                : (bold ? Typeface.BOLD : (italic ? Typeface.ITALIC : Typeface.NORMAL));
+        return resolveStyleTypeface(bold, italic);
+    }
 
-        if (mode == SaragramConfig.FONT_DEFAULT || mode == SaragramConfig.FONT_SYSTEM) {
-            Typeface base = Typeface.DEFAULT;
-            return applyWeight(base, bold, italic, style, weightMode);
+    public static Typeface resolvePaintTypeface(Typeface requested) {
+        if (isMonospace(requested)) {
+            return requested;
         }
-
-        String cacheKey = mode + ":" + style + ":" + weightMode;
-        Typeface cached = CACHE.get(cacheKey);
-        if (cached != null) {
-            return cached;
+        if (!isCustomFontActive()) {
+            return requested;
         }
+        boolean bold = isBoldTypeface(requested);
+        boolean italic = requested != null && requested.isItalic();
+        Typeface resolved = resolveStyleTypeface(bold, italic);
+        return resolved != null ? resolved : requested;
+    }
 
-        Typeface loaded = loadForMode(mode, bold, italic, style);
-        if (loaded != null) {
-            if (weightMode == SaragramConfig.FONT_WEIGHT_MEDIUM && !bold) {
-                loaded = applyWeight(loaded, false, italic, style, weightMode);
+    public static void applyToPaint(TextPaint paint, boolean bold) {
+        if (paint == null) {
+            return;
+        }
+        if (isCustomFontActive()) {
+            Typeface tf = resolveStyleTypeface(bold, false);
+            if (tf != null) {
+                paint.setTypeface(tf);
+                return;
             }
-            CACHE.put(cacheKey, loaded);
         }
-        return loaded;
+        paint.setTypeface(bold ? AndroidUtilities.bold() : Typeface.DEFAULT);
+    }
+
+    public static void applyToViewTree(View root) {
+        if (root == null) {
+            return;
+        }
+        boolean active = isCustomFontActive();
+        applyToViewTreeInternal(root, active);
+    }
+
+    private static void applyToViewTreeInternal(View view, boolean active) {
+        if (view == null) {
+            return;
+        }
+        if (view instanceof SimpleTextView) {
+            ((SimpleTextView) view).refreshSaragramTypeface();
+        } else if (view instanceof AnimatedTextView) {
+            ((AnimatedTextView) view).refreshSaragramTypeface();
+        } else if (view instanceof TextView) {
+            TextView tv = (TextView) view;
+            Typeface cur = tv.getTypeface();
+            if (!isMonospace(cur)) {
+                boolean bold = isBoldTypeface(cur);
+                boolean italic = cur != null && cur.isItalic();
+                Typeface target;
+                if (active) {
+                    target = resolveStyleTypeface(bold, italic);
+                } else {
+                    if (bold && italic) {
+                        target = Typeface.create(AndroidUtilities.bold(), Typeface.BOLD_ITALIC);
+                    } else if (bold) {
+                        target = AndroidUtilities.bold();
+                    } else if (italic) {
+                        target = Typeface.defaultFromStyle(Typeface.ITALIC);
+                    } else {
+                        target = Typeface.DEFAULT;
+                    }
+                }
+                if (target != null && cur != target) {
+                    tv.setTypeface(target);
+                }
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            int count = vg.getChildCount();
+            for (int i = 0; i < count; i++) {
+                applyToViewTreeInternal(vg.getChildAt(i), active);
+            }
+        }
+    }
+
+    public static void refreshAllUi(Activity activity) {
+        AndroidUtilities.clearSaragramTypefaceCache();
+        if (activity != null && activity.getWindow() != null) {
+            View decor = activity.getWindow().getDecorView();
+            if (decor != null) {
+                applyToViewTree(decor);
+            }
+        }
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false);
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface);
+        for (int acc = 0; acc < UserConfig.MAX_ACCOUNT_COUNT; acc++) {
+            if (UserConfig.getInstance(acc).isClientActivated()) {
+                NotificationCenter.getInstance(acc).postNotificationName(NotificationCenter.dialogsNeedReload);
+                NotificationCenter.getInstance(acc).postNotificationName(NotificationCenter.updateInterfaces, 0);
+            }
+        }
     }
 
     private static Typeface applyWeight(Typeface base, boolean bold, boolean italic, int style, int weightMode) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             int w = bold ? 700 : (weightMode == SaragramConfig.FONT_WEIGHT_MEDIUM ? 500 : 400);
             try {
                 return Typeface.create(base, w, italic);
@@ -84,7 +252,7 @@ public final class SaragramFontManager {
         return base;
     }
 
-    private static Typeface loadForMode(int mode, boolean bold, boolean italic, int style) {
+    private static Typeface loadForMode(int mode, boolean bold, boolean italic, int style, int weightMode) {
         Context context = ApplicationLoader.applicationContext;
         if (context == null) {
             return null;
@@ -105,7 +273,10 @@ public final class SaragramFontManager {
                 if (base == null) {
                     return null;
                 }
-                return style == Typeface.NORMAL ? base : Typeface.create(base, style);
+                if (!bold && !italic && weightMode == SaragramConfig.FONT_WEIGHT_NORMAL) {
+                    return base;
+                }
+                return applyWeight(base, bold, italic, style, weightMode);
             }
 
             String assetName = getBundledAsset(mode, bold);
@@ -115,6 +286,9 @@ public final class SaragramFontManager {
             Typeface base = Typeface.createFromAsset(context.getAssets(), assetName);
             if (base == null) {
                 return null;
+            }
+            if (weightMode == SaragramConfig.FONT_WEIGHT_MEDIUM && !bold) {
+                return applyWeight(base, false, italic, style, weightMode);
             }
             return italic ? Typeface.create(base, bold ? Typeface.BOLD_ITALIC : Typeface.ITALIC) : base;
         } catch (Throwable e) {
@@ -208,7 +382,6 @@ public final class SaragramFontManager {
     }
 
     private static boolean isSupportedFontHeader(byte[] h) {
-        // TrueType (00 01 00 00 / "true"), OpenType ("OTTO"), or TrueType Collection ("ttcf")
         if (h[0] == 0x00 && h[1] == 0x01 && h[2] == 0x00 && h[3] == 0x00) {
             return true;
         }

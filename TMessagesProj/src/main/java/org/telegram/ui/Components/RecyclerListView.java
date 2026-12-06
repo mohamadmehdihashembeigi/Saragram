@@ -2534,6 +2534,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             child.setEnabled(false);
             child.setAccessibilityDelegate(null);
         }
+        org.telegram.saragram.SaragramFontManager.applyToViewTree(child);
         super.onChildAttachedToWindow(child);
     }
 

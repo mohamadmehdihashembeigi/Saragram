@@ -7519,6 +7519,7 @@ public class Theme {
 
         dialogs_countTextPaint.setTextSize(dp(12));
         dialogs_countTextPaint2.setTextSize(dp(13));
+        applySaragramFonts();
     }
 
     public static void createDialogsResources(Context context) {
@@ -7631,6 +7632,7 @@ public class Theme {
         dialogs_tagTextPaint.setTextSize(dp(10));
         dialogs_searchNamePaint.setTextSize(dp(16));
         dialogs_searchNameEncryptedPaint.setTextSize(dp(16));
+        applySaragramFonts();
     }
 
     public static void applyDialogsTheme() {
@@ -7714,6 +7716,84 @@ public class Theme {
             profile_verifiedDrawable = null;
             createProfileResources(context);
         }
+        applySaragramFonts();
+    }
+
+    public static void applySaragramFonts() {
+        if (dialogs_namePaint != null) {
+            for (int a = 0; a < dialogs_namePaint.length; a++) {
+                org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_namePaint[a], true);
+            }
+        }
+        if (dialogs_nameEncryptedPaint != null) {
+            for (int a = 0; a < dialogs_nameEncryptedPaint.length; a++) {
+                org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_nameEncryptedPaint[a], true);
+            }
+        }
+        if (dialogs_messagePaint != null) {
+            for (int a = 0; a < dialogs_messagePaint.length; a++) {
+                org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_messagePaint[a], false);
+            }
+        }
+        if (dialogs_messagePrintingPaint != null) {
+            for (int a = 0; a < dialogs_messagePrintingPaint.length; a++) {
+                org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_messagePrintingPaint[a], false);
+            }
+        }
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_searchNamePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_searchNameEncryptedPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_messageNamePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_timePaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_timePaintBold, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_timePaintBoldAccent, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_countTextPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_countTextPaint2, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_archiveTextPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_archiveTextPaintSmall, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_onlinePaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_offlinePaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(dialogs_tagTextPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(profile_aboutTextPaint, false);
+
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_msgTextPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_msgGameTextPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_msgBotButtonPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_namePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_replyNamePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_replyTextPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_quoteTextPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_explanationTextPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_titleLabelTextPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_topicTextPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_forwardNamePaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_adminPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_timePaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_ephemeralPaint, false);
+
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_infoPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_infoBoldPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_stickerCommentCountPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_docNamePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_locationTitlePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_locationAddressPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_audioTimePaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_livePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_audioTitlePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_audioPerformerPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_botButtonPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_contactNamePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_contactPhonePaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_durationPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_gamePaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_shipmentPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_commentTextPaint, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_instantViewPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_actionTextPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_actionTextPaint2, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_actionTextPaint3, false);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_unlockExtendedMediaTextPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_contextResult_titleTextPaint, true);
+        org.telegram.saragram.SaragramFontManager.applyToPaint(chat_contextResult_descriptionTextPaint, false);
     }
 
     public static void createCommonMessageResources() {
@@ -7775,6 +7855,7 @@ public class Theme {
             chat_msgTextCodePaint.setTextSize(dp(Math.max(Math.min(10, SharedConfig.fontSize - 1), SharedConfig.fontSize - 2)));
             chat_msgTextCode2Paint.setTextSize(dp(Math.max(Math.min(10, SharedConfig.fontSize - 2), SharedConfig.fontSize - 3)));
             chat_msgTextCode3Paint.setTextSize(dp(Math.max(Math.min(10, SharedConfig.fontSize - 2), SharedConfig.fontSize - 5)));
+            applySaragramFonts();
         }
     }
 
@@ -7884,6 +7965,7 @@ public class Theme {
             addChatPaint(key_paint_chatComposeBackground, chat_composeBackgroundPaint, key_chat_messagePanelBackground);
             addChatPaint(key_paint_chatTimeBackground, chat_timeBackgroundPaint, key_chat_mediaTimeBackground);
         }
+        applySaragramFonts();
     }
 
     public static void createChatResources(Context context, boolean fontsOnly) {
@@ -8619,6 +8701,7 @@ public class Theme {
         }
 
         profile_aboutTextPaint.setTextSize(dp(16));
+        applySaragramFonts();
     }
 
     private static ColorFilter currentShareColorFilter;

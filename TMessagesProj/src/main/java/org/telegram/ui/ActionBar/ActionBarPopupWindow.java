@@ -835,6 +835,7 @@ public class ActionBarPopupWindow extends PopupWindow {
     @Override
     public void showAsDropDown(View anchor, int xoff, int yoff) {
         try {
+            org.telegram.saragram.SaragramFontManager.applyToViewTree(getContentView());
             super.showAsDropDown(anchor, xoff, yoff);
             registerListener(anchor);
         } catch (Exception e) {
@@ -1010,6 +1011,7 @@ public class ActionBarPopupWindow extends PopupWindow {
 
     @Override
     public void showAtLocation(View parent, int gravity, int x, int y) {
+        org.telegram.saragram.SaragramFontManager.applyToViewTree(getContentView());
         super.showAtLocation(parent, gravity, x, y);
         unregisterListener();
     }

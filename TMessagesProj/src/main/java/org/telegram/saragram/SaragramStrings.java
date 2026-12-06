@@ -752,6 +752,67 @@ public final class SaragramStrings {
         put("chat_export_done_fmt", "%1$d پیام در %2$s ذخیره شد.", "Exported %1$d messages to %2$s.");
         put("chat_export_failed", "خطا در خروجی گرفتن از چت.", "Failed to export chat.");
         put("copy_text", "کپی متن", "Copy text");
+
+        // Phase 9 — Proxy Telegram Channels & Unfiltered Mirrors, Timed Media, Anti-Delete Style & Call Scheduling
+        put("proxy_fetch_tg_channels", "دریافت پروکسی سریع از کانال‌های تلگرام", "Fetch fresh proxies from Telegram channels");
+        put("proxy_use_tg_channels", "استفاده خودکار از کانال‌های پروکسی تلگرام", "Auto-harvest proxies from Telegram channels");
+        put("proxy_tg_channels_list", "کانال‌های پروکسی تلگرام", "Telegram proxy channels");
+        put("proxy_tg_channels_hint", "نام کاربری کانال‌ها را با کاما جدا کنید (مثلاً ProxyMTProto, MTP_roto)", "Comma-separated channel usernames (e.g. ProxyMTProto, MTP_roto)");
+        put("proxy_status_fetching_channels", "در حال دریافت پروکسی از کانال‌های تلگرام...", "Fetching proxies from Telegram channels...");
+        put("proxy_sources_info", "ساراگرام علاوه بر میرورهای بدون فیلتر و مستقیم، به‌طور خودکار پروکسی‌های تازه را از کانال‌های تلگرام ذخیره می‌کند تا حتی بدون فیلترشکن سریع‌ترین پروکسی در دسترس باشد.", "Saragram combines unfiltered mirrors, direct feeds, and Telegram proxy channels with local caching so fast proxies load reliably even without a VPN.");
+        put("reset_default", "بازگشت به پیش‌فرض", "Reset to default");
+
+        put("save_timed_media_enabled", "دکمه ذخیره عکس و ویدیوی تایم‌دار (یک‌بار مصرف)", "Save button for timed / view-once media");
+        put("allow_timed_media_screenshot", "اجازه اسکرین‌شات در صفحه مدیای تایم‌دار", "Allow screenshots in timed media viewer");
+        put("save_timed_media_action", "ذخیره مدیای تایم‌دار", "Save timed media");
+        put("save_timed_media_done_fmt", "با موفقیت ذخیره شد: %1$s", "Saved successfully: %1$s");
+        put("save_timed_media_failed", "ذخیره مدیای تایم‌دار ناموفق بود.", "Failed to save timed media.");
+
+        put("antidelete_style_title", "شخصی‌سازی ظاهر پیام‌های حذف‌شده", "Deleted message appearance");
+        put("sec_antidelete_style", "ظاهر و رنگ پیام‌های حذف‌شده (آنتی‌دلیت)", "Deleted message style (Anti-Delete)");
+        put("antidelete_style_enabled", "کمرنگ شدن و استایل سفارشی پیام‌های حذف‌شده", "Dim & style deleted messages");
+        put("antidelete_opacity", "درصد شفافیت / پررنگی پیام حذف‌شده", "Deleted message opacity");
+        put("antidelete_tag_color", "رنگ برچسب حذف‌شده", "Deleted tag color");
+        put("antidelete_bubble_tint", "رنگ پس‌زمینه / هایلایت حباب پیام", "Bubble highlight tint color");
+        put("antidelete_bubble_tint_alpha", "شدت رنگ هایلایت حباب", "Bubble highlight intensity");
+        put("antidelete_custom_tag", "متن دلخواه برچسب حذف‌شده", "Custom deleted label text");
+        put("antidelete_strikethrough", "خط‌خورده کردن متن پیام حذف‌شده", "Strikethrough deleted message text");
+        put("antidelete_style_reset", "بازگردانی ظاهر پیام‌های حذف‌شده به پیش‌فرض", "Reset deleted message style to default");
+        put("antidelete_style_reset_done", "تنظیمات ظاهر پیام‌های حذف‌شده به پیش‌فرض برگشت.", "Deleted message style reset to default.");
+        put("antidelete_style_info", "می‌توانید میزان کمرنگی (۲۵٪ تا ۱۰۰٪)، رنگ برچسب، رنگ هایلایت حباب، متن برچسب و خط‌خوردگی پیام‌های پاک‌شده را دقیقاً به سلیقه خود تنظیم کنید.", "Customize opacity (25%–100%), tag color, bubble highlight tint, custom label text, and strikethrough for anti-deleted messages.");
+        put("antidelete_color_default", "پیش‌فرض پوسته", "Theme default");
+        put("antidelete_color_none", "بدون رنگ (فقط کمرنگ)", "None (dim only)");
+        put("antidelete_color_red", "قرمز", "Red");
+        put("antidelete_color_crimson", "زرشکی ساراگرام", "Saragram Crimson");
+        put("antidelete_color_orange", "نارنجی", "Orange");
+        put("antidelete_color_amber", "کهربایی / زرد", "Amber");
+        put("antidelete_color_purple", "بنفش", "Purple");
+        put("antidelete_color_blue", "آبی", "Blue");
+        put("antidelete_color_teal", "سبزآبی", "Teal");
+        put("antidelete_color_gray", "خاکستری", "Gray");
+        put("antidelete_color_custom_hex", "کد رنگ دلخواه (Hex)", "Custom Hex color");
+        put("antidelete_color_hex_invalid", "کد رنگ نامعتبر است. نمونه درست: #E53935", "Invalid hex color. Example: #E53935");
+
+        put("call_schedule_action", "زمان‌بندی تماس", "Schedule Call");
+        put("call_schedule_title", "زمان‌بندی تماس خصوصی", "Schedule Private Call");
+        put("call_schedule_voice", "تماس صوتی", "Voice Call");
+        put("call_schedule_video", "تماس تصویری", "Video Call");
+        put("call_schedule_hour", "ساعت", "Hour");
+        put("call_schedule_minute", "دقیقه", "Minute");
+        put("call_schedule_send_reminder", "ارسال پیام یادآور خودکار به مخاطب", "Send automatic reminder message to contact");
+        put("call_schedule_confirm", "ثبت زمان‌بندی", "Schedule");
+        put("call_schedule_past_error", "لطفاً زمانی در آینده انتخاب کنید.", "Please select a future date and time.");
+        put("call_schedule_done_fmt", "تماس با %1$s برای %2$s زمان‌بندی شد.", "Call with %1$s scheduled for %2$s.");
+        put("call_schedule_reminder_msg_fmt", "یادآوری تماس: یک %1$s برای %2$s زمان‌بندی شده است.", "Call reminder: A %1$s has been scheduled for %2$s.");
+        put("call_schedule_notif_title", "زمان تماس فرا رسید", "Scheduled Call");
+        put("call_schedule_notif_voice", "برای شروع تماس صوتی ضربه بزنید", "Tap to start your scheduled voice call");
+        put("call_schedule_notif_video", "برای شروع تماس تصویری ضربه بزنید", "Tap to start your scheduled video call");
+        put("call_schedule_start_now", "برقراری تماس", "Start Call");
+        put("call_schedule_open_chat", "باز کردن چت", "Open Chat");
+        put("call_schedule_manager_title", "تماس‌های زمان‌بندی‌شده", "Scheduled Calls");
+        put("call_schedule_empty", "هیچ تماس زمان‌بندی‌شده فعالی ندارید. از منوی چت خصوصی یا پروفایل مخاطب می‌توانید تماس زمان‌بندی کنید.", "No upcoming scheduled calls. Open any private chat or user profile menu to schedule a call.");
+        put("call_schedule_cancelled", "زمان‌بندی تماس لغو شد.", "Scheduled call cancelled.");
+        put("call_scheduler_enabled", "نمایش گزینه زمان‌بندی تماس خصوصی در چت و پروفایل", "Show 1-on-1 call scheduling in chat & profile");
     }
 
     private SaragramStrings() {

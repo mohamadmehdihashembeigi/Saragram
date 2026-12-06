@@ -1776,6 +1776,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_no_forwards = 93;
     private final static int chat_menu_chat_status = 94;
     private final static int chat_menu_saragram_quick_btn = 95;
+    private final static int chat_menu_schedule_call = 96;
     private ActionBarMenuItem.Item saragramVoiceChangerItem;
     private ActionBarMenuItem saragramQuickActionItem;
     private int saragramSavedReadPosId = 0;
@@ -4373,6 +4374,10 @@ public class ChatActivity extends BaseFragment implements
                     org.telegram.saragram.SaragramSmartStatusAnnouncer.announceChatStatus(ChatActivity.this, currentAccount, dialog_id, currentUser, currentChat, chatInfo, true);
                 } else if (id == chat_menu_saragram_quick_btn) {
                     saragramRunQuickAction();
+                } else if (id == chat_menu_schedule_call) {
+                    if (currentUser != null && getParentActivity() != null) {
+                        org.telegram.saragram.SaragramCallScheduler.showScheduleDialog(getParentActivity(), ChatActivity.this, currentAccount, currentUser);
+                    }
                 } else if (id == translate) {
                     getMessagesController().getTranslateController().setHideTranslateDialog(getDialogId(), false, true);
                     if (!getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId(), true)) {
@@ -4822,6 +4827,11 @@ public class ChatActivity extends BaseFragment implements
                         ? org.telegram.saragram.SaragramStrings.get("hidden_chat_unhide_action")
                         : org.telegram.saragram.SaragramStrings.get("hidden_chat_hide_action");
                 headerItem.lazilyAddSubItem(chat_menu_hidden_chat, R.drawable.msg_secret, hideLabel);
+            }
+            if (org.telegram.saragram.SaragramConfig.isCallSchedulerEnabled()
+                    && currentUser != null && !currentUser.bot && !currentUser.self
+                    && !UserObject.isDeleted(currentUser) && currentEncryptedChat == null) {
+                headerItem.lazilyAddSubItem(chat_menu_schedule_call, R.drawable.msg_callback, org.telegram.saragram.SaragramStrings.get("call_schedule_action"));
             }
             if (org.telegram.saragram.SaragramConfig.isNoForwardsShortcutEnabled() && currentUser != null && currentEncryptedChat == null) {
                 headerItem.lazilyAddSubItem(chat_menu_no_forwards, R.drawable.msg_secret, org.telegram.saragram.SaragramStrings.get("no_forwards_action"));

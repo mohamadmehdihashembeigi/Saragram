@@ -36,6 +36,8 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_CHAT_QUICK_ACTION = 300;
     private static final int ID_MESSAGE_REMINDER = 303;
     private static final int ID_OPEN_REMINDERS = 304;
+    private static final int ID_CALL_SCHEDULER = 309;
+    private static final int ID_OPEN_SCHEDULED_CALLS = 310;
     private static final int ID_JALALI_DATE_JUMP = 305;
     private static final int ID_ENTITY_EXTRACTOR = 306;
     private static final int ID_CHAT_ANALYTICS = 307;
@@ -219,6 +221,11 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
         if (SaragramConfig.isMessageReminderEnabled()) {
             items.add(UItem.asButton(ID_OPEN_REMINDERS, SaragramStrings.get("reminders_title")));
         }
+        items.add(UItem.asCheck(ID_CALL_SCHEDULER, SaragramStrings.get("call_scheduler_enabled"))
+                .setChecked(SaragramConfig.isCallSchedulerEnabled()));
+        if (SaragramConfig.isCallSchedulerEnabled()) {
+            items.add(UItem.asButton(ID_OPEN_SCHEDULED_CALLS, SaragramStrings.get("call_schedule_manager_title")));
+        }
         items.add(UItem.asCheck(ID_JALALI_DATE_JUMP, SaragramStrings.get("jalali_date_jump"))
                 .setChecked(SaragramConfig.isJalaliDateJumpEnabled()));
         items.add(UItem.asCheck(ID_ENTITY_EXTRACTOR, SaragramStrings.get("entity_extractor"))
@@ -378,6 +385,12 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_OPEN_REMINDERS:
                 presentFragment(new SaragramRemindersActivity());
+                return;
+            case ID_CALL_SCHEDULER:
+                SaragramConfig.setCallSchedulerEnabled(!SaragramConfig.isCallSchedulerEnabled());
+                break;
+            case ID_OPEN_SCHEDULED_CALLS:
+                presentFragment(new SaragramScheduledCallsActivity());
                 return;
             case ID_JALALI_DATE_JUMP:
                 SaragramConfig.setJalaliDateJumpEnabled(!SaragramConfig.isJalaliDateJumpEnabled());

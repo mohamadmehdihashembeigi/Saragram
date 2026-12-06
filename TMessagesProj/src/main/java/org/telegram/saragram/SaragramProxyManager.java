@@ -1,5 +1,6 @@
 package org.telegram.saragram;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.SystemClock;
@@ -8,6 +9,7 @@ import android.text.TextUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
@@ -16,6 +18,8 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_keyboard;
 import org.telegram.utils.proxy.ProxySettings;
 
 import java.io.ByteArrayOutputStream;
@@ -26,10 +30,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
@@ -41,19 +51,37 @@ public final class SaragramProxyManager {
         void onStatusChanged(String statusMessage, boolean finished, boolean connected);
     }
 
-    // Verified frequently-updated MTProto repositories fetched across multiple independent CDN mirrors.
-    private static final String[][] GITHUB_PROXY_FEEDS = {
-            {"SoliSpirit/mtproto", "master", "verified.txt"},
-            {"ALIILAPRO/MTProtoProxy", "main", "mtproto.txt"},
-            {"Argh94/Proxy-List", "main", "MTProto.txt"},
-            {"0xRadikal/Free-Telegram-Proxy", "main", "top50.txt"},
-            {"kort0881/telegram-proxy-collector", "main", "proxy_all_mtproto.txt"},
-            {"tgmtproxy/telegram-mtproto-proxy-list", "main", "proxies.txt"},
-            {"0xRadikal/Free-Telegram-Proxy", "main", "top100.txt"},
-            {"SoliSpirit/mtproto", "master", "all_proxies.txt"}
+    // Direct non-GitHub-raw / GitHub Pages endpoints that often remain reachable in restricted networks without VPN.
+    private static final String[] DIRECT_UNFILTERED_FEEDS = {
+            "https://iwizard7.github.io/MTProxy_list/stable.txt",
+            "https://iwizard7.github.io/MTProxy_list/working.txt",
+            "https://iwizard7.github.io/MTProxy_list/endpoints.json",
+            "https://mtpro.xyz/api/?type=mtproto",
+            "https://mtpro.xyz/api/?type=mtproto&country=DE",
+            "https://mtpro.xyz/api/?type=mtproto&country=NL",
+            "https://mtpro.xyz/api/?type=mtproto&country=FI"
     };
 
+    // High-frequency verified MTProto repositories fetched in parallel across multiple Iran-friendly and global mirrors.
+    private static final String[][] GITHUB_PROXY_FEEDS = {
+            {"iwizard7/MTProxy_list", "main", "stable.txt"},
+            {"SoliSpirit/mtproto", "master", "verified.txt"},
+            {"0xRadikal/Free-Telegram-Proxy", "main", "top50.txt"},
+            {"ALIILAPRO/MTProtoProxy", "main", "mtproto.txt"},
+            {"Grim1313/mtproto-for-telegram", "main", "proxies.txt"},
+            {"Chumbayoumba/free-mtproto-proxy", "main", "tg.json"},
+            {"Argh94/Proxy-List", "main", "MTProto.txt"},
+            {"kort0881/telegram-proxy-collector", "main", "proxy_all_mtproto.txt"},
+            {"tgmtproxy/telegram-mtproto-proxy-list", "main", "proxies.txt"},
+            {"0xRadikal/Free-Telegram-Proxy", "main", "top100.txt"}
+    };
+
+    // Mix of Iran-accessible reverse-proxy mirrors and standard CDNs raced in parallel.
     private static final String[] CDN_MIRRORS = {
+            "https://ghfast.top/https://raw.githubusercontent.com/%s/%s/%s",
+            "https://gh-proxy.com/https://raw.githubusercontent.com/%s/%s/%s",
+            "https://raw.gitmirror.com/%s/%s/%s",
+            "https://cdn.statically.io/gh/%s/%s/%s",
             "https://cdn.jsdelivr.net/gh/%s@%s/%s",
             "https://fastly.jsdelivr.net/gh/%s@%s/%s",
             "https://gcore.jsdelivr.net/gh/%s@%s/%s",
@@ -61,29 +89,38 @@ public final class SaragramProxyManager {
     };
 
     private static final Pattern PROXY_LINK_PATTERN = Pattern.compile(
-            "(?:tg://proxy|tg:proxy|https?://t\\.me/proxy|https?://telegram\\.me/proxy)\\?[^\\s\"'<>]+",
+            "(?:tg://proxy|tg:proxy|https?://t\\.me/proxy|https?://telegram\\.me/proxy)\\?[^\\s\"'<>\\)\\]]+",
             Pattern.CASE_INSENSITIVE
     );
 
-    private static final int MAX_CANDIDATES_TO_PING = 48;
-    private static final int MAX_SAVED_HEALTHY = 10;
-    private static final int MAX_POOL_SIZE = 14;
+    private static final String CACHE_PREFS = "saragram_proxy_cache";
+    private static final String KEY_CACHED_PROXIES = "cached_mtproto_v2";
+    private static final int MAX_CACHED_PROXIES = 120;
+
+    private static final int MAX_CANDIDATES_TO_PING = 72;
+    private static final int MAX_SAVED_HEALTHY = 14;
+    private static final int MAX_POOL_SIZE = 16;
     private static final int MAX_FAILOVER_ATTEMPTS = 8;
-    private static final long MAX_ACCEPTABLE_PING_MS = 4500L;
-    private static final long PING_TIMEOUT_MS = 7000L;
-    private static final long VERIFY_CONNECT_TIMEOUT_MS = 5500L;
-    private static final long SMART_WATCHDOG_DELAY_MS = 7500L;
-    private static final long ALWAYS_WATCHDOG_DELAY_MS = 5000L;
-    private static final long AUTO_RETRY_COOLDOWN_MS = 45_000L;
-    private static final long POOL_EXHAUSTED_COOLDOWN_MS = 35_000L;
+    private static final long FAST_PING_PREFERRED_MS = 1600L;
+    private static final long MAX_ACCEPTABLE_PING_MS = 3800L;
+    private static final long PING_TIMEOUT_MS = 5200L;
+    private static final long FETCH_DEADLINE_MS = 6500L;
+    private static final long TG_CHANNEL_FETCH_DEADLINE_MS = 5500L;
+    private static final long VERIFY_CONNECT_TIMEOUT_MS = 4000L;
+    private static final long SMART_WATCHDOG_DELAY_MS = 7000L;
+    private static final long ALWAYS_WATCHDOG_DELAY_MS = 4500L;
+    private static final long AUTO_RETRY_COOLDOWN_MS = 40_000L;
+    private static final long POOL_EXHAUSTED_COOLDOWN_MS = 30_000L;
+    private static final long BG_CHANNEL_HARVEST_INTERVAL_MS = 30L * 60_000L;
 
     private static final AtomicBoolean scanInProgress = new AtomicBoolean(false);
+    private static final AtomicBoolean bgHarvestInProgress = new AtomicBoolean(false);
     private static volatile long lastAutoScanTime = 0L;
     private static volatile long lastPoolRefillTime = 0L;
+    private static volatile long lastBgChannelHarvestTime = 0L;
     private static volatile String lastStatusText = "";
     private static volatile long lastConnectedPingMs = -1L;
 
-    // Live DC connection verification state (steps through top pinged proxies until real DC connects).
     private static final List<SharedConfig.ProxyInfo> failoverQueue = new ArrayList<>();
     private static int failoverIndex = -1;
     private static int failoverAccount = 0;
@@ -99,7 +136,6 @@ public final class SaragramProxyManager {
             finishFailoverSuccess();
             return;
         }
-        // Current proxy answered DC2 ping but stalled connecting to the user's real DC — mark dead, step to next, and prune it.
         SharedConfig.ProxyInfo failed = null;
         if (failoverIndex < failoverQueue.size()) {
             failed = failoverQueue.get(failoverIndex);
@@ -235,7 +271,6 @@ public final class SaragramProxyManager {
         if (account != UserConfig.selectedAccount) {
             return;
         }
-        // If we are actively verifying a failover candidate and the account just connected, lock it in!
         if (failoverIndex >= 0 && account == failoverAccount
                 && (state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating)) {
             finishFailoverSuccess();
@@ -249,6 +284,7 @@ public final class SaragramProxyManager {
         }
         if (state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating) {
             AndroidUtilities.cancelRunOnUIThread(watchdogRunnable);
+            maybeHarvestTelegramChannelsInBackground(account);
             return;
         }
         if (state == ConnectionsManager.ConnectionStateWaitingForNetwork) {
@@ -304,6 +340,49 @@ public final class SaragramProxyManager {
         failoverListener = null;
     }
 
+    public static void fetchFromTelegramChannelsNow(int account, StatusListener listener) {
+        if (!scanInProgress.compareAndSet(false, true)) {
+            if (listener != null) {
+                failoverListener = listener;
+                notifyListener(listener, lastStatusText, false, false);
+            }
+            return;
+        }
+        cancelFailover();
+        lastStatusText = SaragramStrings.get("proxy_status_fetching_channels");
+        notifyListener(listener, lastStatusText, false, false);
+
+        Utilities.globalQueue.postRunnable(() -> {
+            Map<String, ProxySettings> found = new LinkedHashMap<>();
+            Set<String> channelKeys = new HashSet<>();
+            fetchFromTelegramChannelsBlocking(account, found, channelKeys);
+            if (!found.isEmpty()) {
+                persistCachedProxies(new ArrayList<>(found.values()));
+            }
+            if (found.isEmpty()) {
+                // Fall back to unfiltered HTTP sources + local cache if Telegram wasn't connected yet.
+                List<ProxySettings> httpList = fetchHttpCandidatesParallel();
+                for (ProxySettings s : httpList) {
+                    found.put(proxyKey(s), s);
+                }
+                for (ProxySettings s : loadCachedProxies()) {
+                    found.putIfAbsent(proxyKey(s), s);
+                }
+            }
+            List<ProxySettings> candidates = new ArrayList<>(found.values());
+            if (candidates.isEmpty()) {
+                scanInProgress.set(false);
+                lastStatusText = SaragramStrings.get("proxy_status_fetch_failed");
+                notifyListener(listener, lastStatusText, true, false);
+                return;
+            }
+            List<ProxySettings> toTest = selectCandidatesForPing(candidates, channelKeys, MAX_CANDIDATES_TO_PING);
+            lastStatusText = SaragramStrings.format("proxy_status_testing_fmt", toTest.size());
+            notifyListener(listener, lastStatusText, false, false);
+            AndroidUtilities.runOnUIThread(() -> pingAndVerifyBest(account, toTest, channelKeys, true, listener));
+        });
+    }
+
     public static void findAndConnectBestProxy(int account, boolean manual, StatusListener listener) {
         if (!scanInProgress.compareAndSet(false, true)) {
             if (listener != null) {
@@ -332,11 +411,35 @@ public final class SaragramProxyManager {
         }
 
         Utilities.globalQueue.postRunnable(() -> {
-            List<ProxySettings> candidates = fetchCandidates();
-            if (candidates.isEmpty() && !savedFallback.isEmpty()) {
-                candidates.addAll(savedFallback);
+            Map<String, ProxySettings> combined = new LinkedHashMap<>();
+            Set<String> channelKeys = new HashSet<>();
+
+            // 1. If Telegram is currently connected and channel harvesting is enabled, grab ultra-fresh channel proxies directly over MTProto.
+            int connState = ConnectionsManager.getInstance(account).getConnectionState();
+            if (SaragramConfig.isProxyUseTelegramChannels()
+                    && (connState == ConnectionsManager.ConnectionStateConnected || connState == ConnectionsManager.ConnectionStateUpdating)) {
+                fetchFromTelegramChannelsBlocking(account, combined, channelKeys);
             }
 
+            // 2. Race unfiltered direct feeds + Iran-accessible reverse mirrors + CDN mirrors in parallel with a strict 6.5s cap.
+            List<ProxySettings> httpFetched = fetchHttpCandidatesParallel();
+            for (ProxySettings s : httpFetched) {
+                combined.putIfAbsent(proxyKey(s), s);
+            }
+
+            if (!combined.isEmpty()) {
+                persistCachedProxies(new ArrayList<>(combined.values()));
+            }
+
+            // 3. Always merge local cached proxies (including previously harvested Telegram channel proxies) so cold-start without VPN works immediately!
+            for (ProxySettings s : loadCachedProxies()) {
+                combined.putIfAbsent(proxyKey(s), s);
+            }
+            for (ProxySettings s : savedFallback) {
+                combined.putIfAbsent(proxyKey(s), s);
+            }
+
+            List<ProxySettings> candidates = new ArrayList<>(combined.values());
             if (candidates.isEmpty()) {
                 scanInProgress.set(false);
                 lastStatusText = SaragramStrings.get("proxy_status_fetch_failed");
@@ -344,52 +447,241 @@ public final class SaragramProxyManager {
                 return;
             }
 
-            List<ProxySettings> toTest = selectCandidatesForPing(candidates, MAX_CANDIDATES_TO_PING);
+            List<ProxySettings> toTest = selectCandidatesForPing(candidates, channelKeys, MAX_CANDIDATES_TO_PING);
             lastStatusText = SaragramStrings.format("proxy_status_testing_fmt", toTest.size());
             notifyListener(listener, lastStatusText, false, false);
 
-            AndroidUtilities.runOnUIThread(() -> pingAndVerifyBest(account, toTest, manual, listener));
+            AndroidUtilities.runOnUIThread(() -> pingAndVerifyBest(account, toTest, channelKeys, manual, listener));
         });
     }
 
-    private static List<ProxySettings> fetchCandidates() {
-        Map<String, ProxySettings> unique = new LinkedHashMap<>();
-
-        String customUrl = SaragramConfig.getCustomProxySourceUrl();
-        if (!TextUtils.isEmpty(customUrl) && (customUrl.startsWith("https://") || customUrl.startsWith("http://"))) {
-            String body = downloadText(customUrl);
-            if (!TextUtils.isEmpty(body)) {
-                parseProxiesInto(body, unique);
-            }
+    private static void maybeHarvestTelegramChannelsInBackground(int account) {
+        if (!SaragramConfig.isProxyUseTelegramChannels()) {
+            return;
         }
+        long now = SystemClock.elapsedRealtime();
+        if (lastBgChannelHarvestTime > 0 && now - lastBgChannelHarvestTime < BG_CHANNEL_HARVEST_INTERVAL_MS) {
+            return;
+        }
+        if (!bgHarvestInProgress.compareAndSet(false, true)) {
+            return;
+        }
+        lastBgChannelHarvestTime = now;
+        Utilities.globalQueue.postRunnable(() -> {
+            try {
+                Map<String, ProxySettings> harvested = new LinkedHashMap<>();
+                Set<String> keys = new HashSet<>();
+                fetchFromTelegramChannelsBlocking(account, harvested, keys);
+                if (!harvested.isEmpty()) {
+                    persistCachedProxies(new ArrayList<>(harvested.values()));
+                }
+            } catch (Throwable ignore) {
+            } finally {
+                bgHarvestInProgress.set(false);
+            }
+        });
+    }
 
-        int workingFeeds = 0;
-        for (String[] feed : GITHUB_PROXY_FEEDS) {
-            if (workingFeeds >= 4 && unique.size() >= 180) {
+    private static List<String> getConfiguredChannelUsernames() {
+        String raw = SaragramConfig.getProxyTelegramChannels();
+        if (TextUtils.isEmpty(raw)) {
+            raw = SaragramConfig.DEFAULT_PROXY_TG_CHANNELS;
+        }
+        List<String> out = new ArrayList<>();
+        String[] parts = raw.split("[,\\s;\\n]+");
+        for (String p : parts) {
+            if (TextUtils.isEmpty(p)) continue;
+            String clean = p.trim();
+            if (clean.startsWith("https://t.me/")) {
+                clean = clean.substring("https://t.me/".length());
+            } else if (clean.startsWith("http://t.me/")) {
+                clean = clean.substring("http://t.me/".length());
+            } else if (clean.startsWith("t.me/")) {
+                clean = clean.substring("t.me/".length());
+            }
+            while (clean.startsWith("@")) {
+                clean = clean.substring(1);
+            }
+            int slash = clean.indexOf('/');
+            if (slash > 0) {
+                clean = clean.substring(0, slash);
+            }
+            if (clean.length() >= 4 && clean.matches("[A-Za-z0-9_]+") && !out.contains(clean)) {
+                out.add(clean);
+            }
+            if (out.size() >= 8) {
                 break;
             }
-            String body = fetchFeedWithMirrors(feed[0], feed[1], feed[2]);
-            if (!TextUtils.isEmpty(body)) {
-                int before = unique.size();
-                parseProxiesInto(body, unique);
-                if (unique.size() > before) {
-                    workingFeeds++;
+        }
+        return out;
+    }
+
+    private static void fetchFromTelegramChannelsBlocking(int account, Map<String, ProxySettings> out, Set<String> channelKeys) {
+        if (!UserConfig.isValidAccount(account)) {
+            return;
+        }
+        int connState = ConnectionsManager.getInstance(account).getConnectionState();
+        if (connState != ConnectionsManager.ConnectionStateConnected && connState != ConnectionsManager.ConnectionStateUpdating) {
+            return;
+        }
+        List<String> channels = getConfiguredChannelUsernames();
+        if (channels.isEmpty()) {
+            return;
+        }
+
+        final Map<String, ProxySettings> syncMap = Collections.synchronizedMap(new LinkedHashMap<>());
+        final CountDownLatch latch = new CountDownLatch(channels.size());
+        final ConnectionsManager cm = ConnectionsManager.getInstance(account);
+
+        for (String username : channels) {
+            TLRPC.TL_contacts_resolveUsername resolveReq = new TLRPC.TL_contacts_resolveUsername();
+            resolveReq.username = username;
+            cm.sendRequest(resolveReq, (res, err) -> {
+                if (!(res instanceof TLRPC.TL_contacts_resolvedPeer)) {
+                    latch.countDown();
+                    return;
+                }
+                TLRPC.TL_contacts_resolvedPeer resolved = (TLRPC.TL_contacts_resolvedPeer) res;
+                if (resolved.chats == null || resolved.chats.isEmpty()) {
+                    latch.countDown();
+                    return;
+                }
+                TLRPC.Chat chat = resolved.chats.get(0);
+                TLRPC.TL_inputPeerChannel peer = new TLRPC.TL_inputPeerChannel();
+                peer.channel_id = chat.id;
+                peer.access_hash = chat.access_hash;
+
+                TLRPC.TL_messages_getHistory histReq = new TLRPC.TL_messages_getHistory();
+                histReq.peer = peer;
+                histReq.limit = 20;
+                cm.sendRequest(histReq, (hRes, hErr) -> {
+                    try {
+                        if (hRes instanceof TLRPC.messages_Messages) {
+                            TLRPC.messages_Messages msgs = (TLRPC.messages_Messages) hRes;
+                            if (msgs.messages != null) {
+                                for (TLRPC.Message msg : msgs.messages) {
+                                    extractProxiesFromTelegramMessage(msg, syncMap);
+                                }
+                            }
+                        }
+                    } catch (Throwable ignore) {
+                    } finally {
+                        latch.countDown();
+                    }
+                });
+            });
+        }
+
+        try {
+            latch.await(TG_CHANNEL_FETCH_DEADLINE_MS, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException ignore) {
+        }
+
+        synchronized (syncMap) {
+            for (Map.Entry<String, ProxySettings> e : syncMap.entrySet()) {
+                out.putIfAbsent(e.getKey(), e.getValue());
+                if (channelKeys != null) {
+                    channelKeys.add(e.getKey());
                 }
             }
         }
-
-        return new ArrayList<>(unique.values());
     }
 
-    private static String fetchFeedWithMirrors(String repo, String branch, String file) {
-        for (String mirror : CDN_MIRRORS) {
-            String url = String.format(Locale.US, mirror, repo, branch, file);
-            String body = downloadText(url);
-            if (!TextUtils.isEmpty(body)) {
-                return body;
+    private static void extractProxiesFromTelegramMessage(TLRPC.Message msg, Map<String, ProxySettings> out) {
+        if (msg == null) {
+            return;
+        }
+        if (!TextUtils.isEmpty(msg.message)) {
+            parseProxiesInto(msg.message, out);
+        }
+        if (msg.entities != null) {
+            for (TLRPC.MessageEntity entity : msg.entities) {
+                if (entity instanceof TLRPC.TL_messageEntityTextUrl) {
+                    parseProxiesInto(((TLRPC.TL_messageEntityTextUrl) entity).url, out);
+                }
             }
         }
-        return null;
+        if (msg.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
+            TLRPC.TL_replyInlineMarkup markup = (TLRPC.TL_replyInlineMarkup) msg.reply_markup;
+            if (markup.rows != null) {
+                for (TL_keyboard.KeyboardInlineButtonRow row : markup.rows) {
+                    if (row == null || row.buttons == null) continue;
+                    for (TL_keyboard.KeyboardInlineButton btn : row.buttons) {
+                        if (btn != null && btn.type instanceof TL_keyboard.TL_inlineButtonTypeUrl) {
+                            parseProxiesInto(((TL_keyboard.TL_inlineButtonTypeUrl) btn.type).url, out);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static List<ProxySettings> fetchHttpCandidatesParallel() {
+        final Map<String, ProxySettings> unique = Collections.synchronizedMap(new LinkedHashMap<>());
+        final List<String> urls = new ArrayList<>();
+
+        String customUrl = SaragramConfig.getCustomProxySourceUrl();
+        if (!TextUtils.isEmpty(customUrl) && (customUrl.startsWith("https://") || customUrl.startsWith("http://"))) {
+            urls.add(customUrl);
+        }
+
+        Collections.addAll(urls, DIRECT_UNFILTERED_FEEDS);
+
+        // Build diverse mirror URLs (spread across Iran-accessible reverse proxies & standard CDNs so at least several win fast).
+        for (int i = 0; i < GITHUB_PROXY_FEEDS.length; i++) {
+            String[] feed = GITHUB_PROXY_FEEDS[i];
+            int m1 = i % 4; // Iran-friendly reverse proxy mirror
+            int m2 = 4 + (i % 4); // Global CDN mirror
+            urls.add(String.format(Locale.US, CDN_MIRRORS[m1], feed[0], feed[1], feed[2]));
+            urls.add(String.format(Locale.US, CDN_MIRRORS[m2], feed[0], feed[1], feed[2]));
+        }
+
+        final ExecutorService pool = Executors.newFixedThreadPool(8);
+        final CountDownLatch done = new CountDownLatch(urls.size());
+        final AtomicBoolean stopEarly = new AtomicBoolean(false);
+
+        for (String url : urls) {
+            pool.execute(() -> {
+                try {
+                    if (stopEarly.get()) {
+                        return;
+                    }
+                    String body = downloadText(url);
+                    if (!TextUtils.isEmpty(body)) {
+                        Map<String, ProxySettings> local = new LinkedHashMap<>();
+                        parseProxiesInto(body, local);
+                        if (!local.isEmpty()) {
+                            synchronized (unique) {
+                                unique.putAll(local);
+                                if (unique.size() >= 140) {
+                                    stopEarly.set(true);
+                                }
+                            }
+                        }
+                    }
+                } catch (Throwable ignore) {
+                } finally {
+                    done.countDown();
+                }
+            });
+        }
+
+        long startMs = SystemClock.elapsedRealtime();
+        try {
+            while (SystemClock.elapsedRealtime() - startMs < FETCH_DEADLINE_MS) {
+                if (stopEarly.get() || done.await(250, TimeUnit.MILLISECONDS)) {
+                    break;
+                }
+            }
+        } catch (InterruptedException ignore) {
+        } finally {
+            stopEarly.set(true);
+            pool.shutdownNow();
+        }
+
+        synchronized (unique) {
+            return new ArrayList<>(unique.values());
+        }
     }
 
     private static String downloadText(String rawUrl) {
@@ -398,9 +690,9 @@ public final class SaragramProxyManager {
             URL url = new URL(rawUrl);
             conn = (HttpURLConnection) url.openConnection();
             conn.setInstanceFollowRedirects(true);
-            conn.setConnectTimeout(6000);
-            conn.setReadTimeout(7000);
-            conn.setRequestProperty("User-Agent", "Saragram/" + BuildConfig.SARAGRAM_VERSION);
+            conn.setConnectTimeout(3200);
+            conn.setReadTimeout(4200);
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 Saragram/" + BuildConfig.SARAGRAM_VERSION);
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) {
                 return null;
@@ -426,6 +718,65 @@ public final class SaragramProxyManager {
                 conn.disconnect();
             }
         }
+    }
+
+    private static void persistCachedProxies(List<ProxySettings> fresh) {
+        Context ctx = ApplicationLoader.applicationContext;
+        if (ctx == null || fresh == null || fresh.isEmpty()) {
+            return;
+        }
+        try {
+            Map<String, ProxySettings> merged = new LinkedHashMap<>();
+            for (ProxySettings s : fresh) {
+                if (s != null && s.isValid()) {
+                    merged.putIfAbsent(proxyKey(s), s);
+                }
+            }
+            for (ProxySettings old : loadCachedProxies()) {
+                if (merged.size() >= MAX_CACHED_PROXIES) break;
+                merged.putIfAbsent(proxyKey(old), old);
+            }
+            JSONArray arr = new JSONArray();
+            int count = 0;
+            for (ProxySettings s : merged.values()) {
+                if (count++ >= MAX_CACHED_PROXIES) break;
+                JSONObject o = new JSONObject();
+                o.put("h", s.getAddress());
+                o.put("p", s.getPort());
+                o.put("s", s.getSecret());
+                arr.put(o);
+            }
+            ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_CACHED_PROXIES, arr.toString())
+                    .apply();
+        } catch (Throwable ignore) {
+        }
+    }
+
+    private static List<ProxySettings> loadCachedProxies() {
+        List<ProxySettings> out = new ArrayList<>();
+        Context ctx = ApplicationLoader.applicationContext;
+        if (ctx == null) {
+            return out;
+        }
+        try {
+            String json = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE).getString(KEY_CACHED_PROXIES, "[]");
+            JSONArray arr = new JSONArray(json);
+            Map<String, ProxySettings> map = new LinkedHashMap<>();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                addIfValidMtproto(o.optString("h", ""), String.valueOf(o.optInt("p", 0)), o.optString("s", ""), map);
+            }
+            out.addAll(map.values());
+        } catch (Throwable ignore) {
+        }
+        return out;
+    }
+
+    private static String proxyKey(ProxySettings s) {
+        return s.getAddress().toLowerCase(Locale.US) + ":" + s.getPort() + ":" + s.getSecret();
     }
 
     public static void parseProxiesInto(String rawText, Map<String, ProxySettings> out) {
@@ -466,6 +817,8 @@ public final class SaragramProxyManager {
                     JSONObject obj = new JSONObject(trimmed);
                     if (obj.has("proxies")) {
                         array = obj.optJSONArray("proxies");
+                    } else if (obj.has("endpoints")) {
+                        array = obj.optJSONArray("endpoints");
                     } else if (obj.has("data")) {
                         array = obj.optJSONArray("data");
                     }
@@ -505,7 +858,6 @@ public final class SaragramProxyManager {
             return false;
         }
         String lower = secret.toLowerCase(Locale.US);
-        // Hex fake-TLS starts with "ee" (>34 chars with SNI domain); Base64URL fake-TLS starts with "7" (0xee...).
         return (lower.startsWith("ee") && secret.length() >= 34)
                 || (secret.startsWith("7") && secret.length() >= 22);
     }
@@ -547,18 +899,22 @@ public final class SaragramProxyManager {
         if (!settings.isValid()) {
             return;
         }
-        String key = server.toLowerCase(Locale.US) + ":" + port + ":" + secret;
+        String key = proxyKey(settings);
         if (!out.containsKey(key)) {
             out.put(key, settings);
         }
     }
 
-    private static List<ProxySettings> selectCandidatesForPing(List<ProxySettings> all, int limit) {
-        // Strictly prefer Fake-TLS (ee / 7...) which resists ISP DPI best, then padded (dd), then plain only as fallback.
+    private static List<ProxySettings> selectCandidatesForPing(List<ProxySettings> all, Set<String> channelKeys, int limit) {
+        List<ProxySettings> fromChannels = new ArrayList<>();
         List<ProxySettings> fakeTls = new ArrayList<>();
         List<ProxySettings> padded = new ArrayList<>();
         List<ProxySettings> plain = new ArrayList<>();
         for (ProxySettings s : all) {
+            if (channelKeys != null && channelKeys.contains(proxyKey(s))) {
+                fromChannels.add(s);
+                continue;
+            }
             String secret = s.getSecret();
             if (isFakeTlsSecret(secret)) {
                 fakeTls.add(s);
@@ -568,13 +924,17 @@ public final class SaragramProxyManager {
                 plain.add(s);
             }
         }
-        if (fakeTls.size() > 14) {
-            Collections.shuffle(fakeTls.subList(14, fakeTls.size()));
+        if (fakeTls.size() > 18) {
+            Collections.shuffle(fakeTls.subList(18, fakeTls.size()));
         }
-        if (padded.size() > 8) {
-            Collections.shuffle(padded.subList(8, padded.size()));
+        if (padded.size() > 10) {
+            Collections.shuffle(padded.subList(10, padded.size()));
         }
         List<ProxySettings> selected = new ArrayList<>(Math.min(limit, all.size()));
+        for (ProxySettings s : fromChannels) {
+            if (selected.size() >= limit) break;
+            selected.add(s);
+        }
         for (ProxySettings s : fakeTls) {
             if (selected.size() >= limit) break;
             selected.add(s);
@@ -583,7 +943,7 @@ public final class SaragramProxyManager {
             if (selected.size() >= limit) break;
             selected.add(s);
         }
-        if (selected.size() < 12) {
+        if (selected.size() < 16) {
             for (ProxySettings s : plain) {
                 if (selected.size() >= limit) break;
                 selected.add(s);
@@ -596,15 +956,24 @@ public final class SaragramProxyManager {
         final ProxySettings settings;
         final long pingMs;
         final boolean fakeTls;
+        final boolean fromChannel;
 
-        PingResult(ProxySettings settings, long pingMs, boolean fakeTls) {
+        PingResult(ProxySettings settings, long pingMs, boolean fakeTls, boolean fromChannel) {
             this.settings = settings;
             this.pingMs = pingMs;
             this.fakeTls = fakeTls;
+            this.fromChannel = fromChannel;
+        }
+
+        long effectiveScore() {
+            long score = pingMs;
+            if (fakeTls) score -= 120L;
+            if (fromChannel) score -= 80L;
+            return score;
         }
     }
 
-    private static void pingAndVerifyBest(int account, List<ProxySettings> candidates, boolean manual, StatusListener listener) {
+    private static void pingAndVerifyBest(int account, List<ProxySettings> candidates, Set<String> channelKeys, boolean manual, StatusListener listener) {
         final List<PingResult> healthy = Collections.synchronizedList(new ArrayList<>());
         final AtomicInteger remaining = new AtomicInteger(candidates.size());
         final AtomicBoolean finalized = new AtomicBoolean(false);
@@ -617,10 +986,19 @@ public final class SaragramProxyManager {
             synchronized (healthy) {
                 results = new ArrayList<>(healthy);
             }
-            // Prefer Fake-TLS first, then lowest ping.
-            results.sort(Comparator
-                    .comparingInt((PingResult r) -> r.fakeTls ? 0 : 1)
-                    .thenComparingLong(r -> r.pingMs));
+
+            // Prefer genuinely fast proxies (<= 1600ms) first; only use slower proxies if none fast are reachable.
+            List<PingResult> fastOnly = new ArrayList<>();
+            for (PingResult r : results) {
+                if (r.pingMs <= FAST_PING_PREFERRED_MS) {
+                    fastOnly.add(r);
+                }
+            }
+            if (!fastOnly.isEmpty()) {
+                results = fastOnly;
+            }
+
+            results.sort(Comparator.comparingLong(PingResult::effectiveScore).thenComparingLong(r -> r.pingMs));
 
             if (results.isEmpty()) {
                 scanInProgress.set(false);
@@ -636,10 +1014,11 @@ public final class SaragramProxyManager {
 
         ConnectionsManager cm = ConnectionsManager.getInstance(account);
         for (ProxySettings candidate : candidates) {
+            final boolean isCh = channelKeys != null && channelKeys.contains(proxyKey(candidate));
             try {
                 cm.checkProxy(candidate, time -> {
                     if (time > 0 && time <= MAX_ACCEPTABLE_PING_MS) {
-                        healthy.add(new PingResult(candidate, time, isFakeTlsSecret(candidate.getSecret())));
+                        healthy.add(new PingResult(candidate, time, isFakeTlsSecret(candidate.getSecret()), isCh));
                     }
                     if (remaining.decrementAndGet() == 0) {
                         AndroidUtilities.cancelRunOnUIThread(finishPingTask);
@@ -659,13 +1038,11 @@ public final class SaragramProxyManager {
     private static void startVerifiedFailover(int account, List<PingResult> sortedHealthy, boolean manual, StatusListener listener) {
         try {
             SharedConfig.loadProxyList();
-            // Clear dead/unavailable entries before adding freshly pinged healthy servers so Auto-Switch only sees live proxies.
             pruneUnavailableProxies(false);
             long elapsedNow = SystemClock.elapsedRealtime();
             List<SharedConfig.ProxyInfo> savedOrdered = new ArrayList<>();
 
             int count = Math.min(MAX_SAVED_HEALTHY, sortedHealthy.size());
-            // Insert in reverse order so fastest lands at index 0 of SharedConfig.proxyList.
             SharedConfig.ProxyInfo[] addedArr = new SharedConfig.ProxyInfo[count];
             for (int i = count - 1; i >= 0; i--) {
                 PingResult r = sortedHealthy.get(i);
@@ -715,7 +1092,6 @@ public final class SaragramProxyManager {
     private static void attemptCurrentFailoverCandidate() {
         AndroidUtilities.cancelRunOnUIThread(failoverStepTimeout);
         if (failoverIndex < 0 || failoverIndex >= failoverQueue.size()) {
-            // None of the tested servers completed a full DC handshake within timeout.
             StatusListener cb = failoverListener;
             boolean manual = failoverManual;
             cancelFailover();

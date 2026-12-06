@@ -747,6 +747,10 @@
             android:name="org.telegram.saragram.SaragramReminderReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name="org.telegram.saragram.SaragramCallAlarmReceiver"
+            android:exported="false" />
+
     </application>
 
 </manifest>

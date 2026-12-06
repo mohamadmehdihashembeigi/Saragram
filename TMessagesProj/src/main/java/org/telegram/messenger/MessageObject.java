@@ -359,6 +359,7 @@ public class MessageObject {
     private int generatedWithMinSize;
     private float generatedWithDensity;
     private boolean generatedWithCompactMode;
+    private int generatedWithSaragramFontVersion;
     private float generatedWithFontSize;
     public boolean wasJustSent;
     public boolean isBotPendingDraft;
@@ -7087,12 +7088,13 @@ public class MessageObject {
             // A rich message fills its max width, so any change of it must regenerate the layout
             // (e.g. a Fold's inner tablet chat pane is only ~18dp wider than its cover screen).
             final int tolerance = type == TYPE_ARTICLE ? 0 : dp(52);
-            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode()) {
+            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode() || generatedWithSaragramFontVersion != org.telegram.saragram.SaragramFontManager.getFontVersion()) {
                 layoutCreated = false;
             }
         }
         if (!layoutCreated) {
             layoutCreated = true;
+            generatedWithSaragramFontVersion = org.telegram.saragram.SaragramFontManager.getFontVersion();
             TLRPC.User fromUser = null;
             if (isFromUser()) {
                 fromUser = MessagesController.getInstance(currentAccount).getUser(messageOwner.from_id.user_id);

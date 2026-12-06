@@ -1579,6 +1579,18 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 return true;
             }
         }
+        if (intent != null && intent.hasExtra(org.telegram.saragram.SaragramCallScheduler.EXTRA_CALL_USER_ID)) {
+            long callUid = intent.getLongExtra(org.telegram.saragram.SaragramCallScheduler.EXTRA_CALL_USER_ID, 0L);
+            int callAcc = intent.getIntExtra(org.telegram.saragram.SaragramCallScheduler.EXTRA_CALL_ACCOUNT, UserConfig.selectedAccount);
+            boolean callVid = intent.getBooleanExtra(org.telegram.saragram.SaragramCallScheduler.EXTRA_CALL_VIDEO, false);
+            boolean openChatOnly = intent.getBooleanExtra(org.telegram.saragram.SaragramCallScheduler.EXTRA_CALL_OPEN_CHAT_ONLY, false);
+            intent.removeExtra(org.telegram.saragram.SaragramCallScheduler.EXTRA_CALL_USER_ID);
+            if (callUid > 0) {
+                switchToAccount(callAcc, true);
+                org.telegram.saragram.SaragramCallScheduler.handleLaunchIntent(this, callAcc, callUid, callVid, openChatOnly);
+                return true;
+            }
+        }
         if (intent == null || !Intent.ACTION_MAIN.equals(intent.getAction())) {
             if (PhotoViewer.hasInstance() && PhotoViewer.getInstance().isVisible()) {
                 PhotoViewer.getInstance().closePhoto(false, true);

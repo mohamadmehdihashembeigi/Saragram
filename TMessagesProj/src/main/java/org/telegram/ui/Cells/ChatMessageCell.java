@@ -13935,6 +13935,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (currentMessageObject == null || currentMessageObject.isSponsored()) {
             return;
         }
+        final boolean saragramStrike = isSaragramDeletedStyled() && org.telegram.saragram.SaragramConfig.isAntiDeleteStrikethrough();
+        if (saragramStrike) {
+            Theme.chat_msgTextPaint.setStrikeThruText(true);
+        }
+        try {
         float textY = this.textY;
         if (transitionParams.animateTextY) {
             textY = transitionParams.animateFromTextY * (1f - transitionParams.animateChangeProgress) + this.textY * transitionParams.animateChangeProgress;
@@ -13997,6 +14002,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             canvas.restore();
         } else {
             drawMessageText(textX, textY, canvas, currentMessageObject.textLayoutBlocks, currentMessageObject.textXOffset, true, 1.0f, true, false, false);
+        }
+        } finally {
+            if (saragramStrike) {
+                Theme.chat_msgTextPaint.setStrikeThruText(false);
+            }
         }
     }
 
@@ -15821,7 +15831,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
         }
         if (currentMessageObject != null && org.telegram.saragram.SaragramAntiDeleteManager.isDeleted(currentAccount, currentMessageObject.getDialogId(), currentMessageObject.getId())) {
-            currentTimeString = TextUtils.concat(org.telegram.saragram.SaragramStrings.get("msg_deleted_tag"), " · ", currentTimeString == null ? "" : currentTimeString);
+            currentTimeString = TextUtils.concat(org.telegram.saragram.SaragramAntiDeleteManager.buildStyledDeletedTag(), " · ", currentTimeString == null ? "" : currentTimeString);
         }
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
         if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
@@ -17585,6 +17595,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return right;
     }
 
+    private Paint saragramDeletedTintPaint;
+
+    private boolean isSaragramDeletedStyled() {
+        return currentMessageObject != null
+                && org.telegram.saragram.SaragramAntiDeleteManager.isDeletedStyled(
+                        currentAccount, currentMessageObject.getDialogId(), currentMessageObject.getId());
+    }
+
     @SuppressLint("WrongCall")
     @Override
     protected void onDraw(Canvas canvas) {
@@ -17617,10 +17635,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return;
         }
 
+        int saragramCellAlpha = sponosoredAlpha;
+        if (isSaragramDeletedStyled()) {
+            int delOpacity = org.telegram.saragram.SaragramConfig.getAntiDeleteOpacityPercent();
+            if (delOpacity < 100) {
+                saragramCellAlpha = Math.max(25, (saragramCellAlpha * delOpacity) / 100);
+            }
+        }
+
         final int restore = canvas.getSaveCount();
         int restoreToSponosoredAlpha = -1;
-        if (sponosoredAlpha != 255) {
-            restoreToSponosoredAlpha = canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), sponosoredAlpha);
+        if (saragramCellAlpha != 255) {
+            restoreToSponosoredAlpha = canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), saragramCellAlpha);
         }
 
         setupTextColors();
@@ -18199,6 +18225,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             float alphaInternal = this.alphaInternal;
             if (fromParent) {
                 alphaInternal *= getAlpha();
+                if (isSaragramDeletedStyled()) {
+                    alphaInternal *= org.telegram.saragram.SaragramConfig.getAntiDeleteOpacityPercent() / 100f;
+                }
             }
             if (hasSelectionOverlay()) {
 //                if ((isPressed() && isCheckPressed || !isCheckPressed && isPressed) && !textIsSelectionMode()) {
@@ -18213,6 +18242,24 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 if (currentBackgroundShadowDrawable != null && currentPosition == null) {
                     currentBackgroundShadowDrawable.setAlpha((int) (255 * alphaInternal));
                     currentBackgroundShadowDrawable.draw(canvas);
+                }
+            }
+            if (isSaragramDeletedStyled()) {
+                int tintColor = org.telegram.saragram.SaragramConfig.getAntiDeleteBubbleTintColor();
+                if (tintColor != 0 && currentBackgroundDrawable != null) {
+                    Rect b = currentBackgroundDrawable.getBounds();
+                    if (!b.isEmpty()) {
+                        if (saragramDeletedTintPaint == null) {
+                            saragramDeletedTintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                        }
+                        int tintAlpha = (int) (255f * (org.telegram.saragram.SaragramConfig.getAntiDeleteBubbleTintAlphaPercent() / 100f) * alphaInternal);
+                        saragramDeletedTintPaint.setColor((tintColor & 0x00FFFFFF) | (Math.max(0, Math.min(255, tintAlpha)) << 24));
+                        float r = dp(Math.max(4, SharedConfig.bubbleRadius));
+                        float padL = (!currentMessageObject.isOutOwner() && !mediaBackground && !pinnedBottom) ? dp(6) : 0;
+                        float padR = (currentMessageObject.isOutOwner() && !mediaBackground && !pinnedBottom) ? dp(6) : 0;
+                        AndroidUtilities.rectTmp.set(b.left + padL, b.top, b.right - padR, b.bottom);
+                        canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, saragramDeletedTintPaint);
+                    }
                 }
             } else {
                 if (isHighlightedAnimated) {

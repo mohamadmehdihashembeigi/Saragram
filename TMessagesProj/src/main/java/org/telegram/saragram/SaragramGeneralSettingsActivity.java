@@ -443,7 +443,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         builder.setItems(labels.toArray(new CharSequence[0]), (dialog, which) -> {
             if (which >= 0 && which < modes.size()) {
                 SaragramConfig.setFontMode(modes.get(which));
-                AndroidUtilities.clearSaragramTypefaceCache();
+                SaragramFontManager.refreshAllUi(getParentActivity());
                 listView.adapter.update(true);
             }
         });
@@ -482,7 +482,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             if (uri != null && context != null) {
                 boolean ok = SaragramFontManager.importCustomFont(context, uri);
                 if (ok) {
-                    AndroidUtilities.clearSaragramTypefaceCache();
+                    SaragramFontManager.refreshAllUi(getParentActivity());
                     if (listView != null && listView.adapter != null) {
                         listView.adapter.update(true);
                     }
@@ -650,8 +650,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         b.setTitle(SaragramStrings.get("font_weight_title"));
         b.setItems(items, (d, which) -> {
             SaragramConfig.setFontWeightMode(which);
-            AndroidUtilities.clearSaragramTypefaceCache();
-            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            SaragramFontManager.refreshAllUi(getParentActivity());
             listView.adapter.update(true);
         });
         showDialog(b.create());

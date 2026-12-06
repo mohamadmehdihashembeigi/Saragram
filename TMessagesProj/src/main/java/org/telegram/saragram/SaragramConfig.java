@@ -257,6 +257,22 @@ public final class SaragramConfig {
     private static final String KEY_SMART_CHAT_STATUS = "smart_chat_status";
     private static final String KEY_CHAT_EXPORTER = "chat_exporter";
 
+    // Phase 9 proxy sources, timed media privacy, anti-delete visual customization & call scheduling
+    private static final String KEY_PROXY_TG_CHANNELS = "proxy_tg_channels";
+    private static final String KEY_PROXY_USE_TG_CHANNELS = "proxy_use_tg_channels";
+    private static final String KEY_SAVE_TIMED_MEDIA = "save_timed_media";
+    private static final String KEY_ALLOW_TIMED_SCREENSHOT = "allow_timed_screenshot";
+    private static final String KEY_ANTIDELETE_STYLE_ENABLED = "antidelete_style_enabled";
+    private static final String KEY_ANTIDELETE_OPACITY = "antidelete_opacity";
+    private static final String KEY_ANTIDELETE_TAG_COLOR = "antidelete_tag_color";
+    private static final String KEY_ANTIDELETE_BUBBLE_TINT = "antidelete_bubble_tint";
+    private static final String KEY_ANTIDELETE_BUBBLE_TINT_ALPHA = "antidelete_bubble_tint_alpha";
+    private static final String KEY_ANTIDELETE_CUSTOM_TAG = "antidelete_custom_tag";
+    private static final String KEY_ANTIDELETE_STRIKETHROUGH = "antidelete_strikethrough";
+    private static final String KEY_CALL_SCHEDULER_ENABLED = "call_scheduler_enabled";
+
+    public static final String DEFAULT_PROXY_TG_CHANNELS = "ProxyMTProto,MTP_roto,iMTProto,iran_proxi,iRoProxy,darkproxy,TelMTProto";
+
     private static volatile SharedPreferences prefs;
 
     // Incremented when TalkBack formatting toggles change so cached message accessibility text invalidates immediately.
@@ -2399,6 +2415,161 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putBoolean(KEY_CHAT_EXPORTER, value).apply();
+        }
+    }
+
+    // --- Phase 9: Proxy Telegram Channels, Timed Media, Anti-Delete Style & Call Scheduler ---
+
+    public static String getProxyTelegramChannels() {
+        SharedPreferences p = getPrefs();
+        if (p == null) {
+            return DEFAULT_PROXY_TG_CHANNELS;
+        }
+        String val = p.getString(KEY_PROXY_TG_CHANNELS, DEFAULT_PROXY_TG_CHANNELS);
+        return val == null ? "" : val.trim();
+    }
+
+    public static void setProxyTelegramChannels(String channels) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putString(KEY_PROXY_TG_CHANNELS, channels == null ? "" : channels.trim()).apply();
+        }
+    }
+
+    public static boolean isProxyUseTelegramChannels() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_PROXY_USE_TG_CHANNELS, true);
+    }
+
+    public static void setProxyUseTelegramChannels(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_PROXY_USE_TG_CHANNELS, value).apply();
+        }
+    }
+
+    public static boolean isSaveTimedMediaEnabled() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_SAVE_TIMED_MEDIA, false);
+    }
+
+    public static void setSaveTimedMediaEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_SAVE_TIMED_MEDIA, value).apply();
+        }
+    }
+
+    public static boolean isAllowTimedMediaScreenshot() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ALLOW_TIMED_SCREENSHOT, false);
+    }
+
+    public static void setAllowTimedMediaScreenshot(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ALLOW_TIMED_SCREENSHOT, value).apply();
+        }
+    }
+
+    public static boolean isAntiDeleteStyleEnabled() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_ANTIDELETE_STYLE_ENABLED, true);
+    }
+
+    public static void setAntiDeleteStyleEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ANTIDELETE_STYLE_ENABLED, value).apply();
+        }
+    }
+
+    public static int getAntiDeleteOpacityPercent() {
+        SharedPreferences p = getPrefs();
+        int val = p != null ? p.getInt(KEY_ANTIDELETE_OPACITY, 55) : 55;
+        return Math.max(25, Math.min(100, val));
+    }
+
+    public static void setAntiDeleteOpacityPercent(int percent) {
+        int clamped = Math.max(25, Math.min(100, percent));
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_ANTIDELETE_OPACITY, clamped).apply();
+        }
+    }
+
+    public static int getAntiDeleteTagColor() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_ANTIDELETE_TAG_COLOR, 0) : 0;
+    }
+
+    public static void setAntiDeleteTagColor(int color) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_ANTIDELETE_TAG_COLOR, color).apply();
+        }
+    }
+
+    public static int getAntiDeleteBubbleTintColor() {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(KEY_ANTIDELETE_BUBBLE_TINT, 0) : 0;
+    }
+
+    public static void setAntiDeleteBubbleTintColor(int color) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_ANTIDELETE_BUBBLE_TINT, color).apply();
+        }
+    }
+
+    public static int getAntiDeleteBubbleTintAlphaPercent() {
+        SharedPreferences p = getPrefs();
+        int val = p != null ? p.getInt(KEY_ANTIDELETE_BUBBLE_TINT_ALPHA, 24) : 24;
+        return Math.max(8, Math.min(70, val));
+    }
+
+    public static void setAntiDeleteBubbleTintAlphaPercent(int percent) {
+        int clamped = Math.max(8, Math.min(70, percent));
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_ANTIDELETE_BUBBLE_TINT_ALPHA, clamped).apply();
+        }
+    }
+
+    public static String getAntiDeleteCustomTag() {
+        SharedPreferences p = getPrefs();
+        String val = p != null ? p.getString(KEY_ANTIDELETE_CUSTOM_TAG, "") : "";
+        return val == null ? "" : val.trim();
+    }
+
+    public static void setAntiDeleteCustomTag(String tag) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putString(KEY_ANTIDELETE_CUSTOM_TAG, tag == null ? "" : tag.trim()).apply();
+        }
+    }
+
+    public static boolean isAntiDeleteStrikethrough() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ANTIDELETE_STRIKETHROUGH, false);
+    }
+
+    public static void setAntiDeleteStrikethrough(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ANTIDELETE_STRIKETHROUGH, value).apply();
+        }
+    }
+
+    public static boolean isCallSchedulerEnabled() {
+        SharedPreferences p = getPrefs();
+        return p == null || p.getBoolean(KEY_CALL_SCHEDULER_ENABLED, true);
+    }
+
+    public static void setCallSchedulerEnabled(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_CALL_SCHEDULER_ENABLED, value).apply();
         }
     }
 }
