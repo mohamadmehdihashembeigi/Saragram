@@ -26313,13 +26313,6 @@ public class ChatActivity extends BaseFragment implements
                 final int firstMessageGroupHeight = calculateHeightUntilOutOwner(startRow);
                 botDraftHeightController.setPreviousMessageHeight(firstMessageGroupHeight);
                 processNewMessages(arr);
-                if (!scheduled && !isPaused && arr != null) {
-                    for (int sIdx = 0; sIdx < arr.size(); sIdx++) {
-                        MessageObject incoming = arr.get(sIdx);
-                        org.telegram.saragram.SaragramScreenshotTracker.onIncomingMessage(ChatActivity.this, currentAccount, incoming);
-                        org.telegram.saragram.SaragramAutoReader.onIncomingMessage(currentAccount, incoming);
-                    }
-                }
             }
             botDraftHeightController.setMessageIdToOverride(arg.messageObject.getId(), arg.messageObject.getGroupId());
             checkSendButtonBlockedByTyping(true);
