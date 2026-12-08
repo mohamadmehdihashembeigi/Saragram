@@ -3,32 +3,90 @@ name: Build Saragram Android
 on:
   push:
     branches: [master]
-  release:
-    types: [published]
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
-      abi:
-        description: "Target ABI(s) to build"
+      mode:
+        description: "Build target mode"
         required: true
         default: "arm64-v8a"
         type: choice
         options:
           - arm64-v8a
-          - arm64-v8a,armeabi-v7a
-          - armeabi-v7a,arm64-v8a,x86,x86_64
+          - armeabi-v7a
+          - x86_64
+          - x86
+          - universal
+          - all-release-abis
+      release_tag:
+        description: "Optional tag (e.g. v1.0.0) to publish GitHub Release after all 5 ABIs succeed"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    outputs:
+      matrix: ${{ steps.set-plan.outputs.matrix }}
+      publish_release: ${{ steps.set-plan.outputs.publish_release }}
+      release_tag: ${{ steps.set-plan.outputs.release_tag }}
+    steps:
+      - name: Determine build matrix and release settings
+        id: set-plan
+        shell: bash
+        run: |
+          ALL_FIVE='[{"tag":"arm64-v8a","abi":"arm64-v8a"},{"tag":"armeabi-v7a","abi":"armeabi-v7a"},{"tag":"x86_64","abi":"x86_64"},{"tag":"x86","abi":"x86"},{"tag":"universal","abi":"armeabi-v7a,arm64-v8a,x86,x86_64"}]'
+          PUBLISH="false"
+          TAG=""
+
+          if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            MATRIX="$ALL_FIVE"
+            PUBLISH="true"
+            TAG="${GITHUB_REF_NAME}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+            TAG="${{ inputs.release_tag }}"
+            if [ "$MODE" = "all-release-abis" ]; then
+              MATRIX="$ALL_FIVE"
+              if [ -n "$TAG" ]; then
+                PUBLISH="true"
+              fi
+            elif [ "$MODE" = "universal" ]; then
+              MATRIX='[{"tag":"universal","abi":"armeabi-v7a,arm64-v8a,x86,x86_64"}]'
+            else
+              MATRIX="[{\"tag\":\"${MODE}\",\"abi\":\"${MODE}\"}]"
+            fi
+          else
+            MATRIX='[{"tag":"arm64-v8a","abi":"arm64-v8a"}]'
+          fi
+
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          echo "publish_release=${PUBLISH}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Planned matrix: ${MATRIX}"
+          echo "Publish release: ${PUBLISH} (${TAG})"
+
+  build:
+    name: Build (${{ matrix.target.tag }})
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJson(needs.plan.outputs.matrix) }}
 
     steps:
       - name: Free disk space on runner
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/lib/android/sdk/ndk
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /usr/local/lib/android/sdk/ndk /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/share/miniconda /usr/local/share/chromium
           df -h
 
       - name: Checkout Saragram with submodules
@@ -59,6 +117,8 @@ jobs:
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ matrix.target.tag != 'arm64-v8a' }}
 
       - name: Prepare signing keystore
         env:
@@ -70,21 +130,7 @@ jobs:
           fi
           echo "$SARAGRAM_KEYSTORE_BASE64" | base64 --decode > /tmp/saragram-release.jks
 
-      - name: Determine target ABIs
-        id: target
-        run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            echo "abi=arm64-v8a,armeabi-v7a" >> "$GITHUB_OUTPUT"
-            echo "tag=universal" >> "$GITHUB_OUTPUT"
-          elif [ -n "${{ inputs.abi }}" ]; then
-            echo "abi=${{ inputs.abi }}" >> "$GITHUB_OUTPUT"
-            echo "tag=${{ inputs.abi }}" | tr ',' '-' >> "$GITHUB_OUTPUT"
-          else
-            echo "abi=arm64-v8a" >> "$GITHUB_OUTPUT"
-            echo "tag=arm64-v8a" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build Saragram Standalone APK
+      - name: Build Saragram Standalone APK (${{ matrix.target.tag }})
         env:
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
@@ -99,7 +145,7 @@ jobs:
           fi
           chmod +x gradlew
           ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone \
-            -PsaragramAbi="${{ steps.target.outputs.abi }}" \
+            -PsaragramAbi="${{ matrix.target.abi }}" \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
             --stacktrace
 
@@ -111,11 +157,22 @@ jobs:
             echo "Built APK not found!"
             exit 1
           fi
-          OUT_APK="dist/Saragram-${{ steps.target.outputs.tag }}.apk"
+          OUT_APK="dist/Saragram-${{ matrix.target.tag }}.apk"
           cp "$APK_PATH" "$OUT_APK"
           ls -lh "$OUT_APK"
+          sha256sum "$OUT_APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$OUT_APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$OUT_APK" | head -n 20
+          BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$OUT_APK")
+          echo "$BADGING" | head -n 20
+          NATIVE_LINE=$(echo "$BADGING" | grep "^native-code:" || true)
+          echo "$NATIVE_LINE"
+          IFS=',' read -ra EXPECTED_ABIS <<< "${{ matrix.target.abi }}"
+          for expected in "${EXPECTED_ABIS[@]}"; do
+            if ! echo "$NATIVE_LINE" | grep -q "'${expected}'"; then
+              echo "ERROR: Expected ABI '${expected}' missing from APK native-code!"
+              exit 1
+            fi
+          done
 
       - name: Clean up temporary keystore
         if: always()
@@ -124,12 +181,82 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: saragram-apk-${{ steps.target.outputs.tag }}
+          name: saragram-apk-${{ matrix.target.tag }}
           path: dist/*.apk
-          retention-days: 14
+          retention-days: 30
 
-      - name: Attach APK to GitHub Release
-        if: github.event_name == 'release'
+  publish-release:
+    name: Publish GitHub Release (${{ needs.plan.outputs.release_tag }})
+    needs: [plan, build]
+    if: needs.plan.outputs.publish_release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download all built APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: saragram-apk-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Verify all 5 APKs and generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          ls -lh
+          for apk in \
+            Saragram-arm64-v8a.apk \
+            Saragram-armeabi-v7a.apk \
+            Saragram-x86_64.apk \
+            Saragram-x86.apk \
+            Saragram-universal.apk; do
+            if [ ! -s "$apk" ]; then
+              echo "ERROR: Missing or empty release APK: $apk"
+              exit 1
+            fi
+          done
+          sha256sum \
+            Saragram-arm64-v8a.apk \
+            Saragram-armeabi-v7a.apk \
+            Saragram-x86_64.apk \
+            Saragram-x86.apk \
+            Saragram-universal.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Prepare release notes
+        env:
+          RELEASE_TAG: ${{ needs.plan.outputs.release_tag }}
+        run: |
+          NOTES_FILE=".github/release-notes/${RELEASE_TAG}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            cp "$NOTES_FILE" release-notes.md
+          else
+            printf 'Saragram %s — signed standalone Android APK builds for arm64-v8a, armeabi-v7a, x86_64, x86, and universal (all ABIs), plus SHA256SUMS.txt.\n' "$RELEASE_TAG" > release-notes.md
+          fi
+
+      - name: Upload SHA256SUMS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: saragram-checksums
+          path: release-assets/SHA256SUMS.txt
+          retention-days: 30
+
+      - name: Create and publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.apk
+          tag_name: ${{ needs.plan.outputs.release_tag }}
+          name: Saragram ${{ needs.plan.outputs.release_tag }}
+          body_path: release-notes.md
+          draft: false
+          prerelease: false
+          make_latest: true
+          files: |
+            release-assets/Saragram-arm64-v8a.apk
+            release-assets/Saragram-armeabi-v7a.apk
+            release-assets/Saragram-x86_64.apk
+            release-assets/Saragram-x86.apk
+            release-assets/Saragram-universal.apk
+            release-assets/SHA256SUMS.txt

@@ -1,46 +1,69 @@
-## Telegram messenger for Android
+# ساراگرام (Saragram)
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+ساراگرام یک کلاینت متن‌باز و مستقل اندروید مبتنی بر آخرین سورس رسمی تلگرام (`13.4.4`) است که با تمرکز بر سرعت اتصال، کیفیت صدای استودیویی، شخصی‌سازی کامل، تقویم شمسی و دسترس‌پذیری عمیق طراحی شده است.
 
-## Creating your Telegram Application
+Saragram is an independent, open-source Android client built on the official Telegram for Android (`13.4.4`) codebase, focused on reliable connectivity, studio-grade audio, deep customization, native Persian (Jalali) calendar support, and first-class accessibility.
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+- **شناسه بسته (Package ID):** `ir.avanet.saragram` (قابل نصب کنار تلگرام رسمی بدون تداخل)
+- **حداقل نسخه اندروید:** Android 6.0 (API 23) به بالا
+- **کانال رسمی:** [@avanet_team](https://t.me/avanet_team)
+- **مجوز انتشار:** GNU GPL v2.0
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+---
 
-### API, Protocol documentation
+## دانلود و انتخاب فایل مناسب (Downloads)
 
-Telegram API manuals: https://core.telegram.org/api
+آخرین نسخه امضاشده را همیشه از صفحه [Releases](https://github.com/mohamadmehdihashembeigi/Saragram/releases/latest) دریافت کنید. برای سازگاری با همه دستگاه‌ها، هر ۵ نوع APK همراه با فایل بررسی اصالت `SHA256SUMS.txt` منتشر می‌شود:
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+| فایل (APK) | مناسب برای | توضیح |
+| --- | --- | --- |
+| `Saragram-arm64-v8a.apk` | اکثر گوشی‌های جدید اندروید (۶۴ بیتی ARM) | **پیشنهادی** — سبک‌ترین و سریع‌ترین نسخه برای حدود ۹۵٪ گوشی‌ها |
+| `Saragram-armeabi-v7a.apk` | گوشی‌های قدیمی‌تر (۳۲ بیتی ARM) | مناسب دستگاه‌های ۳۲ بیتی |
+| `Saragram-x86_64.apk` | تبلت‌ها، کروم‌بوک‌ها و شبیه‌سازهای ۶۴ بیتی | معماری ۶۴ بیتی اینتل/AMD |
+| `Saragram-x86.apk` | دستگاه‌ها و شبیه‌سازهای ۳۲ بیتی | معماری ۳۲ بیتی اینتل/AMD |
+| `Saragram-universal.apk` | همه دستگاه‌های اندروید | شامل هر ۴ معماری؛ اگر نوع پردازنده گوشی را نمی‌دانید این فایل را نصب کنید |
 
-### Compilation Guide
+---
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+## ویژگی‌های کلیدی
 
-You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+### اتصال هوشمند و سرعت
+- **پروکسی خودکار هوشمند:** جستجو و بنچمارک موازی از چندین منبع و کانال پروکسی تلگرام، رتبه‌بندی بر اساس سرعت واقعی و جایگزینی خودکار پروکسی‌های ازکارافتاده.
+- **افزایش سرعت دانلود و آپلود:** امکان فعال‌سازی دانلود و آپلود چندکاناله و انتخاب پوشه دلخواه برای ذخیره‌سازی فایل‌ها.
+- **به‌روزرسانی درون‌برنامه‌ای:** بررسی و دریافت مستقیم نسخه‌های جدید متناسب با معماری دستگاه از GitHub Releases.
 
-1. Clone the Telegram source code with its submodules:
-   ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
-   ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
-   ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
-   ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
+### صوت و رسانه در سطح استودیویی
+- **ضبط ویس باکیفیت:** ضبط خودکار استریو ۴۸ کیلوهرتز Opus با نرخ بیت پیش‌فرض ۹۶ کیلوبیت بر ثانیه (قابل تنظیم تا ۲۵۶ کیلوبیت بر ثانیه) و میکروفون تمیز.
+- **تغییر صدا و اکولایزر:** ۶ حالت تغییر صدای لحظه‌ای، اکولایزر ۵ بانده واقعی، افزایش بلندی صدا، تایمر خواب و کنترل دقیق سرعت پخش (`0.5x` تا `3.0x`) و پرش ۵/۱۰/۱۵ ثانیه‌ای.
+- **مدیریت دانلود:** دانلود خودکار رسانه به صورت پیش‌فرض خاموش برای صرفه‌جویی در اینترنت، همراه با نمایش درصد و سرعت لحظه‌ای دانلود و آپلود.
 
-### Localization
+### تقویم شمسی، ظاهر و فونت
+- **تقویم شمسی یکپارچه:** نمایش تاریخ شمسی و نام روزهای هفته در چت‌ها، جداکننده‌های تاریخ، پرش به تاریخ شمسی و زمان‌بندی تماس خصوصی.
+- **فونت‌های فارسی و دلخواه:** ۴ فونت فارسی داخلی (وزیرمتن، ساحل، استعداد، شبنم) به علاوه امکان انتخاب هر فایل `.ttf` یا `.otf` از حافظه گوشی با اعمال سراسری در تمام بخش‌های برنامه.
+- **حالت تاریک مطلق AMOLED و ۶ پالت آیکون:** قابل شخصی‌سازی همراه با جستجوی سریع دوزبانه در کل تنظیمات ساراگرام و پشتیبان‌گیری/بازیابی تنظیمات.
 
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+### ابزارهای کاربردی، امنیت محلی و دسترس‌پذیری
+- **امنیت محلی:** قفل چت با اثر انگشت یا پین، صندوق چت‌های مخفی با پین اضطراری، حذف متادیتای EXIF عکس‌ها و تایید باز کردن لینک‌های خارجی.
+- **ابزارهای چت:** پاسخ‌های آماده، ترجمه رایگان، یادآور پیام، بوکمارک پیام‌ها، یادداشت‌های آفلاین، آمار چت، خروجی متنی چت با تاریخ شمسی، انتخاب تا ۱۰۰۰ پیام و ارسال بدون نقل‌قول.
+- **دسترس‌پذیری پیشرفته (TalkBack و Jieshuo):** خوانش دقیق زمان پیام‌ها، اعلام درصد و سرعت آپلود/دانلود برای همه رسانه‌ها، اکشن‌های سریع روی پیام‌ها، پاک‌سازی علائم تزیینی و خواندن خودکار پیام‌های ورودی.
+
+---
+
+## ساخت از سورس (Build from Source)
+
+ساراگرام از Gradle و Android NDK 27.2.12479018 (Android SDK 36 و JDK 17) استفاده می‌کند:
+
+```bash
+git clone --recursive --shallow-submodules https://github.com/mohamadmehdihashembeigi/Saragram.git
+cd Saragram
+./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone -PsaragramAbi=arm64-v8a
+```
+
+متغیرهای محیطی مورد نیاز برای امضای بیلد اختصاصی خودتان:
+`TELEGRAM_APP_ID`, `TELEGRAM_APP_HASH`, `SARAGRAM_KEYSTORE_PATH`, `SARAGRAM_KEYSTORE_PASSWORD`, `SARAGRAM_KEY_ALIAS`, `SARAGRAM_KEY_PASSWORD`
+
+---
+
+## مجوز و قدردانی (License & Credits)
+
+ساراگرام بر پایه سورس متن‌باز [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) توسعه یافته و تحت مجوز **GNU General Public License v2.0 (GPLv2)** منتشر می‌شود. فایل کامل مجوز در [LICENSE](LICENSE) موجود است.

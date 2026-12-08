@@ -175,13 +175,34 @@ public final class SaragramUpdater {
     }
 
     private static JSONObject selectBestApkAsset(JSONArray assets) {
-        String primaryAbi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
-                ? Build.SUPPORTED_ABIS[0].toLowerCase(Locale.US)
-                : "";
-        JSONObject abiMatch = null;
+        String[] supportedAbis = Build.SUPPORTED_ABIS;
+        if (supportedAbis != null) {
+            for (String rawAbi : supportedAbis) {
+                if (TextUtils.isEmpty(rawAbi)) {
+                    continue;
+                }
+                String abi = rawAbi.toLowerCase(Locale.US);
+                String dashSuffix = "-" + abi + ".apk";
+                String underSuffix = "_" + abi + ".apk";
+                for (int i = 0; i < assets.length(); i++) {
+                    JSONObject asset = assets.optJSONObject(i);
+                    if (asset == null) {
+                        continue;
+                    }
+                    String name = asset.optString("name", "").toLowerCase(Locale.US);
+                    String url = asset.optString("browser_download_url", "");
+                    if (!name.endsWith(".apk") || !isTrustedDownloadUrl(url)) {
+                        continue;
+                    }
+                    if (name.endsWith(dashSuffix) || name.endsWith(underSuffix)) {
+                        return asset;
+                    }
+                }
+            }
+        }
+
         JSONObject universalMatch = null;
         JSONObject fallbackApk = null;
-
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.optJSONObject(i);
             if (asset == null) {
@@ -195,16 +216,9 @@ public final class SaragramUpdater {
             if (fallbackApk == null) {
                 fallbackApk = asset;
             }
-            if (!TextUtils.isEmpty(primaryAbi) && name.contains(primaryAbi)) {
-                abiMatch = asset;
-                break;
-            }
             if (name.contains("universal") || (!name.contains("arm64") && !name.contains("armeabi") && !name.contains("x86"))) {
                 universalMatch = asset;
             }
-        }
-        if (abiMatch != null) {
-            return abiMatch;
         }
         return universalMatch != null ? universalMatch : fallbackApk;
     }
