@@ -813,6 +813,9 @@ public final class SaragramStrings {
         put("call_schedule_empty", "هیچ تماس زمان‌بندی‌شده فعالی ندارید. از منوی چت خصوصی یا پروفایل مخاطب می‌توانید تماس زمان‌بندی کنید.", "No upcoming scheduled calls. Open any private chat or user profile menu to schedule a call.");
         put("call_schedule_cancelled", "زمان‌بندی تماس لغو شد.", "Scheduled call cancelled.");
         put("call_scheduler_enabled", "نمایش گزینه زمان‌بندی تماس خصوصی در چت و پروفایل", "Show 1-on-1 call scheduling in chat & profile");
+
+        put("allow_restricted_content", "کپی، ذخیره، اسکرین‌شات و ارسال از کانال‌های محدودشده", "Allow copy, save, screenshot & resend in restricted chats");
+        put("restricted_media_downloading", "فایل مدیا هنوز دانلود نشده بود؛ دانلود آن شروع شد. پس از تکمیل دوباره ارسال کنید.", "Media wasn't downloaded yet; download started. Resend once completed.");
     }
 
     private SaragramStrings() {

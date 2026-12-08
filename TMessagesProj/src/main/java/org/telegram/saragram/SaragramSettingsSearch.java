@@ -202,6 +202,7 @@ public final class SaragramSettingsSearch {
         addNav(list, id++, "antidelete_style_title", "cat_privacy", "ظاهر رنگ کمرنگی شفافیت پیام حذف شده آنتی دلیت anti delete opacity color dim", f -> f.presentFragment(new SaragramAntiDeleteStyleActivity()));
         addNav(list, id++, "call_schedule_manager_title", "sec_categories", "زمان بندی تماس صوتی تصویری تقویم شمسی schedule call", f -> f.presentFragment(new SaragramScheduledCallsActivity()));
         addToggle(list, id++, "call_scheduler_enabled", "cat_chat", "زمان بندی تماس خصوصی چت پروفایل schedule call menu", SaragramConfig::isCallSchedulerEnabled, SaragramConfig::setCallSchedulerEnabled);
+        addToggle(list, id++, "allow_restricted_content", "cat_privacy", "کانال بسته کپی ذخیره فوروارد اسکرین شات محدودیت ذخیره محتوا restricted content noforwards copy save", SaragramConfig::isAllowRestrictedContent, SaragramConfig::setAllowRestrictedContent);
 
         entries = list;
         return entries;

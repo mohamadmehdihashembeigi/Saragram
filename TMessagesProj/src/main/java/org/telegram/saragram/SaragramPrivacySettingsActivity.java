@@ -28,6 +28,7 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
 
     private static final int ID_SAVE_TIMED_MEDIA = 38;
     private static final int ID_ALLOW_TIMED_SCREENSHOT = 39;
+    private static final int ID_ALLOW_RESTRICTED_CONTENT = 40;
 
     private static final int ID_LOCAL_CHAT_LOCK = 20;
     private static final int ID_CHAT_LOCK_BIOMETRIC = 26;
@@ -143,6 +144,8 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isSaveTimedMediaEnabled()));
         items.add(UItem.asCheck(ID_ALLOW_TIMED_SCREENSHOT, SaragramStrings.get("allow_timed_media_screenshot"))
                 .setChecked(SaragramConfig.isAllowTimedMediaScreenshot()));
+        items.add(UItem.asCheck(ID_ALLOW_RESTRICTED_CONTENT, SaragramStrings.get("allow_restricted_content"))
+                .setChecked(SaragramConfig.isAllowRestrictedContent()));
         items.add(UItem.asCheck(ID_STRIP_PHOTO_EXIF, SaragramStrings.get("strip_photo_exif"))
                 .setChecked(SaragramConfig.isStripPhotoExif()));
         items.add(UItem.asCheck(ID_DISABLE_CLOUD_DRAFTS, SaragramStrings.get("disable_cloud_drafts"))
@@ -185,6 +188,10 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 break;
             case ID_ALLOW_TIMED_SCREENSHOT:
                 SaragramConfig.setAllowTimedMediaScreenshot(!SaragramConfig.isAllowTimedMediaScreenshot());
+                break;
+            case ID_ALLOW_RESTRICTED_CONTENT:
+                SaragramConfig.setAllowRestrictedContent(!SaragramConfig.isAllowRestrictedContent());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
             case ID_SAVE_EDIT_HISTORY:
                 SaragramConfig.setSaveEditHistoryEnabled(!SaragramConfig.isSaveEditHistoryEnabled());

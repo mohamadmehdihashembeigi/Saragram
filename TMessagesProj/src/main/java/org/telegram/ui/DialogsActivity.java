@@ -7077,7 +7077,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         listViews.moved();
     }
 
-    private String getSaragramHeaderTitle() {
+    public String getSaragramHeaderTitle() {
         String customTitle = org.telegram.saragram.SaragramConfig.getCustomHeaderTitle();
         String base = !TextUtils.isEmpty(customTitle) ? customTitle : org.telegram.saragram.SaragramStrings.get("app_name");
         if (TextUtils.isEmpty(customTitle) && org.telegram.saragram.SaragramConfig.isShowNameInHeader()) {

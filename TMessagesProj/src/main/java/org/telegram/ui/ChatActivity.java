@@ -2227,7 +2227,7 @@ public class ChatActivity extends BaseFragment implements
                         processSelectedOption(OPTION_REPLY);
                     } else if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_COPY) {
                         CharSequence copyText = org.telegram.saragram.SaragramAccessibility.extractCopyableText(messageObject);
-                        if (!TextUtils.isEmpty(copyText) && !isPeerNoForwards() && (messageObject.messageOwner == null || !messageObject.messageOwner.noforwards)) {
+                        if (!TextUtils.isEmpty(copyText) && !isPeerNoForwards() && !org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject)) {
                             AndroidUtilities.addToClipboard(copyText);
                             createUndoView();
                             if (undoView != null) {
@@ -2236,13 +2236,13 @@ public class ChatActivity extends BaseFragment implements
                             org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.get("acc_copied_announcement"));
                         }
                     } else if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_FORWARD) {
-                        if (!isPeerNoForwards() && (messageObject.messageOwner == null || !messageObject.messageOwner.noforwards)) {
+                        if (!isPeerNoForwards() && !org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject)) {
                             selectedObject = messageObject;
                             selectedObjectGroup = cell.getCurrentMessagesGroup();
                             processSelectedOption(OPTION_FORWARD);
                         }
                     } else if (saragramDt == org.telegram.saragram.SaragramConfig.DOUBLE_TAP_SAVE) {
-                        if (!isPeerNoForwards() && (messageObject.messageOwner == null || !messageObject.messageOwner.noforwards)) {
+                        if (!isPeerNoForwards() && !org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject)) {
                             ArrayList<MessageObject> list = new ArrayList<>();
                             list.add(messageObject);
                             getSendMessagesHelper().sendMessage(list, getUserConfig().getClientUserId(), false, false, true, 0, 0);
@@ -3788,7 +3788,7 @@ public class ChatActivity extends BaseFragment implements
             }
             final boolean noforwards = (
                 chatActivity != null && chatActivity.isPeerNoForwards() ||
-                selectedView != null && selectedView.getMessageObject() != null && selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards
+                selectedView != null && org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(selectedView.getMessageObject())
             );
             return !isFactCheck && (
                 chatActivity != null && chatActivity.getCurrentEncryptedChat() == null &&
@@ -3811,7 +3811,7 @@ public class ChatActivity extends BaseFragment implements
             }
             return chatActivity == null || !(
                 !DialogObject.isEncryptedDialog(chatActivity.getDialogId()) && chatActivity.isPeerNoForwards() ||
-                selectedView != null && selectedView.getMessageObject() != null && (selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards)
+                selectedView != null && org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(selectedView.getMessageObject())
             );
         }
 
@@ -4361,7 +4361,7 @@ public class ChatActivity extends BaseFragment implements
                     org.telegram.saragram.SaragramHiddenChatsManager.toggleHideForChat(ChatActivity.this, dialog_id);
                 } else if (id == chat_menu_no_forwards) {
                     if (currentUser != null) {
-                        boolean enable = !getMessagesController().isPeerNoForwards(dialog_id);
+                        boolean enable = !getMessagesController().isPeerNoForwardsRaw(dialog_id);
                         getMessagesController().toggleChatNoForwards(currentUser.id, 0, enable, (res, err) -> {
                             if (err != null) {
                                 BulletinFactory.showError(err);
@@ -13259,7 +13259,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private boolean canSaveSelectedMessage(MessageObject messageObject) {
-        return !isPeerNoForwards() && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
+        return !isPeerNoForwards() && !org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
     }
 
     private boolean hasSelectedNoforwardsMessage() {
@@ -13267,7 +13267,7 @@ public class ChatActivity extends BaseFragment implements
             for (int i = 0; i < selectedMessagesIds.length; ++i) {
                 for (int j = 0; j < selectedMessagesIds[i].size(); ++j) {
                     MessageObject msg = selectedMessagesIds[i].valueAt(j);
-                    if (msg != null && msg.messageOwner != null && msg.messageOwner.noforwards) {
+                    if (org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(msg)) {
                         return true;
                     }
                 }
@@ -14549,7 +14549,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void showTextSelectionHint(MessageObject messageObject) {
-        if (getParentActivity() == null || getMessagesController().isPeerNoForwards(messageObject.getDialogId()) || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+        if (getParentActivity() == null || getMessagesController().isPeerNoForwards(messageObject.getDialogId()) || org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject)) {
             return;
         }
         CharSequence text;
@@ -20761,7 +20761,7 @@ public class ChatActivity extends BaseFragment implements
             if (selectedMessagesIds[index].indexOfKey(messageObject.getId()) >= 0) {
                 selectedMessagesIds[index].remove(messageObject.getId());
                 if (!isReport()) {
-                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject)) {
                         selectedMessagesCanCopyIds[index].remove(messageObject.getId());
                     }
                     if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
@@ -32948,7 +32948,7 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
-        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        boolean noforwards = isPeerNoForwards() || org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(message) || getDialogId() == UserObject.VERIFY;
         boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
         boolean allowUnpin = message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
         boolean allowEdit = message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
@@ -38522,7 +38522,7 @@ public class ChatActivity extends BaseFragment implements
                     builder.setTitleMultipleLines(true);
                 }
                 final int finalTimestamp = timestamp;
-                boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
+                boolean noforwards = isPeerNoForwards() || org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject);
                 builder.setItems(noforwards ? new CharSequence[] {LocaleController.getString(R.string.Open)} : new CharSequence[]{LocaleController.getString(R.string.Open), LocaleController.getString(R.string.Copy)}, (dialog, which) -> {
                     if (which == 0) {
                         if (str.startsWith("video?")) {
@@ -38895,7 +38895,7 @@ public class ChatActivity extends BaseFragment implements
         if (url == null || getParentActivity() == null) {
             return;
         }
-        boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
+        boolean noforwards = isPeerNoForwards() || org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject);
         if (url instanceof URLSpanMono) {
             if (!noforwards || getDialogId() == UserObject.VERIFY) {
                 ((URLSpanMono) url).copyToClipboard();
@@ -41884,7 +41884,7 @@ public class ChatActivity extends BaseFragment implements
                 && messageObject.messageOwner != null
                 && chatMode != MODE_SCHEDULED
                 && !isPeerNoForwards()
-                && !messageObject.messageOwner.noforwards
+                && !org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(messageObject)
                 && messageObject.type != MessageObject.TYPE_PAID_MEDIA;
         }
 
@@ -44525,7 +44525,7 @@ public class ChatActivity extends BaseFragment implements
                 return;
             }
             MessageObject msg = cell.getMessageObject();
-            if (isPeerNoForwards() || (msg.messageOwner != null && msg.messageOwner.noforwards)) {
+            if (isPeerNoForwards() || org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(msg)) {
                 return;
             }
             CharSequence copyText = org.telegram.saragram.SaragramAccessibility.extractCopyableText(msg);
@@ -44545,7 +44545,7 @@ public class ChatActivity extends BaseFragment implements
                 return;
             }
             MessageObject msg = cell.getMessageObject();
-            if (isPeerNoForwards() || (msg.messageOwner != null && msg.messageOwner.noforwards)) {
+            if (isPeerNoForwards() || org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(msg)) {
                 return;
             }
             selectedObject = msg;
@@ -47907,7 +47907,7 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
-        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        boolean noforwards = isPeerNoForwards() || org.telegram.saragram.SaragramRestrictedContentHelper.isMessageNoForwardsEffective(message) || getDialogId() == UserObject.VERIFY;
         boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
         boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
         boolean allowEdit = !isEphemeral && message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;

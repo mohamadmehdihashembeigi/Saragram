@@ -4572,7 +4572,7 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
-    public boolean isChatNoForwards(TLRPC.Chat chat) {
+    public boolean isChatNoForwardsRaw(TLRPC.Chat chat) {
         if (chat == null) {
             return false;
         }
@@ -4583,6 +4583,24 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         return chat.noforwards;
+    }
+
+    public boolean isUserNoForwardsRaw(TLRPC.UserFull userFull) {
+        if (userFull == null) {
+            return false;
+        }
+        return userFull.noforwards_peer_enabled || userFull.noforwards_my_enabled;
+    }
+
+    public boolean isPeerNoForwardsRaw(long dialogId) {
+        return dialogId > 0 ? isUserNoForwardsRaw(getUserFull(dialogId)) : isChatNoForwardsRaw(getChat(-dialogId));
+    }
+
+    public boolean isChatNoForwards(TLRPC.Chat chat) {
+        if (org.telegram.saragram.SaragramConfig.isAllowRestrictedContent()) {
+            return false;
+        }
+        return isChatNoForwardsRaw(chat);
     }
 
     public boolean isChatNoForwards(long chatId) {
@@ -4598,11 +4616,10 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isUserNoForwards(TLRPC.UserFull userFull) {
-        if (userFull == null) {
+        if (org.telegram.saragram.SaragramConfig.isAllowRestrictedContent()) {
             return false;
         }
-
-        return userFull.noforwards_peer_enabled || userFull.noforwards_my_enabled;
+        return isUserNoForwardsRaw(userFull);
     }
 
     public TLRPC.User getUser(Long id) {

@@ -2247,6 +2247,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messages == null || messages.isEmpty()) {
             return 0;
         }
+        if (org.telegram.saragram.SaragramConfig.isAllowRestrictedContent()
+                && org.telegram.saragram.SaragramRestrictedContentHelper.containsRestrictedMessage(currentAccount, messages)) {
+            return org.telegram.saragram.SaragramRestrictedContentHelper.sendLocalCopies(
+                    this, currentAccount, messages, peer, hideCaption, notify, scheduleDate, replyToTopMsg);
+        }
         int sendResult = 0;
         long myId = getUserConfig().getClientUserId();
         boolean isChannel = false;

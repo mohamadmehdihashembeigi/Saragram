@@ -262,6 +262,7 @@ public final class SaragramConfig {
     private static final String KEY_PROXY_USE_TG_CHANNELS = "proxy_use_tg_channels";
     private static final String KEY_SAVE_TIMED_MEDIA = "save_timed_media";
     private static final String KEY_ALLOW_TIMED_SCREENSHOT = "allow_timed_screenshot";
+    private static final String KEY_ALLOW_RESTRICTED_CONTENT = "allow_restricted_content";
     private static final String KEY_ANTIDELETE_STYLE_ENABLED = "antidelete_style_enabled";
     private static final String KEY_ANTIDELETE_OPACITY = "antidelete_opacity";
     private static final String KEY_ANTIDELETE_TAG_COLOR = "antidelete_tag_color";
@@ -2469,6 +2470,18 @@ public final class SaragramConfig {
         SharedPreferences p = getPrefs();
         if (p != null) {
             p.edit().putBoolean(KEY_ALLOW_TIMED_SCREENSHOT, value).apply();
+        }
+    }
+
+    public static boolean isAllowRestrictedContent() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean(KEY_ALLOW_RESTRICTED_CONTENT, false);
+    }
+
+    public static void setAllowRestrictedContent(boolean value) {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putBoolean(KEY_ALLOW_RESTRICTED_CONTENT, value).apply();
         }
     }
 
