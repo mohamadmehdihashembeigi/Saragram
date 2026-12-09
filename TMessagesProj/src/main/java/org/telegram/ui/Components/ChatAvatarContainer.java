@@ -1146,6 +1146,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
 
         if (printString != null) {
             printString = TextUtils.replace(printString, new String[]{"..."}, new String[]{""});
+            org.telegram.saragram.SaragramA11yHelper.announceLiveActivityQuietly(printString);
         }
         CharSequence newSubtitle;
         boolean useOnlineColor = false;

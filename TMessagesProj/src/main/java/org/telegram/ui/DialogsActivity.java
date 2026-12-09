@@ -517,6 +517,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ProxyDrawable saragramHeaderProxyDrawable;
     private ActionBarMenuItem saragramAccountSwitcherItem;
     private ActionBarMenuItem saragramSmartTabsItem;
+    private ActionBarMenuItem saragramQuickStatusItem;
+    private ActionBarMenuItem saragramVoiceSearchItem;
     private int saragramSmartTabMode = 0;
     private HintView2 storyHint;
     private HintView2 storyPremiumHint;
@@ -3225,6 +3227,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             saragramSmartTabsItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("smart_quick_tabs"));
             saragramSmartTabsItem.setOnClickListener(v -> saragramShowSmartTabPicker());
             saragramSmartTabsItem.setVisibility(org.telegram.saragram.SaragramConfig.isSmartQuickTabsEnabled() ? View.VISIBLE : View.GONE);
+
+            saragramQuickStatusItem = menu.addItem(-51, R.drawable.msg_info);
+            saragramQuickStatusItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("a11y_quick_status_btn"));
+            saragramQuickStatusItem.setOnClickListener(v -> org.telegram.saragram.SaragramA11yHelper.announceGlobalStatus(DialogsActivity.this, currentAccount));
+            saragramQuickStatusItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yQuickStatusButton() ? View.VISIBLE : View.GONE);
+
+            saragramVoiceSearchItem = menu.addItem(-52, R.drawable.input_mic);
+            saragramVoiceSearchItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("a11y_voice_search"));
+            saragramVoiceSearchItem.setOnClickListener(v -> org.telegram.saragram.SaragramA11yHelper.launchVoiceSearch(DialogsActivity.this));
+            saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
 
             View.OnLongClickListener saragramVaultLongClick = v -> {
                 if (org.telegram.saragram.SaragramConfig.isHiddenChatsEnabled()) {
@@ -7142,6 +7154,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     @Override
+    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        super.onActivityResultFragment(requestCode, resultCode, data);
+        if (requestCode == org.telegram.saragram.SaragramA11yHelper.REQ_VOICE_SEARCH && resultCode == Activity.RESULT_OK && data != null) {
+            String query = org.telegram.saragram.SaragramA11yHelper.extractVoiceSearchQuery(data);
+            if (!TextUtils.isEmpty(query)) {
+                openSearchField(query, true);
+                org.telegram.saragram.SaragramAccessibility.announce(query);
+            }
+        }
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
         if (actionBar != null && !onlySelect && folderId == 0 && communityId == 0) {
@@ -7156,6 +7180,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (!showTabs && saragramSmartTabMode != 0) {
                 saragramSmartTabMode = 0;
             }
+        }
+        if (saragramQuickStatusItem != null) {
+            saragramQuickStatusItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yQuickStatusButton() ? View.VISIBLE : View.GONE);
+        }
+        if (saragramVoiceSearchItem != null) {
+            saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
         }
         updateFloatingButtonVisibility(false);
         listViewTick();

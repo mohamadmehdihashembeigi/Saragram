@@ -145,7 +145,54 @@ public final class SaragramAccessibility {
                     R.id.acc_action_saragram_voice_speed,
                     SaragramStrings.format("acc_voice_speed_fmt", SaragramVoiceControls.formatSpeedLabel(speed))
             ));
+            if (SaragramConfig.isA11yVoiceQuickMenu()) {
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                        R.id.acc_action_saragram_voice_menu,
+                        SaragramStrings.get("a11y_voice_quick_menu")
+                ));
+            }
         }
+        if (!TextUtils.isEmpty(extractCopyableText(msg))) {
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.acc_action_saragram_codec,
+                    SaragramStrings.get("codec_menu_action")
+            ));
+        }
+        if (SaragramConfig.isA11yImageOcrEnabled() && (msg.isPhoto() || msg.isSticker() || msg.isAnimatedSticker())) {
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.acc_action_saragram_ocr,
+                    SaragramStrings.get("a11y_image_ocr")
+            ));
+        }
+    }
+
+    public static void addDialogQuickActions(AccessibilityNodeInfo info, boolean hasUnread, boolean isMuted, boolean isLocalPinned) {
+        if (info == null || !SaragramConfig.isQuickMessageActionsEnabled()) {
+            return;
+        }
+        boolean fa = SaragramStrings.isPersian();
+        if (hasUnread) {
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.acc_action_saragram_dialog_mark_read,
+                    fa ? "علامت‌گذاری به عنوان خوانده‌شده" : "Mark as read"
+            ));
+        }
+        info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                R.id.acc_action_saragram_dialog_mute,
+                isMuted ? (fa ? "باصدا کردن اعلان چت" : "Unmute notifications")
+                        : (fa ? "بی‌صدا کردن اعلان چت" : "Mute notifications")
+        ));
+        if (SaragramConfig.isLocalPinEnabled()) {
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.acc_action_saragram_dialog_local_pin,
+                    isLocalPinned ? SaragramStrings.get("v2_local_unpin_action")
+                            : SaragramStrings.get("v2_local_pin_action")
+            ));
+        }
+        info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                R.id.acc_action_saragram_dialog_summary,
+                fa ? "گزارش سریع وضعیت این چت" : "Announce chat status"
+        ));
     }
 
     public static void announce(CharSequence text) {

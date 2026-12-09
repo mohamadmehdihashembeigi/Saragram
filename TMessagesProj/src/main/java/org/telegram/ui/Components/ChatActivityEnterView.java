@@ -11890,7 +11890,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }, resourcesProvider);
             return true;
         } else {
-            return sendMessageInternal(true, 0, 0, 0, true);
+            return sendMessageInternal(!org.telegram.saragram.SaragramConfig.isDefaultSilentSendEnabled(), 0, 0, 0, true);
         }
     }
 
@@ -11921,6 +11921,13 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (allowConfirmFinal && showConfirmAlert(() -> {
                 sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, false);
             })) {
+                return;
+            }
+            if (allowConfirmFinal && org.telegram.saragram.SaragramA11yHelper.needsFirstSendConfirmation(dialog_id)) {
+                String chatTitle = parentFragment != null ? parentFragment.saragramBuildChatTitle() : "";
+                org.telegram.saragram.SaragramA11yHelper.confirmFirstSend(parentActivity, parentFragment, dialog_id, chatTitle, () -> {
+                    sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, false);
+                });
                 return;
             }
             dismissSendPreviewSent = true;

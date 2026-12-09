@@ -4212,4 +4212,20 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             return new float[]{drawFrom, drawTo, topRadius, bottomRadius, alpha};
         }
     }
+
+    private long saragramLastContentEventAt = 0L;
+
+    @Override
+    public void sendAccessibilityEventUnchecked(AccessibilityEvent event) {
+        if (event != null
+                && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                && org.telegram.saragram.SaragramConfig.isA11yFocusStableMode()) {
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - saragramLastContentEventAt < 450L) {
+                return;
+            }
+            saragramLastContentEventAt = now;
+        }
+        super.sendAccessibilityEventUnchecked(event);
+    }
 }

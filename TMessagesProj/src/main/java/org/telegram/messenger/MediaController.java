@@ -3727,6 +3727,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         if (messageObject == null) {
             return false;
         }
+        org.telegram.saragram.SaragramVoiceCueHelper.silenceScreenReaderIfEnabled(ApplicationLoader.applicationContext);
         isSilent = silent;
         checkVolumeBarUI();
         if ((audioPlayer != null || videoPlayer != null) && isSamePlayingMessage(messageObject)) {
@@ -5242,6 +5243,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         sampleRate = org.telegram.saragram.SaragramVoiceQuality.getSampleRate();
         org.telegram.saragram.SaragramVoiceQuality.syncNative(1);
         org.telegram.saragram.SaragramVoiceChanger.reset();
+        org.telegram.saragram.SaragramVoiceCueHelper.playRecordStart(ApplicationLoader.applicationContext);
         boolean paused = false;
         if (playingMessageObject != null && isPlayingMessage(playingMessageObject) && !isMessagePaused()) {
             paused = true;
@@ -5544,6 +5546,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void stopRecording(final int send, boolean notify, int scheduleDate, boolean once, long payStars) {
+        if (send == 1 || send == 3) { org.telegram.saragram.SaragramVoiceCueHelper.playRecordSend(ApplicationLoader.applicationContext); } else if (send == 0) { org.telegram.saragram.SaragramVoiceCueHelper.playRecordCancel(ApplicationLoader.applicationContext); }
         if (audioRecorderV2Active) {
             stopRecordingV2(send, notify, scheduleDate, once, payStars);
             return;

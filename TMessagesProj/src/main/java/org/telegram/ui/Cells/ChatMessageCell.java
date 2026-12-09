@@ -805,6 +805,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         default void saragramForwardNoQuote(ChatMessageCell cell) {
         }
 
+        default void saragramOpenVoiceMenu(ChatMessageCell cell) {
+        }
+
+        default void saragramOpenCodec(ChatMessageCell cell) {
+        }
+
+        default void saragramReadImageOcr(ChatMessageCell cell) {
+        }
+
         default void videoTimerReached() {
         }
 
@@ -23674,6 +23683,21 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         } else if (action == R.id.acc_action_saragram_voice_speed) {
             if (currentMessageObject != null) {
                 org.telegram.saragram.SaragramVoiceControls.cyclePlaybackSpeed(currentMessageObject.isMusic());
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_voice_menu) {
+            if (delegate != null) {
+                delegate.saragramOpenVoiceMenu(this);
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_codec) {
+            if (delegate != null) {
+                delegate.saragramOpenCodec(this);
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_ocr) {
+            if (delegate != null) {
+                delegate.saragramReadImageOcr(this);
             }
             return true;
         }

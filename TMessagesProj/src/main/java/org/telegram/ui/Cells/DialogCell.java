@@ -5593,6 +5593,27 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         if (action == R.id.acc_action_chat_preview && parentFragment != null) {
             parentFragment.showChatPreview(this);
             return true;
+        } else if (action == R.id.acc_action_saragram_dialog_mark_read && currentDialogId != 0) {
+            MessagesController.getInstance(currentAccount).markDialogAsRead(currentDialogId, 0, 0, 0, false, 0, 0, true, 0);
+            org.telegram.saragram.SaragramAccessibility.announce(org.telegram.saragram.SaragramStrings.isPersian() ? "به عنوان خوانده‌شده علامت‌گذاری شد" : "Marked as read");
+            return true;
+        } else if (action == R.id.acc_action_saragram_dialog_mute && currentDialogId != 0) {
+            boolean wasMuted = MessagesController.getInstance(currentAccount).isDialogMuted(currentDialogId, 0);
+            org.telegram.messenger.NotificationsController.getInstance(currentAccount).muteDialog(currentDialogId, 0, !wasMuted);
+            org.telegram.saragram.SaragramAccessibility.announce(!wasMuted
+                    ? (org.telegram.saragram.SaragramStrings.isPersian() ? "گفتگو بی‌صدا شد" : "Chat muted")
+                    : (org.telegram.saragram.SaragramStrings.isPersian() ? "اعلان گفتگو روشن شد" : "Chat unmuted"));
+            return true;
+        } else if (action == R.id.acc_action_saragram_dialog_local_pin && currentDialogId != 0) {
+            boolean pinned = org.telegram.saragram.SaragramLocalPinManager.togglePin(currentAccount, currentDialogId);
+            org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.dialogsNeedReload);
+            org.telegram.saragram.SaragramAccessibility.announce(pinned
+                    ? org.telegram.saragram.SaragramStrings.get("v2_local_pin_action")
+                    : org.telegram.saragram.SaragramStrings.get("v2_local_unpin_action"));
+            return true;
+        } else if (action == R.id.acc_action_saragram_dialog_summary && currentDialogId != 0) {
+            org.telegram.saragram.SaragramSmartStatusAnnouncer.announceChatStatus(parentFragment, currentAccount, currentDialogId, user, chat, null, false);
+            return true;
         }
         return super.performAccessibilityAction(action, arguments);
     }
@@ -5607,6 +5628,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             info.addAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
             if (!isFolderCell() && parentFragment != null) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_chat_preview, getString(R.string.AccActionChatPreview)));
+                if (currentDialogId != 0 && currentDialogFolderId == 0) {
+                    boolean isLocalPinned = org.telegram.saragram.SaragramLocalPinManager.isPinned(currentAccount, currentDialogId);
+                    org.telegram.saragram.SaragramAccessibility.addDialogQuickActions(info, unreadCount > 0, dialogMuted, isLocalPinned);
+                }
             }
         }
         if (checkBox != null && checkBox.isChecked()) {
