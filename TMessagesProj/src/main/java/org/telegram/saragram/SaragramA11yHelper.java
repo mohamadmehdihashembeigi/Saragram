@@ -500,9 +500,10 @@ public final class SaragramA11yHelper {
         MessagesController mc = MessagesController.getInstance(account);
         int unreadChats = 0;
         int unreadMsgs = 0;
-        if (mc != null && mc.allDialogs != null) {
-            for (int i = 0; i < mc.allDialogs.size(); i++) {
-                TLRPC.Dialog d = mc.allDialogs.get(i);
+        java.util.ArrayList<TLRPC.Dialog> dialogsList = mc != null ? mc.getAllDialogs() : null;
+        if (dialogsList != null) {
+            for (int i = 0; i < dialogsList.size(); i++) {
+                TLRPC.Dialog d = dialogsList.get(i);
                 if (d != null && d.unread_count > 0 && d.folder_id == 0) {
                     unreadChats++;
                     unreadMsgs += d.unread_count;
