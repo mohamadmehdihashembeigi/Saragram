@@ -3881,6 +3881,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         if (!visibleOnScreen) {
             return;
         }
+        int saragramTagColor = org.telegram.saragram.SaragramVisualExtras.getChatColorTagArgb(currentDialogId);
+        if (saragramTagColor != 0 && currentDialogFolderId == 0) {
+            Paint tagPaint = new Paint();
+            tagPaint.setColor(saragramTagColor);
+            float stripeW = dp(4);
+            if (LocaleController.isRTL) {
+                canvas.drawRect(getMeasuredWidth() - stripeW, dp(8), getMeasuredWidth(), getMeasuredHeight() - dp(8), tagPaint);
+            } else {
+                canvas.drawRect(0, dp(8), stripeW, getMeasuredHeight() - dp(8), tagPaint);
+            }
+        }
 
         boolean needInvalidate = false;
 

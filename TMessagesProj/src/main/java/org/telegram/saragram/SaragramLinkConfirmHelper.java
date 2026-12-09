@@ -14,7 +14,7 @@ public final class SaragramLinkConfirmHelper {
     }
 
     public static boolean showIfNeeded(Context context, Uri uri, Runnable onProceed) {
-        if (!SaragramConfig.isConfirmExternalLinks() || context == null || uri == null || onProceed == null) {
+        if (context == null || uri == null || onProceed == null) {
             return false;
         }
         if (!(context instanceof Activity)) {
@@ -24,8 +24,15 @@ public final class SaragramLinkConfirmHelper {
         if (act.isFinishing()) {
             return false;
         }
-        String host = uri.getHost();
         String fullUrl = uri.toString();
+        if (SaragramSecurityExtras.isShortenedUrl(fullUrl)) {
+            SaragramSecurityExtras.expandAndConfirmUrl(act, null, fullUrl, onProceed);
+            return true;
+        }
+        if (!SaragramConfig.isConfirmExternalLinks()) {
+            return false;
+        }
+        String host = uri.getHost();
         String msg = !TextUtils.isEmpty(host)
                 ? SaragramStrings.format("confirm_link_msg_fmt", host, fullUrl)
                 : fullUrl;

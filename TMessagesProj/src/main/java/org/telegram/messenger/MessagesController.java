@@ -1456,7 +1456,13 @@ public class MessagesController extends BaseController implements NotificationCe
             return -1;
         } else if (!(dialog1 instanceof TLRPC.TL_dialogFolder) && dialog2 instanceof TLRPC.TL_dialogFolder) {
             return 1;
-        } else if (pinnedNum1 == Integer.MIN_VALUE && pinnedNum2 != Integer.MIN_VALUE) {
+        }
+        boolean localPin1 = org.telegram.saragram.SaragramLocalPinManager.isPinned(currentAccount, dialog1.id);
+        boolean localPin2 = org.telegram.saragram.SaragramLocalPinManager.isPinned(currentAccount, dialog2.id);
+        if (localPin1 != localPin2) {
+            return localPin1 ? -1 : 1;
+        }
+        if (pinnedNum1 == Integer.MIN_VALUE && pinnedNum2 != Integer.MIN_VALUE) {
             return 1;
         } else if (pinnedNum1 != Integer.MIN_VALUE && pinnedNum2 == Integer.MIN_VALUE) {
             return -1;
@@ -16758,6 +16764,12 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (newMessageCallback != null && newMessageCallback.onMessageReceived(message)) {
                     newMessageCallback = null;
                 }
+                if (!message.out) {
+                    org.telegram.saragram.SaragramAutoReplyManager.onIncomingMessage(currentAccount, message);
+                    if (org.telegram.saragram.SaragramConfig.isCustomEventSoundsEnabled() && baseUpdate instanceof TL_update.TL_updateNewMessage) {
+                        org.telegram.saragram.SaragramDndManager.playEventTone(org.telegram.saragram.SaragramDndManager.EVENT_RECEIVED);
+                    }
+                }
                 TLRPC.Chat chat = null;
                 long chatId = 0;
                 long userId = 0;
@@ -18229,6 +18241,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (currentUser != null) {
                             currentUser.id = update.user_id;
                             currentUser.status = update.status;
+                            org.telegram.saragram.SaragramDndManager.onUserStatusUpdated(currentUser);
                         }
                         TLRPC.User toDbUser = new TLRPC.TL_user();
                         toDbUser.id = update.user_id;
@@ -19871,6 +19884,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isDialogMuted(long dialogId, long topicId, TLRPC.Chat chat) {
+        if (org.telegram.saragram.SaragramDndManager.isDndSilencingNow(dialogId)) {
+            return true;
+        }
         int mute_type = notificationsPreferences.getInt("notify2_" + NotificationsController.getSharedPrefKey(dialogId, topicId), -1);
         if (mute_type == -1) {
             Boolean forceChannel;

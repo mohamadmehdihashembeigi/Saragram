@@ -133,13 +133,14 @@ public final class SaragramQuickRepliesManager {
                 return;
             }
             Template chosen = list.get(which);
+            String expanded = expandVariables(chosen.body);
             Editable ed = enterView.getEditField().getText();
             if (ed != null) {
                 int start = Math.max(0, enterView.getEditField().getSelectionStart());
                 if (ed.length() > 0 && start > 0 && !Character.isWhitespace(ed.charAt(start - 1))) {
-                    ed.insert(start, " " + chosen.body);
+                    ed.insert(start, " " + expanded);
                 } else {
-                    ed.insert(start, chosen.body);
+                    ed.insert(start, expanded);
                 }
             }
         });
@@ -150,6 +151,25 @@ public final class SaragramQuickRepliesManager {
         } else {
             builder.show();
         }
+    }
+
+    public static String expandVariables(String raw) {
+        if (TextUtils.isEmpty(raw)) return raw;
+        long now = System.currentTimeMillis();
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTimeInMillis(now);
+        int[] j = JalaliCalendar.fromMillis(now);
+        String jalaliDate = String.format(java.util.Locale.US, "%04d/%02d/%02d", j[0], j[1], j[2]);
+        String timeStr = String.format(java.util.Locale.US, "%02d:%02d", cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE));
+        String dayName = JalaliCalendar.formatDayMonth(now);
+        if (SaragramStrings.isPersian()) {
+            jalaliDate = SaragramStrings.toPersianDigits(jalaliDate);
+            timeStr = SaragramStrings.toPersianDigits(timeStr);
+        }
+        return raw
+                .replace("{تاریخ}", jalaliDate).replace("{date}", jalaliDate)
+                .replace("{ساعت}", timeStr).replace("{time}", timeStr)
+                .replace("{روز}", dayName).replace("{day}", dayName);
     }
 
     public static void showManageDialog(Context context, BaseFragment fragment) {

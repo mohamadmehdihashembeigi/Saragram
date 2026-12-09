@@ -6976,6 +6976,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onPause() {
+        org.telegram.saragram.SaragramSecurityExtras.unregisterShakeDetector();
         super.onPause();
         org.telegram.saragram.SaragramChatLockManager.lockAllSessions();
         isResumed = false;
@@ -7365,6 +7366,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         org.telegram.saragram.SaragramAudioGuard.ensureRegistered(this);
         applySaragramScreenSecurity();
         applySaragramOrientationLock();
+        org.telegram.saragram.SaragramSecurityExtras.registerShakeDetector(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

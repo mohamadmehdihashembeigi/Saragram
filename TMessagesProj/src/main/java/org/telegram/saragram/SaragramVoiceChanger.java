@@ -22,6 +22,9 @@ public final class SaragramVoiceChanger {
     public static final int MODE_HIGH = 3;
     public static final int MODE_ECHO = 4;
     public static final int MODE_RADIO = 5;
+    public static final int MODE_STADIUM = 6;
+    public static final int MODE_ALIEN = 7;
+    public static final int MODE_WHISPER = 8;
 
     private static final int RING_SIZE = 8192;
     private static final int RING_MASK = RING_SIZE - 1;
@@ -76,6 +79,12 @@ public final class SaragramVoiceChanger {
                 return SaragramStrings.get("vc_echo");
             case MODE_RADIO:
                 return SaragramStrings.get("vc_radio");
+            case MODE_STADIUM:
+                return SaragramStrings.isPersian() ? "استادیوم / سالن بزرگ" : "Stadium Reverb";
+            case MODE_ALIEN:
+                return SaragramStrings.isPersian() ? "فضایی (Alien)" : "Alien";
+            case MODE_WHISPER:
+                return SaragramStrings.isPersian() ? "زمزمه (Whisper)" : "Whisper";
             default:
                 return SaragramStrings.get("vc_normal");
         }
@@ -100,7 +109,10 @@ public final class SaragramVoiceChanger {
                 formatChoice(MODE_DEEP, current),
                 formatChoice(MODE_HIGH, current),
                 formatChoice(MODE_ECHO, current),
-                formatChoice(MODE_RADIO, current)
+                formatChoice(MODE_RADIO, current),
+                formatChoice(MODE_STADIUM, current),
+                formatChoice(MODE_ALIEN, current),
+                formatChoice(MODE_WHISPER, current)
         };
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle(SaragramStrings.get("voice_changer"));
@@ -182,6 +194,15 @@ public final class SaragramVoiceChanger {
                         break;
                     case MODE_RADIO:
                         applyRadio(buffer, sampleCount, sampleRate);
+                        break;
+                    case MODE_STADIUM:
+                        applyStadium(buffer, sampleCount, sampleRate);
+                        break;
+                    case MODE_ALIEN:
+                        applyAlien(buffer, sampleCount, sampleRate);
+                        break;
+                    case MODE_WHISPER:
+                        applyWhisper(buffer, sampleCount, sampleRate);
                         break;
                     default:
                         break;
@@ -295,6 +316,51 @@ public final class SaragramVoiceChanger {
             float driven = (float) Math.tanh(y * 2.8f) * 0.92f;
             buf.putShort(offset, floatToPcm16(driven));
         }
+    }
+
+    private static void applyStadium(ByteBuffer buf, int count, int sr) {
+        int d1 = Math.min(ECHO_SIZE - 4, Math.max(256, (int) (sr * 0.145f)));
+        int d2 = Math.min(ECHO_SIZE - 4, Math.max(512, (int) (sr * 0.285f)));
+        int d3 = Math.min(ECHO_SIZE - 4, Math.max(1024, (int) (sr * 0.440f)));
+        for (int i = 0; i < count; i++) {
+            int offset = i * 2;
+            float x = buf.getShort(offset) / 32768f;
+            float t1 = echoBuf[(echoPos - d1) & ECHO_MASK];
+            float t2 = echoBuf[(echoPos - d2) & ECHO_MASK];
+            float t3 = echoBuf[(echoPos - d3) & ECHO_MASK];
+            float wet = x * 0.80f + 0.46f * t1 + 0.34f * t2 + 0.22f * t3;
+            echoBuf[echoPos & ECHO_MASK] = x + 0.48f * t1 + 0.20f * t2;
+            echoPos++;
+            buf.putShort(offset, floatToPcm16(softClip(wet * 0.85f)));
+        }
+    }
+
+    private static void applyAlien(ByteBuffer buf, int count, int sr) {
+        double phaseStep = 2.0 * Math.PI * 195.0 / sr;
+        for (int i = 0; i < count; i++) {
+            int offset = i * 2;
+            float x = buf.getShort(offset) / 32768f;
+            float mod = (float) (Math.sin(robotPhase) * 0.72 + Math.sin(robotPhase * 2.3) * 0.28);
+            robotPhase += phaseStep;
+            if (robotPhase >= 200.0 * Math.PI) robotPhase -= 200.0 * Math.PI;
+            buf.putShort(offset, floatToPcm16(softClip(x * (0.2f + 1.15f * mod))));
+        }
+    }
+
+    private static void applyWhisper(ByteBuffer buf, int count, int sr) {
+        // High-pass emphasis with soft breathy amplitude modulation
+        float prev = bpX1;
+        for (int i = 0; i < count; i++) {
+            int offset = i * 2;
+            float x = buf.getShort(offset) / 32768f;
+            float hp = x - 0.92f * prev;
+            prev = x;
+            float noise = ((float) Math.random() - 0.5f) * 2f;
+            float env = Math.min(1f, Math.abs(hp) * 4.2f);
+            float out = (hp * 0.45f) + (noise * env * 0.55f);
+            buf.putShort(offset, floatToPcm16(softClip(out * 1.1f)));
+        }
+        bpX1 = prev;
     }
 
     private static float softClip(float x) {

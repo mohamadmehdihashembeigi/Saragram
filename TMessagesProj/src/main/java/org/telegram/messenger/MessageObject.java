@@ -653,6 +653,9 @@ public class MessageObject {
     }
 
     public boolean hasMediaSpoilers() {
+        if (!isRepostPreview && !isMediaSpoilersRevealed && org.telegram.saragram.SaragramSecurityExtras.isMediaBlurred(this)) {
+            return true;
+        }
         return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler || needDrawBluredPreview()) || isHiddenSensitive();
     }
 

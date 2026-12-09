@@ -5508,6 +5508,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 delegate.didPressRevealSensitiveContent(this);
                 return;
             }
+            org.telegram.saragram.SaragramSecurityExtras.revealMedia(currentMessageObject);
             startRevealMedia(lastTouchX, lastTouchY);
             return;
         }

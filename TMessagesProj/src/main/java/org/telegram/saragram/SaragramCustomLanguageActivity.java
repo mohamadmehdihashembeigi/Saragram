@@ -162,6 +162,11 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
     }
 
     @Override
+    protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        return false;
+    }
+
+    @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_ENABLE) {
             SaragramCustomLanguageManager.setEnabled(!SaragramCustomLanguageManager.isEnabled());

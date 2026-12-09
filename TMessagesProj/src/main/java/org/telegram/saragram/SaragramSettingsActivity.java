@@ -82,9 +82,21 @@ public class SaragramSettingsActivity extends UniversalFragment {
         return fragmentView;
     }
 
+    private boolean saragramSettingsUnlocked = false;
+
     @Override
     public void onResume() {
         super.onResume();
+        if (SaragramConfig.isLockSettingsEnabled() && SaragramChatLockManager.hasPin() && !saragramSettingsUnlocked && getParentActivity() != null) {
+            if (listView != null) listView.setVisibility(View.INVISIBLE);
+            SaragramChatLockManager.promptUnlock(getParentActivity(), this, -999999L, () -> {
+                saragramSettingsUnlocked = true;
+                if (listView != null) listView.setVisibility(View.VISIBLE);
+                SaragramPanelClient.checkAdminPhoneAsync(currentAccount, ok -> refresh());
+                refresh();
+            }, this::finishFragment);
+            return;
+        }
         SaragramPanelClient.checkAdminPhoneAsync(currentAccount, ok -> refresh());
         refresh();
     }
@@ -155,6 +167,11 @@ public class SaragramSettingsActivity extends UniversalFragment {
         }
 
         items.add(UItem.asShadow(SaragramStrings.format("about_footer_fmt", BuildConfig.SARAGRAM_VERSION)));
+    }
+
+    @Override
+    protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        return false;
     }
 
     @Override

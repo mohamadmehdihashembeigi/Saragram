@@ -7153,6 +7153,31 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         showDialog(builder.create());
     }
 
+    private String saragramAppliedWallpaperPath = null;
+
+    private void saragramApplyMainListWallpaper() {
+        if (fragmentView == null) return;
+        String path = org.telegram.saragram.SaragramConfig.getMainListWallpaperPath();
+        if (TextUtils.equals(path, saragramAppliedWallpaperPath)) return;
+        saragramAppliedWallpaperPath = path;
+        if (TextUtils.isEmpty(path)) {
+            fragmentView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+            return;
+        }
+        try {
+            java.io.File f = new java.io.File(path);
+            if (f.exists()) {
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+                if (bmp != null) {
+                    android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getParentActivity() != null ? getParentActivity().getResources() : null, bmp);
+                    bd.setAlpha(70);
+                    fragmentView.setBackground(bd);
+                }
+            }
+        } catch (Throwable ignore) {
+        }
+    }
+
     @Override
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
         super.onActivityResultFragment(requestCode, resultCode, data);
@@ -7187,6 +7212,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (saragramVoiceSearchItem != null) {
             saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
         }
+        saragramApplyMainListWallpaper();
         updateFloatingButtonVisibility(false);
         listViewTick();
         if (dialogStoriesCell != null) {

@@ -12407,7 +12407,16 @@ public class ChatActivityEnterView extends FrameLayout implements
         boolean hasOnlyEmoji = emojiOnly[0] > 0;
         if (!hasOnlyEmoji) {
             text = AndroidUtilities.getTrimmedString(text);
+            if (text != null && text.length() > 0) {
+                String converted = org.telegram.saragram.SaragramInlineConverter.tryConvert(text.toString());
+                if (converted != null) {
+                    text = converted;
+                } else if (org.telegram.saragram.SaragramConfig.isPersianAutoFixEnabled()) {
+                    text = org.telegram.saragram.SaragramPersianAutoFix.normalize(text.toString());
+                }
+            }
         }
+        org.telegram.saragram.SaragramDndManager.playEventTone(org.telegram.saragram.SaragramDndManager.EVENT_SENT);
         boolean supportsNewEntities = supportsSendingNewEntities();
         int maxLength = accountInstance.getMessagesController().getMaxMessageLength();
         if (text.length() != 0) {

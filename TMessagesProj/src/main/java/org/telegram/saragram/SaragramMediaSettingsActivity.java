@@ -170,6 +170,11 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
     }
 
     @Override
+    protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        return false;
+    }
+
+    @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
             case ID_VOICE_QUALITY: {

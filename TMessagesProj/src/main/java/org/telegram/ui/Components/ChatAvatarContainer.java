@@ -954,6 +954,14 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean spam, boolean verified, boolean premium, TLRPC.EmojiStatus emojiStatus, boolean animated) {
+        if (org.telegram.saragram.SaragramConfig.isPrivacyAnonymizeMode()) {
+            value = org.telegram.saragram.SaragramStrings.isPersian() ? "گفتگوی امن ساراگرام" : "Private Chat";
+            if (avatarImageView != null) {
+                avatarImageView.setAlpha(0f);
+            }
+        } else if (avatarImageView != null && avatarImageView.getAlpha() == 0f) {
+            avatarImageView.setAlpha(1f);
+        }
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }

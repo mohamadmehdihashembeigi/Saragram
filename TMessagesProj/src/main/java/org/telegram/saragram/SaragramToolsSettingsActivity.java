@@ -29,6 +29,7 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
     private static final int ID_REMINDERS = 4;
     private static final int ID_SCHEDULED_CALLS = 5;
     private static final int ID_LOCAL_GIFS = 6;
+    private static final int ID_UNREAD_DIGEST = 61;
     private static final int ID_SETTING_PROFILES = 7;
     private static final int ID_HIGHLIGHT_KEYWORDS = 8;
     private static final int ID_FREE_STT = 9;
@@ -79,6 +80,7 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(SaragramStrings.get("cat_tools")));
         items.add(UItem.asButton(ID_CODEC_STUDIO, SaragramStrings.get("codec_title")));
+        items.add(UItem.asButton(ID_UNREAD_DIGEST, SaragramStrings.get("v2_unread_digest")));
         items.add(UItem.asButton(ID_SETTING_PROFILES, SaragramStrings.get("v2_setting_profiles")));
         items.add(UItem.asButton(ID_BOOKMARKS, SaragramStrings.get("bookmarks_title")));
         items.add(UItem.asButton(ID_QUICK_NOTES, SaragramStrings.get("quick_notes_title")));
@@ -100,9 +102,15 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
     }
 
     @Override
+    protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        return false;
+    }
+
+    @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
             case ID_CODEC_STUDIO: presentFragment(new SaragramCodecActivity()); return;
+            case ID_UNREAD_DIGEST: presentFragment(new SaragramUnreadDigestActivity()); return;
             case ID_BOOKMARKS: presentFragment(new SaragramBookmarksActivity()); return;
             case ID_QUICK_NOTES: presentFragment(new SaragramQuickNotesActivity()); return;
             case ID_REMINDERS: presentFragment(new SaragramRemindersActivity()); return;
