@@ -2585,4 +2585,211 @@ public final class SaragramConfig {
             p.edit().putBoolean(KEY_CALL_SCHEDULER_ENABLED, value).apply();
         }
     }
+
+    // --- Saragram v2.0.0 Configuration Flags ---
+    private static boolean getBool(String key, boolean defVal) {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getBoolean(key, defVal) : defVal;
+    }
+
+    private static void setBool(String key, boolean val) {
+        SharedPreferences p = getPrefs();
+        if (p != null) p.edit().putBoolean(key, val).apply();
+    }
+
+    private static int getInt(String key, int defVal) {
+        SharedPreferences p = getPrefs();
+        return p != null ? p.getInt(key, defVal) : defVal;
+    }
+
+    private static void setInt(String key, int val) {
+        SharedPreferences p = getPrefs();
+        if (p != null) p.edit().putInt(key, val).apply();
+    }
+
+    private static String getStr(String key, String defVal) {
+        SharedPreferences p = getPrefs();
+        String v = p != null ? p.getString(key, defVal) : defVal;
+        return v == null ? defVal : v;
+    }
+
+    private static void setStr(String key, String val) {
+        SharedPreferences p = getPrefs();
+        if (p != null) p.edit().putString(key, val == null ? "" : val).apply();
+    }
+
+    // Local GIFs in Emoji Panel
+    public static boolean isLocalGifsInEmojiEnabled() { return getBool("v2_local_gifs_emoji", true); }
+    public static void setLocalGifsInEmojiEnabled(boolean v) { setBool("v2_local_gifs_emoji", v); }
+
+    // 15 Blind & Screen-Reader Accessibility Upgrades + Poll Vote Reader + Single-Swipe Long Messages
+    public static boolean isSingleSwipeLongMessages() { return getBool("v2_a11y_single_swipe", false); }
+    public static void setSingleSwipeLongMessages(boolean v) { setBool("v2_a11y_single_swipe", v); }
+
+    public static boolean isPollVoteReaderEnabled() { return getBool("v2_a11y_poll_votes", true); }
+    public static void setPollVoteReaderEnabled(boolean v) { setBool("v2_a11y_poll_votes", v); }
+
+    // 0 = Default (Sender -> Text -> Time), 1 = Text First (Text -> Sender -> Time), 2 = Time First
+    public static int getA11yReadOrder() { return getInt("v2_a11y_read_order", 0); }
+    public static void setA11yReadOrder(int v) { setInt("v2_a11y_read_order", Math.max(0, Math.min(2, v))); }
+
+    public static boolean isA11ySummarizeLinksHashtags() { return getBool("v2_a11y_summarize_links", false); }
+    public static void setA11ySummarizeLinksHashtags(boolean v) { setBool("v2_a11y_summarize_links", v); }
+
+    public static boolean isA11yImageOcrEnabled() { return getBool("v2_a11y_image_ocr", false); }
+    public static void setA11yImageOcrEnabled(boolean v) { setBool("v2_a11y_image_ocr", v); }
+
+    public static boolean isA11yLiveActivityAnnounce() { return getBool("v2_a11y_live_activity", false); }
+    public static void setA11yLiveActivityAnnounce(boolean v) { setBool("v2_a11y_live_activity", v); }
+
+    // 0 = Off, 1 = Navigate Messages, 2 = Seek Voice +/- step
+    public static int getA11yVolumeKeyMode() { return getInt("v2_a11y_vol_keys", 0); }
+    public static void setA11yVolumeKeyMode(int v) { setInt("v2_a11y_vol_keys", Math.max(0, Math.min(2, v))); }
+
+    public static boolean isA11yRichContextSummary() { return getBool("v2_a11y_rich_context", true); }
+    public static void setA11yRichContextSummary(boolean v) { setBool("v2_a11y_rich_context", v); }
+
+    public static boolean isA11yVoiceRecorderCues() { return getBool("v2_a11y_voice_cues", false); }
+    public static void setA11yVoiceRecorderCues(boolean v) { setBool("v2_a11y_voice_cues", v); }
+
+    public static boolean isA11ySilenceOnVoice() { return getBool("v2_a11y_silence_voice", false); }
+    public static void setA11ySilenceOnVoice(boolean v) { setBool("v2_a11y_silence_voice", v); }
+
+    public static boolean isA11yVoiceQuickMenu() { return getBool("v2_a11y_voice_quick_menu", true); }
+    public static void setA11yVoiceQuickMenu(boolean v) { setBool("v2_a11y_voice_quick_menu", v); }
+
+    public static boolean isA11yConfirmChatBeforeSend() { return getBool("v2_a11y_confirm_chat_send", false); }
+    public static void setA11yConfirmChatBeforeSend(boolean v) { setBool("v2_a11y_confirm_chat_send", v); }
+
+    public static boolean isA11yVoiceSearchShortcut() { return getBool("v2_a11y_voice_search", false); }
+    public static void setA11yVoiceSearchShortcut(boolean v) { setBool("v2_a11y_voice_search", v); }
+
+    public static boolean isA11yFocusStableMode() { return getBool("v2_a11y_focus_stable", false); }
+    public static void setA11yFocusStableMode(boolean v) { setBool("v2_a11y_focus_stable", v); }
+
+    public static boolean isA11yQuickStatusButton() { return getBool("v2_a11y_quick_status_btn", false); }
+    public static void setA11yQuickStatusButton(boolean v) { setBool("v2_a11y_quick_status_btn", v); }
+
+    // Category 1: Chat & Messaging Pro Features
+    public static boolean isLocalPinEnabled() { return getBool("v2_local_pin", false); }
+    public static void setLocalPinEnabled(boolean v) { setBool("v2_local_pin", v); }
+
+    public static boolean isJalaliMessageSchedulerEnabled() { return getBool("v2_jalali_msg_sched", true); }
+    public static void setJalaliMessageSchedulerEnabled(boolean v) { setBool("v2_jalali_msg_sched", v); }
+
+    public static boolean isDefaultSilentSendEnabled() { return getBool("v2_default_silent_send", false); }
+    public static void setDefaultSilentSendEnabled(boolean v) { setBool("v2_default_silent_send", v); }
+
+    public static boolean isAutoReplyEnabled() { return getBool("v2_auto_reply", false); }
+    public static void setAutoReplyEnabled(boolean v) { setBool("v2_auto_reply", v); }
+
+    public static String getAutoReplyText() { return getStr("v2_auto_reply_text", "سلام، الان در دسترس نیستم و به زودی پاسخ می‌دهم."); }
+    public static void setAutoReplyText(String v) { setStr("v2_auto_reply_text", v); }
+
+    public static int getAutoReplyCooldownMinutes() { return getInt("v2_auto_reply_cooldown", 30); }
+    public static void setAutoReplyCooldownMinutes(int v) { setInt("v2_auto_reply_cooldown", Math.max(1, Math.min(1440, v))); }
+
+    public static boolean isPersianAutoFixEnabled() { return getBool("v2_persian_autofix", false); }
+    public static void setPersianAutoFixEnabled(boolean v) { setBool("v2_persian_autofix", v); }
+
+    public static boolean isReplyChainJumpEnabled() { return getBool("v2_reply_chain_jump", true); }
+    public static void setReplyChainJumpEnabled(boolean v) { setBool("v2_reply_chain_jump", v); }
+
+    // Category 2: Voice, Audio & Media Pro Features
+    public static boolean isVoiceTrimmerEnabled() { return getBool("v2_voice_trimmer", false); }
+    public static void setVoiceTrimmerEnabled(boolean v) { setBool("v2_voice_trimmer", v); }
+
+    public static boolean isVoiceQueueBeepsEnabled() { return getBool("v2_voice_queue_beeps", false); }
+    public static void setVoiceQueueBeepsEnabled(boolean v) { setBool("v2_voice_queue_beeps", v); }
+
+    public static boolean isScreenOffVoiceRecording() { return getBool("v2_screen_off_voice_rec", false); }
+    public static void setScreenOffVoiceRecording(boolean v) { setBool("v2_screen_off_voice_rec", v); }
+
+    public static boolean isVoiceAbLoopEnabled() { return getBool("v2_voice_ab_loop", false); }
+    public static void setVoiceAbLoopEnabled(boolean v) { setBool("v2_voice_ab_loop", v); }
+
+    // Category 3: Security, Privacy & Anti-Spam Pro Features
+    public static boolean isScheduledDndEnabled() { return getBool("v2_sched_dnd", false); }
+    public static void setScheduledDndEnabled(boolean v) { setBool("v2_sched_dnd", v); }
+
+    public static int getDndStartHour() { return getInt("v2_dnd_start_h", 23); }
+    public static void setDndStartHour(int h) { setInt("v2_dnd_start_h", Math.max(0, Math.min(23, h))); }
+
+    public static int getDndEndHour() { return getInt("v2_dnd_end_h", 7); }
+    public static void setDndEndHour(int h) { setInt("v2_dnd_end_h", Math.max(0, Math.min(23, h))); }
+
+    public static boolean isUnknownDmGuardEnabled() { return getBool("v2_unknown_dm_guard", false); }
+    public static void setUnknownDmGuardEnabled(boolean v) { setBool("v2_unknown_dm_guard", v); }
+
+    public static boolean isLockSettingsEnabled() { return getBool("v2_lock_settings", false); }
+    public static void setLockSettingsEnabled(boolean v) { setBool("v2_lock_settings", v); }
+
+    public static boolean isBlurSensitiveMediaEnabled() { return getBool("v2_blur_sensitive_media", false); }
+    public static void setBlurSensitiveMediaEnabled(boolean v) { setBool("v2_blur_sensitive_media", v); }
+
+    public static boolean isConfirmJoinInlineGuard() { return getBool("v2_confirm_join_inline", false); }
+    public static void setConfirmJoinInlineGuard(boolean v) { setBool("v2_confirm_join_inline", v); }
+
+    public static boolean isAutoHideServiceNoise() { return getBool("v2_auto_hide_service_noise", false); }
+    public static void setAutoHideServiceNoise(boolean v) { setBool("v2_auto_hide_service_noise", v); }
+
+    public static boolean isLocalOnlineWatchEnabled() { return getBool("v2_local_online_watch", false); }
+    public static void setLocalOnlineWatchEnabled(boolean v) { setBool("v2_local_online_watch", v); }
+
+    public static boolean isUrlUnshortenerEnabled() { return getBool("v2_url_unshortener", false); }
+    public static void setUrlUnshortenerEnabled(boolean v) { setBool("v2_url_unshortener", v); }
+
+    public static boolean isShakeToLockEnabled() { return getBool("v2_shake_lock", false); }
+    public static void setShakeToLockEnabled(boolean v) { setBool("v2_shake_lock", v); }
+
+    // Shake sensitivity: 1 (Low / gentle) .. 10 (High / hard shake), default 5 (Medium = ~2.4g)
+    public static int getShakeSensitivity() { return getInt("v2_shake_sensitivity", 5); }
+    public static void setShakeSensitivity(int v) { setInt("v2_shake_sensitivity", Math.max(1, Math.min(10, v))); }
+
+    public static boolean isPrivacyAnonymizeMode() { return getBool("v2_privacy_anonymize", false); }
+    public static void setPrivacyAnonymizeMode(boolean v) { setBool("v2_privacy_anonymize", v); }
+
+    // Category 4: Appearance, Navigation & Personalization Pro Features
+    public static boolean isBottomFolderTabsEnabled() { return getBool("v2_bottom_folder_tabs", false); }
+    public static void setBottomFolderTabsEnabled(boolean v) { setBool("v2_bottom_folder_tabs", v); }
+
+    public static boolean isUnreadMessageCountBadge() { return getBool("v2_unread_msg_count_badge", false); }
+    public static void setUnreadMessageCountBadge(boolean v) { setBool("v2_unread_msg_count_badge", v); }
+
+    public static boolean isQuickJumpFabEnabled() { return getBool("v2_quick_jump_fab", false); }
+    public static void setQuickJumpFabEnabled(boolean v) { setBool("v2_quick_jump_fab", v); }
+
+    // 0 = Auto, 1 = Portrait Lock, 2 = Landscape Lock
+    public static int getOrientationLockMode() { return getInt("v2_orientation_lock", 0); }
+    public static void setOrientationLockMode(int v) { setInt("v2_orientation_lock", Math.max(0, Math.min(2, v))); }
+
+    // Extra Persian line spacing in dp (0..8)
+    public static int getPersianLineSpacingDp() { return getInt("v2_line_spacing_dp", 0); }
+    public static void setPersianLineSpacingDp(int v) { setInt("v2_line_spacing_dp", Math.max(0, Math.min(8, v))); }
+
+    // Avatar size scale percent (75..125, default 100)
+    public static int getAvatarSizePercent() { return getInt("v2_avatar_size_pct", 100); }
+    public static void setAvatarSizePercent(int v) { setInt("v2_avatar_size_pct", Math.max(75, Math.min(125, v))); }
+
+    public static boolean isRecentChatsBarEnabled() { return getBool("v2_recent_chats_bar", false); }
+    public static void setRecentChatsBarEnabled(boolean v) { setBool("v2_recent_chats_bar", v); }
+
+    public static String getMainListWallpaperPath() { return getStr("v2_main_list_wallpaper", ""); }
+    public static void setMainListWallpaperPath(String path) { setStr("v2_main_list_wallpaper", path); }
+
+    // Category 5: Smart Tools & Productivity Pro Features
+    public static boolean isFreeSttEnabled() { return getBool("v2_free_stt", true); }
+    public static void setFreeSttEnabled(boolean v) { setBool("v2_free_stt", v); }
+
+    public static String getHighlightKeywords() { return getStr("v2_highlight_keywords", ""); }
+    public static void setHighlightKeywords(String v) { setStr("v2_highlight_keywords", v); }
+
+    public static boolean isCustomEventSoundsEnabled() { return getBool("v2_event_sounds", false); }
+    public static void setCustomEventSoundsEnabled(boolean v) { setBool("v2_event_sounds", v); }
+
+    public static boolean isInlineConverterEnabled() { return getBool("v2_inline_converter", true); }
+    public static void setInlineConverterEnabled(boolean v) { setBool("v2_inline_converter", v); }
+
+    public static boolean isHideBottomNavLabels() { return getBool("v2_hide_bottom_nav", false); }
+    public static void setHideBottomNavLabels(boolean v) { setBool("v2_hide_bottom_nav", v); }
 }

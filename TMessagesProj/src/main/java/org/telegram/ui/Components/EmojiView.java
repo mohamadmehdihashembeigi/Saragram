@@ -2120,6 +2120,36 @@ public class EmojiView extends FrameLayout implements
 //                gifSearchField.setVisibility(INVISIBLE);
                 gifContainer.addView(gifSearchField, new FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, searchFieldHeight + AndroidUtilities.getShadowHeight()));
 
+                if (org.telegram.saragram.SaragramConfig.isLocalGifsInEmojiEnabled()) {
+                    TextView localGifsBtn = new TextView(context);
+                    localGifsBtn.setText(org.telegram.saragram.SaragramStrings.get("local_gifs_btn_short"));
+                    localGifsBtn.setContentDescription(org.telegram.saragram.SaragramStrings.get("local_gifs_title"));
+                    localGifsBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+                    localGifsBtn.setTypeface(AndroidUtilities.bold());
+                    localGifsBtn.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider));
+                    localGifsBtn.setBackground(Theme.createSimpleSelectorRoundRectDrawable(
+                            AndroidUtilities.dp(16),
+                            Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider),
+                            Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider)
+                    ));
+                    localGifsBtn.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(6), AndroidUtilities.dp(14), AndroidUtilities.dp(6));
+                    localGifsBtn.setElevation(AndroidUtilities.dp(3));
+                    localGifsBtn.setOnClickListener(v -> {
+                        if (fragment instanceof ChatActivity) {
+                            long did = ((ChatActivity) fragment).getDialogId();
+                            fragment.presentFragment(new org.telegram.saragram.SaragramLocalGifsActivity(did));
+                        } else if (fragment != null) {
+                            fragment.presentFragment(new org.telegram.saragram.SaragramLocalGifsActivity(0L));
+                        }
+                    });
+                    gifContainer.addView(localGifsBtn, LayoutHelper.createFrame(
+                            LayoutHelper.WRAP_CONTENT,
+                            LayoutHelper.WRAP_CONTENT,
+                            Gravity.BOTTOM | (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT),
+                            14, 0, 14, 62
+                    ));
+                }
+
                 gifTabs = new DraggableScrollSlidingTabStrip(context, resourcesProvider);
                 gifTabs.setType(ScrollSlidingTabStrip.Type.TAB);
                 gifTabs.setUnderlineHeight(AndroidUtilities.getShadowHeight());

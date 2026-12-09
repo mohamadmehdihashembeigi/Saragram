@@ -620,6 +620,14 @@ public final class SaragramProxyManager {
         final Map<String, ProxySettings> unique = Collections.synchronizedMap(new LinkedHashMap<>());
         final List<String> urls = new ArrayList<>();
 
+        // Layer 1: VIP proxies published directly from Saragram private admin panel
+        for (String vipLink : SaragramPanelClient.getVipProxyLinks()) {
+            parseProxiesInto(vipLink, unique);
+        }
+        for (String feedUrl : SaragramPanelClient.getExtraProxyFeedUrls()) {
+            urls.add(feedUrl);
+        }
+
         String customUrl = SaragramConfig.getCustomProxySourceUrl();
         if (!TextUtils.isEmpty(customUrl) && (customUrl.startsWith("https://") || customUrl.startsWith("http://"))) {
             urls.add(customUrl);

@@ -816,6 +816,175 @@ public final class SaragramStrings {
 
         put("allow_restricted_content", "کپی، ذخیره، اسکرین‌شات و ارسال از کانال‌های محدودشده", "Allow copy, save, screenshot & resend in restricted chats");
         put("restricted_media_downloading", "فایل مدیا هنوز دانلود نشده بود؛ دانلود آن شروع شد. پس از تکمیل دوباره ارسال کنید.", "Media wasn't downloaded yet; download started. Resend once completed.");
+
+        // --- Saragram v2.0.0: 9 Clean Categories ---
+        put("cat_appearance", "ظاهر، تم و فونت", "Appearance, Themes & Fonts");
+        put("cat_custom_lang", "زبان و متن‌های سفارشی", "Custom Language & UI Text");
+        put("cat_chats_only", "چت و پیام‌ها", "Chats & Messages");
+        put("cat_media_audio", "صدا، ویس و رسانه", "Audio, Voice & Media");
+        put("cat_tools", "ابزارها و امکانات حرفه‌ای", "Pro Tools & Utilities");
+        put("cat_about_updates", "به‌روزرسانی، بکاپ و درباره", "Updates, Backup & About");
+        put("secret_admin_panel_btn", "ورود به پنل مدیریت ساراگرام", "Open Saragram Admin Panel");
+        put("secret_admin_panel_sub", "دسترسی ویژه مدیران مجاز", "Authorized admin access");
+
+        // What's New Confirmation Dialog
+        put("whats_new_menu", "چه خبر در این نسخه؟", "What's New in This Version");
+        put("whats_new_title_fmt", "چه خبر در ساراگرام v%s؟", "What's New in Saragram v%s?");
+        put("whats_new_confirm", "تأیید و ادامه", "Confirm & Continue");
+        put("whats_new_v2_body",
+                "به ساراگرام نسخه ۲.۰.۰ خوش آمدید!\n\n"
+                + "• ارتقای هسته به آخرین نسخه رسمی تلگرام (13.4.6)\n"
+                + "• مرتب‌سازی کامل تنظیمات ساراگرام در ۹ دسته‌بندی شفاف و رفع سرریز متن‌ها\n"
+                + "• زبان و متن‌های سفارشی (Custom Language): تغییر دلخواه نام دکمه‌ها و وضعیت‌ها مثل «ضبط پیام صوتی»\n"
+                + "• اتصال هوشمند به پنل اختصاصی: پروکسی‌های VIP لایه اول، اعلان‌ها، فونت و پک زبان ابری و ارسال گزارش\n"
+                + "• ابزار کامل انکد و دیکد (Base64، Base32، Hex، Binary، URL، Morse، هش و رمزنگاری AES-256)\n"
+                + "• ادغام گیف‌های محلی مستقیم در پنل ایموجی/گیف + افزودن از گالری و انتقال یکجای گیف‌های ابری\n"
+                + "• ۱۵ قابلیت تخصصی دسترس‌پذیری صفحه‌خوان (پیمایش یک‌سوایپی پیام‌های طولانی، خواندن کامل آرا و درصد نظرسنجی‌ها، ترتیب خواندن، خلاصه‌ساز لینک، OCR، کلیدهای ولوم، سکوت هوشمند و...)\n"
+                + "• ۴۷ قابلیت حرفه‌ای جدید: پین محلی نامحدود، زمان‌بندی شمسی، پاسخ‌گوی خودکار، کارت نقل‌قول، ارسال موزیک به عنوان ویس، برش ویس، افکت‌های جدید تغییر صدا، تکرار A-B، مزاحم‌نشوید زمان‌بندی‌شده، ضداسپم پی‌وی، قفل با تکان دادن گوشی با تنظیم حساسیت، اسکرین‌شات امن، تبدیل رایگان ویس به متن، متن به ویس، اسکنر QR، حالت مطالعه، پروفایل‌های آماده تنظیمات و بیشتر!",
+                "Welcome to Saragram v2.0.0!\n\n"
+                + "• Upgraded core to Telegram Android 13.4.6\n"
+                + "• Reorganized Settings into 9 clean categories with wrapped multiline text\n"
+                + "• Pro Custom Language editor (customize any UI label while keeping Saragram branding)\n"
+                + "• Private backend integration: Layer-1 VIP proxies, announcements, cloud fonts/packs & feedback\n"
+                + "• Full Encode/Decode & AES-256 Encryption toolkit in Tools and Message menus\n"
+                + "• Local GIFs directly inside Emoji/GIF panel + gallery importer & cloud GIF copy\n"
+                + "• 15 Screen-Reader Accessibility upgrades (single-swipe long messages, exact poll vote & percentage reader, custom reading order, link summarizer, OCR, volume keys, auto-silence & more)\n"
+                + "• 47 new Pro features across Chats, Audio, Privacy, Appearance & Productivity!");
+
+        // Custom Language Strings
+        put("custom_lang_sec_main", "تنظیمات زبان سفارشی", "Custom Language Settings");
+        put("custom_lang_enable", "فعال‌سازی زبان سفارشی", "Enable custom language");
+        put("custom_lang_add_word", "افزودن قانون جایگزینی کلمه سراسری", "Add global word replacement");
+        put("custom_lang_fun_preset", "اعمال پک آماده طنز فارسی (مثلاً زر زدن)", "Apply Fun Persian Preset");
+        put("custom_lang_brand_lock_info", "می‌توانید تمام دکمه‌ها و متن‌های برنامه (مثل «ضبط پیام صوتی» یا «در حال نوشتن») را به دلخواه عوض کنید. نام و برند «ساراگرام» همیشه محافظت‌شده باقی می‌ماند.", "Customize any button, status, or label across the app. Saragram branding always stays protected.");
+        put("custom_lang_word_rules", "قوانین جایگزینی سراسری فعال", "Active Global Word Rules");
+        put("custom_lang_sec_packs", "پک‌های زبان و اشتراک‌گذاری", "Language Packs & Sharing");
+        put("custom_lang_export", "خروجی فایل پک زبان (.json)", "Export language pack (.json)");
+        put("custom_lang_import", "ورودی فایل پک زبان (.json)", "Import language pack (.json)");
+        put("custom_lang_reset", "بازگردانی همه متون به حالت عادی", "Reset all custom texts");
+        put("custom_lang_search_hint", "جستجو در متون برنامه (مثلاً ضبط، ارسال...)", "Search app strings...");
+        put("custom_lang_find_hint", "متن فعلی (مثلاً ضبط پیام صوتی)", "Original text");
+        put("custom_lang_replace_hint", "متن دلخواه جدید (مثلاً زر زدن)", "New custom text");
+        put("custom_lang_applied", "تغییرات زبان سفارشی اعمال شد.", "Custom language applied.");
+        put("custom_lang_reset_done", "همه متون به حالت عادی برگشتند.", "All custom texts reset.");
+        put("custom_lang_restore_one", "پیش‌فرض", "Default");
+        put("custom_lang_brand_protected", "نام و برند «ساراگرام» قابل تغییر نیست.", "Saragram branding cannot be overwritten.");
+        put("custom_lang_exported", "فایل پک زبان با موفقیت ذخیره شد.", "Language pack exported.");
+        put("custom_lang_imported", "پک زبان با موفقیت وارد و فعال شد.", "Language pack imported and applied.");
+        put("custom_lang_import_failed", "فایل پک زبان نامعتبر است.", "Invalid language pack file.");
+        put("cloud_lang_packs", "دریافت پک‌های زبان آنلاین از سرور", "Download Online Language Packs");
+        put("cloud_lang_empty", "فعلاً پک زبان آنلاینی روی سرور منتشر نشده است.", "No cloud language packs available yet.");
+        put("cloud_fonts_title", "دریافت فونت‌های فارسی آنلاین از سرور", "Download Online Fonts");
+        put("cloud_fonts_empty", "فعلاً فونت آنلاینی روی سرور منتشر نشده است.", "No cloud fonts available yet.");
+
+        // Panel Bug Report
+        put("bug_report_title", "ارسال گزارش باگ یا پیشنهاد به سازنده", "Send Bug Report or Feedback");
+        put("bug_report_hint", "توضیح مشکل یا پیشنهاد خود را بنویسید...", "Describe the issue or suggestion...");
+        put("bug_report_contact_hint", "آیدی تلگرام یا راه ارتباطی (اختیاری)", "Telegram username or contact (optional)");
+        put("bug_report_short", "لطفاً توضیح بیشتری بنویسید.", "Please enter a longer message.");
+        put("bug_report_sent", "گزارش شما با موفقیت به سازنده ارسال شد.", "Feedback sent successfully.");
+        put("bug_report_failed", "ارسال گزارش ناموفق بود؛ اتصال اینترنت را بررسی کنید.", "Failed to send report.");
+
+        // Encode / Decode Toolkit
+        put("codec_title", "ابزار انکد، دیکد و رمزنگاری", "Encode, Decode & Encryption");
+        put("codec_menu_action", "دیکد / انکد پیام", "Decode / Encode");
+        put("codec_auto_decode", "تشخیص خودکار و دیکد سریع", "Auto-Detect & Decode");
+        put("codec_open_full", "باز کردن صفحه کامل ابزار انکد/دیکد", "Open Full Codec Studio");
+        put("codec_input_hint", "متن ورودی را اینجا بنویسید یا پیست کنید...", "Enter or paste text here...");
+        put("codec_output_hint", "خروجی اینجا نمایش داده می‌شود...", "Result appears here...");
+        put("codec_aes_pass_hint", "کلید / رمز عبور برای AES-256 (اختیاری)", "Password for AES-256 (optional)");
+        put("codec_result_title", "نتیجه تبدیل", "Result");
+        put("codec_insert_chat", "قرار دادن در کادر پیام", "Insert into chat");
+        put("codec_input_empty", "متن ورودی خالی است.", "Input text is empty.");
+        put("codec_auto_failed", "کد قابل تشخیصی (Base64/Hex/Binary/URL/Morse) پیدا نشد.", "No encoded format detected.");
+        put("codec_aes_wrong_pass", "رمز عبور اشتباه یا متن رمزنگاری‌شده نامعتبر است.", "Wrong password or invalid encrypted text.");
+        put("codec_failed", "تبدیل انجام نشد؛ فرمت ورودی را بررسی کنید.", "Conversion failed; check input format.");
+
+        // Local GIFs Enhancements
+        put("local_gifs_in_emoji", "نمایش دکمه گیف‌های محلی داخل پنل ایموجی و گیف", "Show Local GIFs button inside Emoji/GIF panel");
+        put("local_gifs_import_gallery", "افزودن گیف یا ویدیو از حافظه گوشی", "Import GIF/MP4 from phone storage");
+        put("local_gifs_copy_cloud", "کپی یکجای گیف‌های ابری اکانت به خزانه محلی", "Copy all downloaded cloud GIFs here");
+        put("local_gifs_copied_fmt", "%d گیف به خزانه محلی اضافه شد.", "Added %d GIF(s) to Local Vault.");
+        put("local_gifs_btn_short", "گیف محلی", "Local GIFs");
+
+        // 15 Blind & Screen-Reader Accessibility Strings
+        put("a11y_single_swipe", "پیمایش یک‌سوایپی پیام‌های طولانی (هر سوایپ = پیام بعدی)", "Single-swipe long messages (1 swipe = next message)");
+        put("a11y_poll_votes", "خواندن دقیق تعداد آرا و درصد گزینه‌های نظرسنجی", "Read exact poll vote counts & percentages");
+        put("a11y_read_order", "ترتیب خواندن پیام توسط صفحه‌خوان", "Message reading order");
+        put("a11y_order_default", "فرستنده -> متن -> ساعت", "Sender -> Text -> Time");
+        put("a11y_order_text_first", "اول متن -> فرستنده -> ساعت", "Text -> Sender -> Time");
+        put("a11y_order_time_first", "ساعت -> فرستنده -> متن", "Time -> Sender -> Text");
+        put("a11y_summarize_links", "خلاصه‌سازی لینک‌های طولانی و هشتگ‌های رگباری", "Summarize long links & repeated hashtags");
+        put("a11y_image_ocr", "خواندن متن داخل عکس (OCR) و توصیف استیکر", "Image text OCR & sticker description");
+        put("a11y_live_activity", "اعلام آرام تایپ و ضبط ویس طرف مقابل در چت باز", "Quietly announce typing/recording in open chat");
+        put("a11y_vol_keys", "کنترل با دکمه‌های ولوم گوشی", "Volume keys control");
+        put("a11y_vol_off", "عادی (خاموش)", "Normal (Off)");
+        put("a11y_vol_msgs", "پیمایش پیام قبلی و بعدی", "Previous / Next message");
+        put("a11y_vol_voice", "عقب و جلو بردن ویس", "Rewind / Fast-forward voice");
+        put("a11y_rich_context", "خلاصه تمیز ریپلای، فوروارد و نظرسنجی‌ها", "Clean summary for replies, forwards & polls");
+        put("a11y_voice_cues", "بوق و ویبره متمایز برای شروع، مکث و ارسال ویس", "Distinct audio/haptic cues for voice recording");
+        put("a11y_silence_voice", "توقف خودکار خواندن صفحه‌خوان حین پخش/ضبط ویس", "Auto-silence screen reader during voice play/record");
+        put("a11y_voice_quick_menu", "منوی دسترسی سریع کامل برای کنترل ویس", "Full accessible quick menu for voice controls");
+        put("a11y_confirm_chat_send", "تأیید نام چت قبل از اولین ارسال در هر چت", "Confirm chat name before first send");
+        put("a11y_voice_search", "دکمه جستجوی صوتی سریع در چت و لیست چت‌ها", "Voice search shortcut in chat & chat list");
+        put("a11y_focus_stable", "حالت پایداری فوکوس (جلوگیری از پریدن فوکوس به بالا)", "Focus-stable mode (prevent focus jumps)");
+        put("a11y_quick_status_btn", "دکمه گزارش سریع وضعیت (پروکسی، پینگ، خوانده‌نشده)", "Quick status announcer button in header");
+        put("a11y_quick_guide", "راهنمای کامل صفحه‌خوان و کلیدهای ساراگرام", "Screen-Reader Quick Guide");
+
+        // Selected 47 Pro Features Strings
+        put("v2_local_pin", "پین محلی نامحدود چت‌ها (Local Pin)", "Unlimited local pinned chats");
+        put("v2_local_pin_action", "پین محلی در ساراگرام", "Local Pin");
+        put("v2_local_unpin_action", "برداشتن پین محلی", "Remove Local Pin");
+        put("v2_jalali_scheduler", "زمان‌بندی پیام با تقویم شمسی", "Jalali message scheduler");
+        put("v2_silent_send", "ارسال بی‌صدا به صورت پیش‌فرض", "Default silent message sending");
+        put("v2_auto_reply", "پاسخ‌گوی خودکار هنگام مشغله (Auto-Reply)", "Auto-reply when away");
+        put("v2_auto_reply_text", "متن پاسخ‌گوی خودکار", "Auto-reply message text");
+        put("v2_quote_card_action", "ساخت کارت تصویری نقل‌قول (استوری)", "Create Quote Card image");
+        put("v2_range_cleaner_action", "پاکسازی هوشمند پیام‌های من (بازه/نوع)", "Smart range message cleaner");
+        put("v2_reply_chain_jump", "پرش بین زنجیره ریپلای‌ها و برگشت به جای قبلی", "Reply chain jump & return");
+        put("v2_persian_autofix", "اصلاح خودکار حروف عربی و نیم‌فاصله در ارسال", "Auto-fix Persian letters & ZWNJ on send");
+        put("v2_audio_as_voice_action", "ارسال فایل صوتی گوشی به عنوان ویس واقعی", "Send audio file as Voice Note");
+        put("v2_voice_trimmer", "برش و حذف سکوت ویس قبل از ارسال", "Trim voice before sending");
+        put("v2_voice_queue_beeps", "بوق کوتاه جداکننده بین ویس‌های پشت‌سرهم", "Short beep between consecutive voice notes");
+        put("v2_screen_off_rec", "ادامه ضبط ویس هنگام خاموش شدن صفحه", "Keep recording voice when screen turns off");
+        put("v2_voice_ab_loop", "حالت تکرار A-B روی ویس و موزیک", "A-B loop repeat on voice & audio");
+        put("v2_sticker_png_action", "ذخیره استیکر به عنوان عکس PNG", "Save sticker as PNG");
+        put("v2_sched_dnd", "حالت مزاحم نشوید زمان‌بندی‌شده (با لیست VIP)", "Scheduled Do-Not-Disturb (with VIP list)");
+        put("v2_dnd_hours", "ساعات مزاحم نشوید", "DND active hours");
+        put("v2_unknown_dm_guard", "ضداسپم هوشمند پی‌وی‌های ناشناس", "Unknown DM anti-spam guard");
+        put("v2_lock_settings", "قفل مستقل تنظیمات ساراگرام و آرشیو", "Lock Saragram Settings & Archive");
+        put("v2_blur_media", "تار کردن خودکار عکس و ویدیو تا زمان لمس", "Blur photos & videos until tapped");
+        put("v2_confirm_join_inline", "تأیید قبل از عضویت یا زدن دکمه‌های ربات", "Confirm before join or bot inline buttons");
+        put("v2_hide_service_noise", "مخفی کردن پیام‌های سرویس گروه (پین/ویس‌چت/عکس)", "Hide group service noise messages");
+        put("v2_local_online_watch", "اعلان محلی آنلاین شدن مخاطبین منتخب", "Local online watcher for selected contacts");
+        put("v2_url_unshortener", "نمایش آدرس مقصد واقعی لینک‌های کوتاه‌شده", "Expand shortened URLs before opening");
+        put("v2_shake_lock", "قفل اضطراری فوری با تکان دادن گوشی", "Shake phone to lock immediately");
+        put("v2_shake_sensitivity", "حساسیت تکان دادن گوشی", "Shake sensitivity");
+        put("v2_privacy_anonymize", "حالت اسکرین‌شات امن (مخفی کردن نام و عکس)", "Safe screenshot mode (anonymize chat)");
+        put("v2_bottom_folder_tabs", "انتقال نوار پوشه‌ها به پایین صفحه", "Move folder tabs to bottom");
+        put("v2_unread_msg_badge", "نمایش تعداد کل پیام‌های خوانده‌نشده روی پوشه", "Show total unread messages on folder badge");
+        put("v2_quick_jump_fab", "دکمه پرش سریع به اول/خوانده‌نشده/آخر چت", "Quick jump button in chat");
+        put("v2_orientation_lock", "قفل چرخش صفحه داخل ساراگرام", "In-app screen orientation lock");
+        put("v2_orient_auto", "خودکار (سیستم)", "Auto (System)");
+        put("v2_orient_portrait", "قفل عمودی", "Portrait lock");
+        put("v2_orient_landscape", "قفل افقی", "Landscape lock");
+        put("v2_line_spacing", "فاصله خطوط متن فارسی", "Persian line spacing");
+        put("v2_avatar_size", "اندازه آواتارها", "Avatar size");
+        put("v2_recent_chats_bar", "نوار سریع جابه‌جایی بین چت‌های اخیر", "Recent chats quick-switcher bar");
+        put("v2_main_list_wallpaper", "پس‌زمینه اختصاصی برای صفحه لیست چت‌ها", "Custom wallpaper for main chat list");
+        put("v2_color_tags_action", "برچسب رنگی محلی چت", "Local color tag");
+        put("v2_per_chat_accent_action", "رنگ اختصاصی این چت", "Custom accent for this chat");
+        put("v2_free_stt", "تبدیل رایگان ویس به متن (بدون پرمیوم)", "Free voice-to-text transcription");
+        put("v2_free_stt_action", "تبدیل ویس به متن (رایگان)", "Transcribe voice (Free)");
+        put("v2_tts_voice_action", "تبدیل متن به ویس با گوینده گوشی", "Convert text to Voice Note (TTS)");
+        put("v2_unread_digest", "خلاصه خوانده‌نشده‌ها و کلمات کلیدی مهم", "Unread digest & highlight keywords");
+        put("v2_admin_toolkit", "جعبه ابزار ادمین گروه و کانال", "Group/Channel Admin Toolkit");
+        put("v2_event_sounds", "افکت‌های صوتی کوتاه برای رویدادها", "Short audio cues for app events");
+        put("v2_reader_mode_action", "باز کردن در حالت مطالعه (Reader Mode)", "Open in Reader Mode");
+        put("v2_inline_converter", "تبدیل تاریخ شمسی/میلادی و واحد در کادر پیام", "Inline Jalali date & unit converter");
+        put("v2_scan_qr_photo_action", "اسکن کد QR از روی عکس", "Scan QR from photo");
+        put("v2_setting_profiles", "پروفایل‌های آماده تنظیمات (تک‌کلیک)", "One-Tap Setting Profiles");
+        put("v2_hide_bottom_nav", "شخصی‌سازی و خلوت کردن نوار پایین", "Compact bottom navigation bar");
     }
 
     private SaragramStrings() {
@@ -861,7 +1030,8 @@ public final class SaragramStrings {
         if (value == null) {
             value = EN.get(key);
         }
-        return value != null ? value : key;
+        String res = value != null ? value : key;
+        return SaragramCustomLanguageManager.apply(key, res);
     }
 
     public static String format(String key, Object... args) {

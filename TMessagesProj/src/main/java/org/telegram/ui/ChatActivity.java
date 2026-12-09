@@ -1317,6 +1317,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SARAGRAM_REMINDER = 213;
     public final static int OPTION_SARAGRAM_EXTRACT_ENTITIES = 214;
     public final static int OPTION_SARAGRAM_SAVE_LOCAL_GIF = 215;
+    public final static int OPTION_SARAGRAM_CODEC = 216;
 
     private boolean saragramForwardNoQuote;
     private boolean saragramPendingForwardNoQuote;
@@ -35660,6 +35661,18 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case OPTION_SARAGRAM_CODEC: {
+                if (selectedObject != null) {
+                    CharSequence raw = !TextUtils.isEmpty(selectedObject.messageText) ? selectedObject.messageText : selectedObject.caption;
+                    String text = raw != null ? raw.toString() : "";
+                    org.telegram.saragram.SaragramCodecManager.showQuickDialog(getParentActivity(), this, text, converted -> {
+                        if (chatActivityEnterView != null && !TextUtils.isEmpty(converted)) {
+                            chatActivityEnterView.setFieldText(converted);
+                        }
+                    });
+                }
+                break;
+            }
             case OPTION_SARAGRAM_FORWARD_NO_QUOTE:
             case OPTION_FORWARD: {
                 if (getMessagesController().isFrozen()) {
@@ -48494,6 +48507,12 @@ public class ChatActivity extends BaseFragment implements
                     items.add(org.telegram.saragram.SaragramStrings.get("local_gifs_save_action"));
                     options.add(OPTION_SARAGRAM_SAVE_LOCAL_GIF);
                     icons.add(R.drawable.msg_gif);
+                }
+                if (selectedObject != null
+                        && (!TextUtils.isEmpty(selectedObject.messageText) || !TextUtils.isEmpty(selectedObject.caption))) {
+                    items.add(org.telegram.saragram.SaragramStrings.get("codec_menu_action"));
+                    options.add(OPTION_SARAGRAM_CODEC);
+                    icons.add(R.drawable.msg_secret);
                 }
                 if (allowUnpin) {
                     items.add(LocaleController.getString(R.string.UnpinMessage));

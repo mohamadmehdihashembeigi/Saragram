@@ -3,6 +3,8 @@ package org.telegram.saragram;
 import android.content.Context;
 import android.view.View;
 
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -10,7 +12,27 @@ import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
+/**
+ * Category 3: Blind & Screen-Reader Accessibility Settings (TalkBack / Jieshuo / Commentary).
+ */
 public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
+
+    private static final int ID_SINGLE_SWIPE = 100;
+    private static final int ID_POLL_VOTES = 101;
+    private static final int ID_READ_ORDER = 102;
+    private static final int ID_SUMMARIZE_LINKS = 103;
+    private static final int ID_IMAGE_OCR = 104;
+    private static final int ID_LIVE_ACTIVITY = 105;
+    private static final int ID_VOL_KEYS = 106;
+    private static final int ID_RICH_CONTEXT = 107;
+    private static final int ID_VOICE_CUES = 108;
+    private static final int ID_SILENCE_VOICE = 109;
+    private static final int ID_VOICE_QUICK_MENU = 110;
+    private static final int ID_CONFIRM_CHAT_SEND = 111;
+    private static final int ID_VOICE_SEARCH = 112;
+    private static final int ID_FOCUS_STABLE = 113;
+    private static final int ID_QUICK_STATUS_BTN = 114;
+    private static final int ID_QUICK_GUIDE = 115;
 
     private static final int ID_FIX_WRONG_TODAY = 1;
     private static final int ID_QUICK_MSG_ACTIONS = 2;
@@ -56,8 +78,53 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
         return SaragramStrings.get("cat_accessibility");
     }
 
+    private String getReadOrderLabel() {
+        int m = SaragramConfig.getA11yReadOrder();
+        if (m == 1) return SaragramStrings.get("a11y_order_text_first");
+        if (m == 2) return SaragramStrings.get("a11y_order_time_first");
+        return SaragramStrings.get("a11y_order_default");
+    }
+
+    private String getVolKeysLabel() {
+        int m = SaragramConfig.getA11yVolumeKeyMode();
+        if (m == 1) return SaragramStrings.get("a11y_vol_msgs");
+        if (m == 2) return SaragramStrings.get("a11y_vol_voice");
+        return SaragramStrings.get("a11y_vol_off");
+    }
+
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader(SaragramStrings.get("cat_accessibility")));
+        items.add(UItem.asButton(ID_QUICK_GUIDE, SaragramStrings.get("a11y_quick_guide")));
+        items.add(UItem.asCheck(ID_SINGLE_SWIPE, SaragramStrings.get("a11y_single_swipe"))
+                .setChecked(SaragramConfig.isSingleSwipeLongMessages()));
+        items.add(UItem.asCheck(ID_POLL_VOTES, SaragramStrings.get("a11y_poll_votes"))
+                .setChecked(SaragramConfig.isPollVoteReaderEnabled()));
+        items.add(UItem.asButton(ID_READ_ORDER, SaragramStrings.get("a11y_read_order"), getReadOrderLabel()));
+        items.add(UItem.asCheck(ID_SUMMARIZE_LINKS, SaragramStrings.get("a11y_summarize_links"))
+                .setChecked(SaragramConfig.isA11ySummarizeLinksHashtags()));
+        items.add(UItem.asCheck(ID_IMAGE_OCR, SaragramStrings.get("a11y_image_ocr"))
+                .setChecked(SaragramConfig.isA11yImageOcrEnabled()));
+        items.add(UItem.asCheck(ID_LIVE_ACTIVITY, SaragramStrings.get("a11y_live_activity"))
+                .setChecked(SaragramConfig.isA11yLiveActivityAnnounce()));
+        items.add(UItem.asButton(ID_VOL_KEYS, SaragramStrings.get("a11y_vol_keys"), getVolKeysLabel()));
+        items.add(UItem.asCheck(ID_RICH_CONTEXT, SaragramStrings.get("a11y_rich_context"))
+                .setChecked(SaragramConfig.isA11yRichContextSummary()));
+        items.add(UItem.asCheck(ID_VOICE_CUES, SaragramStrings.get("a11y_voice_cues"))
+                .setChecked(SaragramConfig.isA11yVoiceRecorderCues()));
+        items.add(UItem.asCheck(ID_SILENCE_VOICE, SaragramStrings.get("a11y_silence_voice"))
+                .setChecked(SaragramConfig.isA11ySilenceOnVoice()));
+        items.add(UItem.asCheck(ID_VOICE_QUICK_MENU, SaragramStrings.get("a11y_voice_quick_menu"))
+                .setChecked(SaragramConfig.isA11yVoiceQuickMenu()));
+        items.add(UItem.asCheck(ID_CONFIRM_CHAT_SEND, SaragramStrings.get("a11y_confirm_chat_send"))
+                .setChecked(SaragramConfig.isA11yConfirmChatBeforeSend()));
+        items.add(UItem.asCheck(ID_VOICE_SEARCH, SaragramStrings.get("a11y_voice_search"))
+                .setChecked(SaragramConfig.isA11yVoiceSearchShortcut()));
+        items.add(UItem.asCheck(ID_FOCUS_STABLE, SaragramStrings.get("a11y_focus_stable"))
+                .setChecked(SaragramConfig.isA11yFocusStableMode()));
+        items.add(UItem.asCheck(ID_QUICK_STATUS_BTN, SaragramStrings.get("a11y_quick_status_btn"))
+                .setChecked(SaragramConfig.isA11yQuickStatusButton()));
+
         items.add(UItem.asHeader(SaragramStrings.get("sec_accessibility")));
         items.add(UItem.asCheck(ID_FIX_WRONG_TODAY, SaragramStrings.get("fix_wrong_today"))
                 .setChecked(SaragramConfig.isFixWrongTodayEnabled()));
@@ -94,6 +161,83 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case ID_QUICK_GUIDE:
+                showAccessibleGuideDialog();
+                return;
+            case ID_SINGLE_SWIPE:
+                SaragramConfig.setSingleSwipeLongMessages(!SaragramConfig.isSingleSwipeLongMessages());
+                SaragramConfig.bumpAccessibilityVersion();
+                break;
+            case ID_POLL_VOTES:
+                SaragramConfig.setPollVoteReaderEnabled(!SaragramConfig.isPollVoteReaderEnabled());
+                SaragramConfig.bumpAccessibilityVersion();
+                break;
+            case ID_READ_ORDER:
+                if (getParentActivity() != null) {
+                    CharSequence[] opts = {
+                            SaragramStrings.get("a11y_order_default"),
+                            SaragramStrings.get("a11y_order_text_first"),
+                            SaragramStrings.get("a11y_order_time_first")
+                    };
+                    new AlertDialog.Builder(getParentActivity()).setTitle(SaragramStrings.get("a11y_read_order"))
+                            .setItems(opts, (d, w) -> {
+                                SaragramConfig.setA11yReadOrder(w);
+                                SaragramConfig.bumpAccessibilityVersion();
+                                listView.adapter.update(true);
+                            }).show();
+                }
+                return;
+            case ID_SUMMARIZE_LINKS:
+                SaragramConfig.setA11ySummarizeLinksHashtags(!SaragramConfig.isA11ySummarizeLinksHashtags());
+                SaragramConfig.bumpAccessibilityVersion();
+                break;
+            case ID_IMAGE_OCR:
+                SaragramConfig.setA11yImageOcrEnabled(!SaragramConfig.isA11yImageOcrEnabled());
+                break;
+            case ID_LIVE_ACTIVITY:
+                SaragramConfig.setA11yLiveActivityAnnounce(!SaragramConfig.isA11yLiveActivityAnnounce());
+                break;
+            case ID_VOL_KEYS:
+                if (getParentActivity() != null) {
+                    CharSequence[] opts = {
+                            SaragramStrings.get("a11y_vol_off"),
+                            SaragramStrings.get("a11y_vol_msgs"),
+                            SaragramStrings.get("a11y_vol_voice")
+                    };
+                    new AlertDialog.Builder(getParentActivity()).setTitle(SaragramStrings.get("a11y_vol_keys"))
+                            .setItems(opts, (d, w) -> {
+                                SaragramConfig.setA11yVolumeKeyMode(w);
+                                listView.adapter.update(true);
+                            }).show();
+                }
+                return;
+            case ID_RICH_CONTEXT:
+                SaragramConfig.setA11yRichContextSummary(!SaragramConfig.isA11yRichContextSummary());
+                SaragramConfig.bumpAccessibilityVersion();
+                break;
+            case ID_VOICE_CUES:
+                SaragramConfig.setA11yVoiceRecorderCues(!SaragramConfig.isA11yVoiceRecorderCues());
+                break;
+            case ID_SILENCE_VOICE:
+                SaragramConfig.setA11ySilenceOnVoice(!SaragramConfig.isA11ySilenceOnVoice());
+                break;
+            case ID_VOICE_QUICK_MENU:
+                SaragramConfig.setA11yVoiceQuickMenu(!SaragramConfig.isA11yVoiceQuickMenu());
+                break;
+            case ID_CONFIRM_CHAT_SEND:
+                SaragramConfig.setA11yConfirmChatBeforeSend(!SaragramConfig.isA11yConfirmChatBeforeSend());
+                break;
+            case ID_VOICE_SEARCH:
+                SaragramConfig.setA11yVoiceSearchShortcut(!SaragramConfig.isA11yVoiceSearchShortcut());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_FOCUS_STABLE:
+                SaragramConfig.setA11yFocusStableMode(!SaragramConfig.isA11yFocusStableMode());
+                break;
+            case ID_QUICK_STATUS_BTN:
+                SaragramConfig.setA11yQuickStatusButton(!SaragramConfig.isA11yQuickStatusButton());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
             case ID_FIX_WRONG_TODAY:
                 SaragramConfig.setFixWrongTodayEnabled(!SaragramConfig.isFixWrongTodayEnabled());
                 break;
@@ -120,7 +264,7 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 break;
             case ID_EXACT_COUNTS:
                 SaragramConfig.setExactCounts(!SaragramConfig.isExactCounts());
-                getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
             case ID_SHOW_PROGRESS_PERCENT:
                 SaragramConfig.setShowProgressPercent(!SaragramConfig.isShowProgressPercent());
@@ -136,12 +280,35 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 break;
             case ID_HIDE_CHAT_APPEARANCE:
                 SaragramConfig.setHideChatAppearance(!SaragramConfig.isHideChatAppearance());
-                getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
             default:
                 return;
         }
         listView.adapter.update(true);
+    }
+
+    private void showAccessibleGuideDialog() {
+        if (getParentActivity() == null) return;
+        String guide = SaragramStrings.isPersian()
+                ? "راهنمای سریع دسترس‌پذیری ساراگرام ۲.۰:\n\n"
+                + "• پیمایش یک‌سوایپی پیام‌های طولانی: هر پیام (هر چقدر هم طولانی و پر از لینک باشد) با یک سوایپ کامل خوانده می‌شود و سوایپ بعدی مستقیم روی پیام بعدی می‌رود.\n\n"
+                + "• خواندن دقیق نظرسنجی‌ها: عنوان نظرسنجی، کل آرا، تعداد رأی و درصد هر گزینه و انتخاب شما را کامل می‌خواند.\n\n"
+                + "• کنترل با دکمه‌های ولوم: می‌توانید دکمه‌های کم و زیاد صدا را روی پرش به پیام قبلی/بعدی یا عقب/جلو بردن ویس تنظیم کنید.\n\n"
+                + "• بوق و ویبره ضبط ویس: شروع ضبط، قفل ضبط، مکث و ارسال ویس هرکدام صدای کوتاه متمایز دارند.\n\n"
+                + "• منوی اکشن سریع (سوایپ بالا/پایین در TalkBack یا Jieshuo): پاسخ، فوروارد بدون نام، کپی، ذخیره در پیام‌های ذخیره‌شده، دیکد/انکد و کنترل سریع ویس بدون باز کردن منوی طولانی.\n\n"
+                + "• پرده صفحه اختصاصی نابینایان: با فعال‌کردن «مخفی کردن ظاهر گفتگو»، صفحه چت برای افراد کناری سیاه و خوانش صفحه‌خوان کاملاً فعال می‌ماند."
+                : "Saragram 2.0 Screen-Reader Quick Guide:\n\n"
+                + "- Single-Swipe Long Messages: Each message reads in one unified node so 1 swipe always moves to the next message.\n\n"
+                + "- Exact Poll Vote Reader: Announces question, total votes, exact vote count, percentage, and your selected option.\n\n"
+                + "- Volume Keys Control: Map volume up/down to previous/next message or voice seek.\n\n"
+                + "- Voice Recording Cues: Distinct short tones & haptics for record start, lock, pause, and send.\n\n"
+                + "- TalkBack / Jieshuo Custom Actions: Quick Reply, Forward without Quote, Copy, Decode/Encode, and Voice Controls directly from custom actions.";
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle(SaragramStrings.get("a11y_quick_guide"))
+                .setMessage(guide)
+                .setPositiveButton(SaragramStrings.get("ok"), null)
+                .show();
     }
 
     @Override

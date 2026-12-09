@@ -46,6 +46,9 @@ public final class SaragramBackupManager {
                 } else if (val instanceof Long) {
                     typed.put("t", "l");
                     typed.put("v", val);
+                } else if (val instanceof Float) {
+                    typed.put("t", "f");
+                    typed.put("v", ((Float) val).doubleValue());
                 } else if (val instanceof String) {
                     typed.put("t", "s");
                     typed.put("v", val);
@@ -122,6 +125,9 @@ public final class SaragramBackupManager {
                         break;
                     case "l":
                         editor.putLong(key, typed.optLong("v", 0L));
+                        break;
+                    case "f":
+                        editor.putFloat(key, (float) typed.optDouble("v", 0.0));
                         break;
                     case "s":
                         editor.putString(key, typed.optString("v", ""));

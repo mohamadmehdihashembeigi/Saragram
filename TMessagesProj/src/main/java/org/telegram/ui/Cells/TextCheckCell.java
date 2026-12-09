@@ -168,14 +168,30 @@ public class TextCheckCell extends FrameLayout {
     public void setTextAndCheck(CharSequence text, boolean checked, boolean divider) {
         AvatarSpan.checkSpansParent(text, this);
         textView.setText(text);
-        isMultiline = false;
+        boolean wrap = text != null && text.length() > 24;
+        isMultiline = wrap;
         checkBox.setVisibility(View.VISIBLE);
         checkBox.setChecked(checked, attached);
         needDivider = divider;
         valueTextView.setVisibility(GONE);
         LayoutParams layoutParams = (LayoutParams) textView.getLayoutParams();
-        layoutParams.height = LayoutParams.MATCH_PARENT;
-        layoutParams.topMargin = 0;
+        if (wrap) {
+            textView.setLines(0);
+            textView.setMaxLines(3);
+            textView.setSingleLine(false);
+            textView.setEllipsize(null);
+            textView.setPadding(0, AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12));
+            layoutParams.height = LayoutParams.WRAP_CONTENT;
+            layoutParams.topMargin = 0;
+        } else {
+            textView.setLines(1);
+            textView.setMaxLines(1);
+            textView.setSingleLine(true);
+            textView.setEllipsize(TextUtils.TruncateAt.END);
+            textView.setPadding(0, 0, 0, 0);
+            layoutParams.height = LayoutParams.MATCH_PARENT;
+            layoutParams.topMargin = 0;
+        }
         textView.setLayoutParams(layoutParams);
         setWillNotDraw(!divider);
     }

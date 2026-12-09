@@ -43,38 +43,37 @@ public final class SaragramBranding {
         if (value.startsWith("http://") || value.startsWith("https://") || value.startsWith("tg://") || value.startsWith("mailto:")) {
             return value;
         }
-        if (!mayContainBrand(value)) {
-            return value;
-        }
 
         String out = value;
-        if (containsAsciiT(out)) {
-            Matcher m = EN_TELEGRAM.matcher(out);
-            if (m.find()) {
-                StringBuffer sb = new StringBuffer(out.length());
-                do {
-                    String match = m.group(1);
-                    String rep;
-                    if ("TELEGRAM".equals(match)) {
-                        rep = "SARAGRAM";
-                    } else if ("telegram".equals(match)) {
-                        rep = "saragram";
-                    } else {
-                        rep = "Saragram";
-                    }
-                    m.appendReplacement(sb, rep);
-                } while (m.find());
-                m.appendTail(sb);
-                out = sb.toString();
+        if (mayContainBrand(out)) {
+            if (containsAsciiT(out)) {
+                Matcher m = EN_TELEGRAM.matcher(out);
+                if (m.find()) {
+                    StringBuffer sb = new StringBuffer(out.length());
+                    do {
+                        String match = m.group(1);
+                        String rep;
+                        if ("TELEGRAM".equals(match)) {
+                            rep = "SARAGRAM";
+                        } else if ("telegram".equals(match)) {
+                            rep = "saragram";
+                        } else {
+                            rep = "Saragram";
+                        }
+                        m.appendReplacement(sb, rep);
+                    } while (m.find());
+                    m.appendTail(sb);
+                    out = sb.toString();
+                }
+            }
+            if (containsPersianT(out)) {
+                out = FA_AR_TELEGRAM.matcher(out).replaceAll("ساراگرام");
+            }
+            if (containsCyrillicT(out)) {
+                out = RU_TELEGRAM.matcher(out).replaceAll("Saragram");
             }
         }
-        if (containsPersianT(out)) {
-            out = FA_AR_TELEGRAM.matcher(out).replaceAll("ساراگرام");
-        }
-        if (containsCyrillicT(out)) {
-            out = RU_TELEGRAM.matcher(out).replaceAll("Saragram");
-        }
-        return out;
+        return SaragramCustomLanguageManager.apply(key, out);
     }
 
     private static boolean mayContainBrand(String s) {

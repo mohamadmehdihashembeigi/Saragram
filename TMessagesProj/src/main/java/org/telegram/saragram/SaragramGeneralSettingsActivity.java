@@ -22,9 +22,11 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
 
     private static final int REQ_PICK_FONT = 7491;
     private static final int REQ_PICK_DOWNLOAD_DIR = 7495;
+    private static final int REQ_PICK_LIST_WALLPAPER = 7496;
 
     private static final int ID_APP_FONT = 1;
     private static final int ID_IMPORT_FONT = 2;
+    private static final int ID_CLOUD_FONTS = 211;
     private static final int ID_FONT_WEIGHT = 4;
     private static final int ID_EXTENDED_FONT_SIZE = 5;
     private static final int ID_CUSTOM_DOWNLOAD_DIR = 3;
@@ -34,6 +36,14 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     private static final int ID_BUBBLE_RADIUS = 72;
     private static final int ID_COMPACT_DIALOG_LIST = 73;
     private static final int ID_SMART_QUICK_TABS = 74;
+    private static final int ID_V2_BOTTOM_TABS = 75;
+    private static final int ID_V2_UNREAD_BADGE = 76;
+    private static final int ID_V2_ORIENT_LOCK = 77;
+    private static final int ID_V2_LINE_SPACING = 78;
+    private static final int ID_V2_AVATAR_SIZE = 79;
+    private static final int ID_V2_RECENT_BAR = 80;
+    private static final int ID_V2_LIST_WALLPAPER = 81;
+    private static final int ID_V2_HIDE_BOTTOM_NAV = 82;
 
     private static final int ID_JALALI_MODE = 10;
     private static final int ID_SHOW_TIME_SECONDS = 11;
@@ -113,9 +123,11 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(SaragramStrings.get("sec_fonts")));
         items.add(UItem.asButton(ID_APP_FONT, SaragramStrings.get("app_font"), SaragramFontManager.getCurrentFontLabel()));
+        items.add(UItem.asButton(ID_CLOUD_FONTS, SaragramStrings.get("cloud_fonts_title")));
         items.add(UItem.asButton(ID_IMPORT_FONT, SaragramStrings.get("import_custom_font")));
         items.add(UItem.asButton(ID_FONT_WEIGHT, SaragramStrings.get("font_weight_title"), getFontWeightLabel()));
         items.add(UItem.asButton(ID_EXTENDED_FONT_SIZE, SaragramStrings.get("extended_font_size"), org.telegram.messenger.SharedConfig.fontSize + " sp"));
+        items.add(UItem.asButton(ID_V2_LINE_SPACING, SaragramStrings.get("v2_line_spacing"), SaragramConfig.getPersianLineSpacingDp() + " dp"));
         items.add(UItem.asShadow(SaragramStrings.get("sec_fonts_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_calendar")));
@@ -140,6 +152,18 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isCompactDialogList()));
         items.add(UItem.asCheck(ID_SMART_QUICK_TABS, SaragramStrings.get("smart_quick_tabs"))
                 .setChecked(SaragramConfig.isSmartQuickTabsEnabled()));
+        items.add(UItem.asCheck(ID_V2_BOTTOM_TABS, SaragramStrings.get("v2_bottom_folder_tabs"))
+                .setChecked(SaragramConfig.isBottomFolderTabsEnabled()));
+        items.add(UItem.asCheck(ID_V2_UNREAD_BADGE, SaragramStrings.get("v2_unread_msg_badge"))
+                .setChecked(SaragramConfig.isUnreadMessageCountBadge()));
+        items.add(UItem.asCheck(ID_V2_RECENT_BAR, SaragramStrings.get("v2_recent_chats_bar"))
+                .setChecked(SaragramConfig.isRecentChatsBarEnabled()));
+        items.add(UItem.asButton(ID_V2_AVATAR_SIZE, SaragramStrings.get("v2_avatar_size"), SaragramConfig.getAvatarSizePercent() + "%"));
+        items.add(UItem.asButton(ID_V2_ORIENT_LOCK, SaragramStrings.get("v2_orientation_lock"), getOrientationLockLabel()));
+        items.add(UItem.asButton(ID_V2_LIST_WALLPAPER, SaragramStrings.get("v2_main_list_wallpaper"),
+                SaragramConfig.getMainListWallpaperPath().isEmpty() ? SaragramStrings.get("custom_download_dir_default") : "✓"));
+        items.add(UItem.asCheck(ID_V2_HIDE_BOTTOM_NAV, SaragramStrings.get("v2_hide_bottom_nav"))
+                .setChecked(SaragramConfig.isHideBottomNavLabels()));
         items.add(UItem.asCheck(ID_SHOW_NAME_HEADER, SaragramStrings.get("show_name_in_header"))
                 .setChecked(SaragramConfig.isShowNameInHeader()));
         items.add(UItem.asCheck(ID_SHOW_UNREAD_HEADER, SaragramStrings.get("show_unread_header"))
@@ -235,8 +259,40 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_APP_FONT:
                 showFontPickerDialog();
                 return;
+            case ID_CLOUD_FONTS:
+                SaragramPanelClient.showCloudFontsDialog(getParentActivity(), this, () -> {
+                    if (listView != null && listView.adapter != null) listView.adapter.update(true);
+                });
+                return;
             case ID_IMPORT_FONT:
                 launchFontFilePicker();
+                return;
+            case ID_V2_LINE_SPACING:
+                showLineSpacingDialog();
+                return;
+            case ID_V2_AVATAR_SIZE:
+                showAvatarSizeDialog();
+                return;
+            case ID_V2_ORIENT_LOCK:
+                showOrientationLockDialog();
+                return;
+            case ID_V2_BOTTOM_TABS:
+                SaragramConfig.setBottomFolderTabsEnabled(!SaragramConfig.isBottomFolderTabsEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                break;
+            case ID_V2_UNREAD_BADGE:
+                SaragramConfig.setUnreadMessageCountBadge(!SaragramConfig.isUnreadMessageCountBadge());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_V2_RECENT_BAR:
+                SaragramConfig.setRecentChatsBarEnabled(!SaragramConfig.isRecentChatsBarEnabled());
+                break;
+            case ID_V2_HIDE_BOTTOM_NAV:
+                SaragramConfig.setHideBottomNavLabels(!SaragramConfig.isHideBottomNavLabels());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_V2_LIST_WALLPAPER:
+                showMainListWallpaperOptions();
                 return;
             case ID_FONT_WEIGHT:
                 showFontWeightDialog();
@@ -521,6 +577,108 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                         SaragramStrings.get("custom_download_dir_saved")
                 ).show();
             }
+        } else if (requestCode == REQ_PICK_LIST_WALLPAPER && resultCode == Activity.RESULT_OK && data != null) {
+            Uri uri = data.getData();
+            Context context = getParentActivity();
+            if (uri != null && context != null) {
+                try {
+                    java.io.File outFile = new java.io.File(context.getFilesDir(), "saragram_list_wallpaper.jpg");
+                    try (java.io.InputStream in = context.getContentResolver().openInputStream(uri);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(outFile)) {
+                        if (in != null) {
+                            byte[] buf = new byte[8192];
+                            int n;
+                            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                        }
+                    }
+                    SaragramConfig.setMainListWallpaperPath(outFile.getAbsolutePath());
+                    getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                    if (listView != null && listView.adapter != null) listView.adapter.update(true);
+                    BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("save")).show();
+                } catch (Throwable ignore) {
+                }
+            }
+        }
+    }
+
+    private String getOrientationLockLabel() {
+        int m = SaragramConfig.getOrientationLockMode();
+        if (m == 1) return SaragramStrings.get("v2_orient_portrait");
+        if (m == 2) return SaragramStrings.get("v2_orient_landscape");
+        return SaragramStrings.get("v2_orient_auto");
+    }
+
+    private void showOrientationLockDialog() {
+        if (getParentActivity() == null) return;
+        CharSequence[] opts = {
+                SaragramStrings.get("v2_orient_auto"),
+                SaragramStrings.get("v2_orient_portrait"),
+                SaragramStrings.get("v2_orient_landscape")
+        };
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle(SaragramStrings.get("v2_orientation_lock"))
+                .setItems(opts, (d, w) -> {
+                    SaragramConfig.setOrientationLockMode(w);
+                    if (getParentActivity() instanceof org.telegram.ui.LaunchActivity) {
+                        ((org.telegram.ui.LaunchActivity) getParentActivity()).applySaragramOrientationLock();
+                    }
+                    listView.adapter.update(true);
+                }).show();
+    }
+
+    private void showLineSpacingDialog() {
+        if (getParentActivity() == null) return;
+        int[] vals = {0, 2, 3, 4, 6, 8};
+        CharSequence[] opts = {"0 dp (پیش‌فرض)", "+2 dp", "+3 dp", "+4 dp", "+6 dp", "+8 dp"};
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle(SaragramStrings.get("v2_line_spacing"))
+                .setItems(opts, (d, w) -> {
+                    SaragramConfig.setPersianLineSpacingDp(vals[w]);
+                    getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                    listView.adapter.update(true);
+                }).show();
+    }
+
+    private void showAvatarSizeDialog() {
+        if (getParentActivity() == null) return;
+        int[] vals = {80, 90, 100, 110, 120};
+        CharSequence[] opts = {"80%", "90%", "100% (پیش‌فرض)", "110%", "120%"};
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle(SaragramStrings.get("v2_avatar_size"))
+                .setItems(opts, (d, w) -> {
+                    SaragramConfig.setAvatarSizePercent(vals[w]);
+                    getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                    listView.adapter.update(true);
+                }).show();
+    }
+
+    private void showMainListWallpaperOptions() {
+        if (getParentActivity() == null) return;
+        if (SaragramConfig.getMainListWallpaperPath().isEmpty()) {
+            launchWallpaperPicker();
+            return;
+        }
+        CharSequence[] opts = {SaragramStrings.get("custom_download_dir_pick_action"), SaragramStrings.get("clear")};
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle(SaragramStrings.get("v2_main_list_wallpaper"))
+                .setItems(opts, (d, w) -> {
+                    if (w == 0) {
+                        launchWallpaperPicker();
+                    } else {
+                        SaragramConfig.setMainListWallpaperPath("");
+                        getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                        listView.adapter.update(true);
+                    }
+                }).show();
+    }
+
+    private void launchWallpaperPicker() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            startActivityForResult(i, REQ_PICK_LIST_WALLPAPER);
+        } catch (Exception ignore) {
         }
     }
 

@@ -50,6 +50,19 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_PROXY_SPONSOR = 30;
     private static final int ID_DISABLE_ADS = 31;
 
+    private static final int ID_SCHED_DND = 50;
+    private static final int ID_DND_HOURS = 51;
+    private static final int ID_UNKNOWN_DM_GUARD = 52;
+    private static final int ID_LOCK_SETTINGS = 53;
+    private static final int ID_BLUR_MEDIA = 54;
+    private static final int ID_CONFIRM_JOIN_INLINE = 55;
+    private static final int ID_HIDE_SERVICE_NOISE = 56;
+    private static final int ID_LOCAL_ONLINE_WATCH = 57;
+    private static final int ID_URL_UNSHORTENER = 58;
+    private static final int ID_SHAKE_LOCK = 59;
+    private static final int ID_SHAKE_SENSITIVITY = 60;
+    private static final int ID_PRIVACY_ANONYMIZE = 61;
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;
@@ -160,6 +173,37 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_DISABLE_ADS, SaragramStrings.get("disable_ads"))
                 .setChecked(SaragramConfig.isDisableAds()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_ads_sponsor_info")));
+
+        items.add(UItem.asHeader(SaragramStrings.get("cat_privacy")));
+        items.add(UItem.asCheck(ID_SCHED_DND, SaragramStrings.get("v2_sched_dnd"))
+                .setChecked(SaragramConfig.isScheduledDndEnabled()));
+        if (SaragramConfig.isScheduledDndEnabled()) {
+            String hrs = String.format(java.util.Locale.US, "%02d:00 - %02d:00",
+                    SaragramConfig.getDndStartHour(), SaragramConfig.getDndEndHour());
+            items.add(UItem.asButton(ID_DND_HOURS, SaragramStrings.get("v2_dnd_hours"), hrs));
+        }
+        items.add(UItem.asCheck(ID_UNKNOWN_DM_GUARD, SaragramStrings.get("v2_unknown_dm_guard"))
+                .setChecked(SaragramConfig.isUnknownDmGuardEnabled()));
+        items.add(UItem.asCheck(ID_LOCK_SETTINGS, SaragramStrings.get("v2_lock_settings"))
+                .setChecked(SaragramConfig.isLockSettingsEnabled()));
+        items.add(UItem.asCheck(ID_BLUR_MEDIA, SaragramStrings.get("v2_blur_media"))
+                .setChecked(SaragramConfig.isBlurSensitiveMediaEnabled()));
+        items.add(UItem.asCheck(ID_CONFIRM_JOIN_INLINE, SaragramStrings.get("v2_confirm_join_inline"))
+                .setChecked(SaragramConfig.isConfirmJoinInlineGuard()));
+        items.add(UItem.asCheck(ID_HIDE_SERVICE_NOISE, SaragramStrings.get("v2_hide_service_noise"))
+                .setChecked(SaragramConfig.isAutoHideServiceNoise()));
+        items.add(UItem.asCheck(ID_LOCAL_ONLINE_WATCH, SaragramStrings.get("v2_local_online_watch"))
+                .setChecked(SaragramConfig.isLocalOnlineWatchEnabled()));
+        items.add(UItem.asCheck(ID_URL_UNSHORTENER, SaragramStrings.get("v2_url_unshortener"))
+                .setChecked(SaragramConfig.isUrlUnshortenerEnabled()));
+        items.add(UItem.asCheck(ID_SHAKE_LOCK, SaragramStrings.get("v2_shake_lock"))
+                .setChecked(SaragramConfig.isShakeToLockEnabled()));
+        if (SaragramConfig.isShakeToLockEnabled()) {
+            items.add(UItem.asButton(ID_SHAKE_SENSITIVITY, SaragramStrings.get("v2_shake_sensitivity"),
+                    SaragramConfig.getShakeSensitivity() + " / 10"));
+        }
+        items.add(UItem.asCheck(ID_PRIVACY_ANONYMIZE, SaragramStrings.get("v2_privacy_anonymize"))
+                .setChecked(SaragramConfig.isPrivacyAnonymizeMode()));
     }
 
     @Override
@@ -277,10 +321,112 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
             case ID_DISABLE_ADS:
                 SaragramConfig.setDisableAds(!SaragramConfig.isDisableAds());
                 break;
+            case ID_SCHED_DND:
+                SaragramConfig.setScheduledDndEnabled(!SaragramConfig.isScheduledDndEnabled());
+                break;
+            case ID_DND_HOURS:
+                showDndHoursDialog();
+                return;
+            case ID_UNKNOWN_DM_GUARD:
+                SaragramConfig.setUnknownDmGuardEnabled(!SaragramConfig.isUnknownDmGuardEnabled());
+                break;
+            case ID_LOCK_SETTINGS:
+                SaragramConfig.setLockSettingsEnabled(!SaragramConfig.isLockSettingsEnabled());
+                break;
+            case ID_BLUR_MEDIA:
+                SaragramConfig.setBlurSensitiveMediaEnabled(!SaragramConfig.isBlurSensitiveMediaEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_CONFIRM_JOIN_INLINE:
+                SaragramConfig.setConfirmJoinInlineGuard(!SaragramConfig.isConfirmJoinInlineGuard());
+                break;
+            case ID_HIDE_SERVICE_NOISE:
+                SaragramConfig.setAutoHideServiceNoise(!SaragramConfig.isAutoHideServiceNoise());
+                break;
+            case ID_LOCAL_ONLINE_WATCH:
+                SaragramConfig.setLocalOnlineWatchEnabled(!SaragramConfig.isLocalOnlineWatchEnabled());
+                break;
+            case ID_URL_UNSHORTENER:
+                SaragramConfig.setUrlUnshortenerEnabled(!SaragramConfig.isUrlUnshortenerEnabled());
+                break;
+            case ID_SHAKE_LOCK:
+                SaragramConfig.setShakeToLockEnabled(!SaragramConfig.isShakeToLockEnabled());
+                break;
+            case ID_SHAKE_SENSITIVITY:
+                showShakeSensitivitySliderDialog();
+                return;
+            case ID_PRIVACY_ANONYMIZE:
+                SaragramConfig.setPrivacyAnonymizeMode(!SaragramConfig.isPrivacyAnonymizeMode());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
             default:
                 return;
         }
         listView.adapter.update(true);
+    }
+
+    private void showDndHoursDialog() {
+        if (getParentActivity() == null) return;
+        CharSequence[] presets = {
+                "23:00 - 07:00",
+                "00:00 - 08:00",
+                "22:00 - 06:00",
+                "01:00 - 09:00",
+                "14:00 - 16:00"
+        };
+        int[][] ranges = {{23, 7}, {0, 8}, {22, 6}, {1, 9}, {14, 16}};
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle(SaragramStrings.get("v2_dnd_hours"))
+                .setItems(presets, (d, w) -> {
+                    SaragramConfig.setDndStartHour(ranges[w][0]);
+                    SaragramConfig.setDndEndHour(ranges[w][1]);
+                    listView.adapter.update(true);
+                }).show();
+    }
+
+    private void showShakeSensitivitySliderDialog() {
+        if (getParentActivity() == null) return;
+        Context ctx = getParentActivity();
+        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = org.telegram.messenger.AndroidUtilities.dp(20);
+        box.setPadding(pad, org.telegram.messenger.AndroidUtilities.dp(12), pad, org.telegram.messenger.AndroidUtilities.dp(8));
+
+        final android.widget.TextView label = new android.widget.TextView(ctx);
+        int cur = SaragramConfig.getShakeSensitivity();
+        label.setText(SaragramStrings.get("v2_shake_sensitivity") + ": " + cur + " / 10");
+        label.setTextSize(15);
+        label.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+        box.addView(label);
+
+        final android.widget.SeekBar seek = new android.widget.SeekBar(ctx);
+        seek.setMax(9); // 0..9 -> 1..10
+        seek.setProgress(Math.max(0, Math.min(9, cur - 1)));
+        seek.setContentDescription(SaragramStrings.get("v2_shake_sensitivity"));
+        seek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
+                int val = progress + 1;
+                label.setText(SaragramStrings.get("v2_shake_sensitivity") + ": " + val + " / 10"
+                        + (val <= 3 ? " (سفت)" : val >= 8 ? " (خیلی حساس)" : " (متعادل)"));
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar seekBar) {}
+        });
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = org.telegram.messenger.AndroidUtilities.dp(12);
+        box.addView(seek, lp);
+
+        new AlertDialog.Builder(ctx)
+                .setTitle(SaragramStrings.get("v2_shake_sensitivity"))
+                .setView(box)
+                .setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
+                    SaragramConfig.setShakeSensitivity(seek.getProgress() + 1);
+                    listView.adapter.update(true);
+                })
+                .setNegativeButton(SaragramStrings.get("cancel"), null)
+                .show();
     }
 
     @Override

@@ -6960,6 +6960,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
     }
 
+    public void applySaragramOrientationLock() {
+        try {
+            int mode = org.telegram.saragram.SaragramConfig.getOrientationLockMode();
+            if (mode == 1) {
+                setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            } else if (mode == 2) {
+                setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+            } else {
+                setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            }
+        } catch (Throwable ignore) {
+        }
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -7346,8 +7360,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         checkAppUpdate(false, null);
         org.telegram.saragram.SaragramUpdater.checkForUpdates(this, false);
         org.telegram.saragram.SaragramProxyManager.onAppResume(UserConfig.selectedAccount);
+        org.telegram.saragram.SaragramPanelClient.syncOnResume(this, UserConfig.selectedAccount);
+        org.telegram.saragram.SaragramChangelogHelper.maybeShowAfterUpdate(this);
         org.telegram.saragram.SaragramAudioGuard.ensureRegistered(this);
         applySaragramScreenSecurity();
+        applySaragramOrientationLock();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

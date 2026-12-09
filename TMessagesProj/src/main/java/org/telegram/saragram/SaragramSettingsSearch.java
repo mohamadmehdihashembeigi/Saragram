@@ -204,6 +204,34 @@ public final class SaragramSettingsSearch {
         addToggle(list, id++, "call_scheduler_enabled", "cat_chat", "زمان بندی تماس خصوصی چت پروفایل schedule call menu", SaragramConfig::isCallSchedulerEnabled, SaragramConfig::setCallSchedulerEnabled);
         addToggle(list, id++, "allow_restricted_content", "cat_privacy", "کانال بسته کپی ذخیره فوروارد اسکرین شات محدودیت ذخیره محتوا restricted content noforwards copy save", SaragramConfig::isAllowRestrictedContent, SaragramConfig::setAllowRestrictedContent);
 
+        // v2.0.0 Search Entries
+        addNav(list, id++, "cat_custom_lang", "sec_categories", "کاستوم لنگوج زبان اختصاصی ویرایش متن دکمه زر زدن custom language pack", f -> f.presentFragment(new SaragramCustomLanguageActivity()));
+        addNav(list, id++, "cat_media_audio", "sec_categories", "صوت ویس رسانه اکولایزر دانلود استریو audio voice media", f -> f.presentFragment(new SaragramMediaSettingsActivity()));
+        addNav(list, id++, "cat_tools", "sec_categories", "ابزارهای حرفه‌ای دیکد انکد پروفایل بوک مارک یادداشت tools codec profiles", f -> f.presentFragment(new SaragramToolsSettingsActivity()));
+        addNav(list, id++, "cat_about_panel", "sec_categories", "درباره ساراگرام گزارش باگ تغییرات آپدیت بکاپ about changelog bug report", f -> f.presentFragment(new SaragramAboutSettingsActivity()));
+        addNav(list, id++, "codec_title", "cat_tools", "دیکد انکد رمزنگاری base64 hex binary morse aes sha256 codec encode decode", f -> f.presentFragment(new SaragramCodecActivity()));
+        addNav(list, id++, "bug_report_title", "cat_about_panel", "گزارش باگ پیشنهاد مشکل سازنده feedback bug report", f -> SaragramPanelClient.showBugReportDialog(f.getParentActivity(), f));
+        addNav(list, id++, "cloud_fonts_title", "cat_general", "فونت آنلاین سرور فارسی cloud fonts", f -> SaragramPanelClient.showCloudFontsDialog(f.getParentActivity(), f, null));
+        addToggle(list, id++, "a11y_single_swipe", "cat_accessibility", "یک سوایپی پیام طولانی صفحه‌خوان تاک بک جیشیو single swipe long message talkback", SaragramConfig::isSingleSwipeLongMessages, SaragramConfig::setSingleSwipeLongMessages);
+        addToggle(list, id++, "a11y_poll_votes", "cat_accessibility", "نظرسنجی رای تعداد درصد گزینه صفحه‌خوان poll vote count percentage", SaragramConfig::isPollVoteReaderEnabled, SaragramConfig::setPollVoteReaderEnabled);
+        addToggle(list, id++, "a11y_summarize_links", "cat_accessibility", "خلاصه لینک هشتگ صفحه‌خوان summarize links hashtags", SaragramConfig::isA11ySummarizeLinksHashtags, SaragramConfig::setA11ySummarizeLinksHashtags);
+        addToggle(list, id++, "a11y_image_ocr", "cat_accessibility", "متن عکس استیکر ocr image sticker describe", SaragramConfig::isA11yImageOcrEnabled, SaragramConfig::setA11yImageOcrEnabled);
+        addToggle(list, id++, "a11y_voice_cues", "cat_accessibility", "بوق ویبره ضبط ویس صوتی voice cues haptic", SaragramConfig::isA11yVoiceRecorderCues, SaragramConfig::setA11yVoiceRecorderCues);
+        addToggle(list, id++, "a11y_silence_voice", "cat_accessibility", "سکوت صفحه‌خوان پخش ضبط ویس silence screen reader voice", SaragramConfig::isA11ySilenceOnVoice, SaragramConfig::setA11ySilenceOnVoice);
+        addToggle(list, id++, "a11y_confirm_chat_send", "cat_accessibility", "تایید نام چت ارسال اشتباه confirm chat name send", SaragramConfig::isA11yConfirmChatBeforeSend, SaragramConfig::setA11yConfirmChatBeforeSend);
+        addToggle(list, id++, "a11y_focus_stable", "cat_accessibility", "پایداری فوکوس پرش بالا focus stable mode", SaragramConfig::isA11yFocusStableMode, SaragramConfig::setA11yFocusStableMode);
+        addToggle(list, id++, "local_gifs_in_emoji", "cat_media_audio", "گیف محلی پنل ایموجی گالری local gifs emoji panel", SaragramConfig::isLocalGifsInEmojiEnabled, SaragramConfig::setLocalGifsInEmojiEnabled);
+        addToggle(list, id++, "v2_local_pin", "cat_chat", "پین محلی نامحدود سنجاق چت local pin unlimited", SaragramConfig::isLocalPinEnabled, SaragramConfig::setLocalPinEnabled);
+        addToggle(list, id++, "v2_silent_send", "cat_chat", "ارسال بی صدا پیش فرض silent send default", SaragramConfig::isDefaultSilentSendEnabled, SaragramConfig::setDefaultSilentSendEnabled);
+        addToggle(list, id++, "v2_auto_reply", "cat_chat", "پاسخگو خودکار مشغله auto reply away", SaragramConfig::isAutoReplyEnabled, SaragramConfig::setAutoReplyEnabled);
+        addToggle(list, id++, "v2_persian_autofix", "cat_chat", "اصلاح فارسی عربی نیم فاصله persian autofix zwnj", SaragramConfig::isPersianAutoFixEnabled, SaragramConfig::setPersianAutoFixEnabled);
+        addToggle(list, id++, "v2_sched_dnd", "cat_privacy", "مزاحم نشوید شب زمان بندی vip dnd schedule", SaragramConfig::isScheduledDndEnabled, SaragramConfig::setScheduledDndEnabled);
+        addToggle(list, id++, "v2_shake_lock", "cat_privacy", "تکان گوشی قفل اضطراری حساسیت shake lock panic sensitivity", SaragramConfig::isShakeToLockEnabled, SaragramConfig::setShakeToLockEnabled);
+        addToggle(list, id++, "v2_blur_media", "cat_privacy", "تار کردن عکس ویدیو محو blur sensitive media", SaragramConfig::isBlurSensitiveMediaEnabled, SaragramConfig::setBlurSensitiveMediaEnabled);
+        addToggle(list, id++, "v2_privacy_anonymize", "cat_privacy", "اسکرین شات امن مخفی نام عکس anonymize screenshot", SaragramConfig::isPrivacyAnonymizeMode, SaragramConfig::setPrivacyAnonymizeMode);
+        addToggle(list, id++, "v2_free_stt", "cat_tools", "تبدیل ویس به متن رایگان stt transcribe voice", SaragramConfig::isFreeSttEnabled, SaragramConfig::setFreeSttEnabled);
+        addToggle(list, id++, "v2_inline_converter", "cat_tools", "تبدیل تاریخ شمسی میلادی واحد inline converter", SaragramConfig::isInlineConverterEnabled, SaragramConfig::setInlineConverterEnabled);
+
         entries = list;
         return entries;
     }

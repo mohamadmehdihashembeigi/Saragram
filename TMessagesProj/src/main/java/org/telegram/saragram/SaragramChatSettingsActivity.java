@@ -43,6 +43,15 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_CHAT_ANALYTICS = 307;
     private static final int ID_CHAT_EXPORTER = 308;
 
+    private static final int ID_V2_LOCAL_PIN = 401;
+    private static final int ID_V2_JALALI_SCHED = 402;
+    private static final int ID_V2_SILENT_SEND = 403;
+    private static final int ID_V2_AUTO_REPLY = 404;
+    private static final int ID_V2_AUTO_REPLY_TEXT = 405;
+    private static final int ID_V2_REPLY_CHAIN = 406;
+    private static final int ID_V2_PERSIAN_AUTOFIX = 407;
+    private static final int ID_V2_QUICK_JUMP_FAB = 408;
+
     private static final int ID_EQUALIZER = 374;
     private static final int ID_PRECISION_SPEEDS = 375;
     private static final int ID_HEADSET_AUTO_PAUSE = 376;
@@ -139,24 +148,26 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asHeader(SaragramStrings.get("sec_speed_media")));
-        items.add(UItem.asCheck(ID_DOWNLOAD_SPEED_BOOST, SaragramStrings.get("download_speed_boost"))
-                .setChecked(SaragramConfig.isDownloadSpeedBoostEnabled()));
-        items.add(UItem.asCheck(ID_UPLOAD_SPEED_BOOST, SaragramStrings.get("upload_speed_boost"))
-                .setChecked(SaragramConfig.isUploadSpeedBoostEnabled()));
-        items.add(UItem.asCheck(ID_SEND_HQ_PHOTOS, SaragramStrings.get("send_hq_photos"))
-                .setChecked(SharedConfig.photoHighQualityDefault));
-        items.add(UItem.asCheck(ID_KEEP_ORIGINAL_FILENAME, SaragramStrings.get("keep_original_filename"))
-                .setChecked(SaragramConfig.isKeepOriginalFilename()));
-        items.add(UItem.asCheck(ID_SHOW_PROGRESS_PERCENT, SaragramStrings.get("show_progress_percent"))
-                .setChecked(SaragramConfig.isShowProgressPercent()));
-        items.add(UItem.asCheck(ID_SHOW_TRANSFER_SPEED, SaragramStrings.get("show_transfer_speed"))
-                .setChecked(SaragramConfig.isShowTransferSpeed()));
-        items.add(UItem.asCheck(ID_LOCAL_GIFS_ENABLED, SaragramStrings.get("local_gifs_enabled"))
-                .setChecked(SaragramConfig.isLocalGifsEnabled()));
-        if (SaragramConfig.isLocalGifsEnabled()) {
-            items.add(UItem.asButton(ID_OPEN_LOCAL_GIFS, SaragramStrings.get("local_gifs_title")));
+        items.add(UItem.asHeader(SaragramStrings.get("cat_chat")));
+        items.add(UItem.asCheck(ID_V2_LOCAL_PIN, SaragramStrings.get("v2_local_pin"))
+                .setChecked(SaragramConfig.isLocalPinEnabled()));
+        items.add(UItem.asCheck(ID_V2_JALALI_SCHED, SaragramStrings.get("v2_jalali_scheduler"))
+                .setChecked(SaragramConfig.isJalaliMessageSchedulerEnabled()));
+        items.add(UItem.asCheck(ID_V2_SILENT_SEND, SaragramStrings.get("v2_silent_send"))
+                .setChecked(SaragramConfig.isDefaultSilentSendEnabled()));
+        items.add(UItem.asCheck(ID_V2_AUTO_REPLY, SaragramStrings.get("v2_auto_reply"))
+                .setChecked(SaragramConfig.isAutoReplyEnabled()));
+        if (SaragramConfig.isAutoReplyEnabled()) {
+            String arTxt = SaragramConfig.getAutoReplyText();
+            items.add(UItem.asButton(ID_V2_AUTO_REPLY_TEXT, SaragramStrings.get("v2_auto_reply_text"),
+                    arTxt.length() > 18 ? arTxt.substring(0, 18) + "…" : arTxt));
         }
+        items.add(UItem.asCheck(ID_V2_REPLY_CHAIN, SaragramStrings.get("v2_reply_chain_jump"))
+                .setChecked(SaragramConfig.isReplyChainJumpEnabled()));
+        items.add(UItem.asCheck(ID_V2_PERSIAN_AUTOFIX, SaragramStrings.get("v2_persian_autofix"))
+                .setChecked(SaragramConfig.isPersianAutoFixEnabled()));
+        items.add(UItem.asCheck(ID_V2_QUICK_JUMP_FAB, SaragramStrings.get("v2_quick_jump_fab"))
+                .setChecked(SaragramConfig.isQuickJumpFabEnabled()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_forward")));
         items.add(UItem.asButton(ID_DOUBLE_TAP_ACTION, SaragramStrings.get("double_tap_action"), getDoubleTapLabel()));
@@ -234,56 +245,6 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isChatAnalyticsEnabled()));
         items.add(UItem.asCheck(ID_CHAT_EXPORTER, SaragramStrings.get("chat_exporter"))
                 .setChecked(SaragramConfig.isChatExporterEnabled()));
-
-        items.add(UItem.asHeader(SaragramStrings.get("sec_voice_media")));
-        items.add(UItem.asButton(ID_VOICE_QUALITY, SaragramStrings.get("voice_quality"), SaragramVoiceQuality.getCurrentLabel()));
-        items.add(UItem.asButton(ID_VOICE_CHANNEL_MODE, SaragramStrings.get("voice_channel_mode"), SaragramVoiceQuality.getChannelModeLabel()));
-        items.add(UItem.asButton(ID_VOICE_SAMPLE_RATE, SaragramStrings.get("voice_sample_rate"), SaragramVoiceQuality.getSampleRateLabel()));
-        items.add(UItem.asCheck(ID_CLEAN_MIC_SOURCE, SaragramStrings.get("clean_mic_source"))
-                .setChecked(SaragramConfig.isCleanMicSource()));
-        items.add(UItem.asCheck(ID_VOICE_NOISE_SUPPRESSION, SaragramStrings.get("voice_noise_suppression"))
-                .setChecked(SaragramConfig.isVoiceNoiseSuppression()));
-        items.add(UItem.asCheck(ID_USE_LEGACY_VOICE_RECORDER, SaragramStrings.get("use_legacy_voice_recorder"))
-                .setChecked(SaragramConfig.isUseLegacyVoiceRecorder()));
-        items.add(UItem.asButton(
-                ID_VOICE_CHANGER,
-                SaragramStrings.get("voice_changer"),
-                SaragramVoiceChanger.getModeLabel(SaragramConfig.getVoiceChangerMode())
-        ));
-        items.add(UItem.asCheck(ID_SHOW_VOICE_CHANGER_MENU, SaragramStrings.get("show_voice_changer_menu"))
-                .setChecked(SaragramConfig.isShowVoiceChangerInMenu()));
-        items.add(UItem.asButton(
-                ID_VOICE_SKIP_STEP,
-                SaragramStrings.get("voice_skip_step"),
-                SaragramStrings.format("voice_skip_seconds_fmt", SaragramConfig.getVoiceSkipSeconds())
-        ));
-        items.add(UItem.asCheck(ID_EXTENDED_VOICE_SPEEDS, SaragramStrings.get("extended_voice_speeds"))
-                .setChecked(SaragramConfig.isExtendedVoiceSpeedsEnabled()));
-        items.add(UItem.asCheck(ID_PRECISION_SPEEDS, SaragramStrings.get("precision_speeds"))
-                .setChecked(SaragramConfig.isPrecisionPlaybackSpeeds()));
-        items.add(UItem.asButton(ID_EQUALIZER, SaragramStrings.get("equalizer_title"), SaragramEqualizer.getCurrentLabel()));
-        items.add(UItem.asCheck(ID_HEADSET_AUTO_PAUSE, SaragramStrings.get("headset_auto_pause"))
-                .setChecked(SaragramConfig.isHeadsetAutoPauseEnabled()));
-        items.add(UItem.asCheck(ID_EXPORT_VOICE_CUSTOM, SaragramStrings.get("export_voice_custom_name"))
-                .setChecked(SaragramConfig.isExportVoiceCustomName()));
-        items.add(UItem.asCheck(ID_VOICE_VOLUME_BOOST, SaragramStrings.get("voice_volume_boost"))
-                .setChecked(SaragramConfig.isVoiceVolumeBoost()));
-        items.add(UItem.asButton(ID_VOICE_OUTPUT_MODE, SaragramStrings.get("voice_output_mode"), getVoiceOutputLabel()));
-        items.add(UItem.asButton(ID_SLEEP_TIMER, SaragramStrings.get("sleep_timer_title"), SaragramSleepTimer.getStatusLabel()));
-        items.add(UItem.asCheck(ID_DISABLE_PROXIMITY, SaragramStrings.get("disable_proximity"))
-                .setChecked(SaragramConfig.isDisableProximitySensor()));
-        items.add(UItem.asCheck(ID_DISABLE_NEXT_VOICE_AUTOPLAY, SaragramStrings.get("disable_next_voice_autoplay"))
-                .setChecked(SaragramConfig.isDisableNextVoiceAutoplay()));
-        items.add(UItem.asCheck(ID_REAR_CAMERA_ROUND_VIDEO, SaragramStrings.get("rear_camera_round_video"))
-                .setChecked(SaragramConfig.isRearCameraRoundVideo()));
-        items.add(UItem.asCheck(ID_DONT_PAUSE_MUSIC_VIDEO, SaragramStrings.get("dont_pause_music_video"))
-                .setChecked(SaragramConfig.isDontPauseMusicOnVideo()));
-        items.add(UItem.asCheck(ID_REMEMBER_VIDEO_SPEED, SaragramStrings.get("remember_video_speed"))
-                .setChecked(SaragramConfig.isRememberVideoSpeed()));
-        items.add(UItem.asCheck(ID_VIDEO_SWIPE_GESTURES, SaragramStrings.get("video_swipe_gestures"))
-                .setChecked(SaragramConfig.isVideoSwipeGestures()));
-        items.add(UItem.asCheck(ID_DISABLE_VIDEO_GIF_AUTOPLAY, SaragramStrings.get("disable_video_gif_autoplay"))
-                .setChecked(SaragramConfig.isDisableVideoGifAutoplay()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_chat_safety")));
         items.add(UItem.asCheck(ID_HIDE_CHANNEL_BOTTOM_BAR, SaragramStrings.get("hide_channel_bottom_bar"))
@@ -598,10 +559,55 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
             case ID_DISABLE_NEXT_CHANNEL:
                 SaragramConfig.setDisableNextChannelSwipe(!SaragramConfig.isDisableNextChannelSwipe());
                 break;
+            case ID_V2_LOCAL_PIN:
+                SaragramConfig.setLocalPinEnabled(!SaragramConfig.isLocalPinEnabled());
+                break;
+            case ID_V2_JALALI_SCHED:
+                SaragramConfig.setJalaliMessageSchedulerEnabled(!SaragramConfig.isJalaliMessageSchedulerEnabled());
+                break;
+            case ID_V2_SILENT_SEND:
+                SaragramConfig.setDefaultSilentSendEnabled(!SaragramConfig.isDefaultSilentSendEnabled());
+                break;
+            case ID_V2_AUTO_REPLY:
+                SaragramConfig.setAutoReplyEnabled(!SaragramConfig.isAutoReplyEnabled());
+                break;
+            case ID_V2_AUTO_REPLY_TEXT:
+                showAutoReplyTextDialog();
+                return;
+            case ID_V2_REPLY_CHAIN:
+                SaragramConfig.setReplyChainJumpEnabled(!SaragramConfig.isReplyChainJumpEnabled());
+                break;
+            case ID_V2_PERSIAN_AUTOFIX:
+                SaragramConfig.setPersianAutoFixEnabled(!SaragramConfig.isPersianAutoFixEnabled());
+                break;
+            case ID_V2_QUICK_JUMP_FAB:
+                SaragramConfig.setQuickJumpFabEnabled(!SaragramConfig.isQuickJumpFabEnabled());
+                break;
             default:
                 return;
         }
         listView.adapter.update(true);
+    }
+
+    private void showAutoReplyTextDialog() {
+        if (getParentActivity() == null) return;
+        android.widget.FrameLayout container = new android.widget.FrameLayout(getParentActivity());
+        android.widget.EditText input = new android.widget.EditText(getParentActivity());
+        input.setText(SaragramConfig.getAutoReplyText());
+        input.setHint(SaragramStrings.get("v2_auto_reply_text"));
+        input.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+        container.addView(input, org.telegram.ui.Components.LayoutHelper.createFrame(
+                org.telegram.ui.Components.LayoutHelper.MATCH_PARENT,
+                org.telegram.ui.Components.LayoutHelper.WRAP_CONTENT, 0, 24, 8, 24, 0));
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("v2_auto_reply_text"));
+        b.setView(container);
+        b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
+            SaragramConfig.setAutoReplyText(input.getText() != null ? input.getText().toString().trim() : "");
+            listView.adapter.update(true);
+        });
+        b.setNegativeButton(SaragramStrings.get("cancel"), null);
+        showDialog(b.create());
     }
 
     @Override
