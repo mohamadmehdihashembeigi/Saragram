@@ -7,6 +7,9 @@ apply plugin: 'idea'
 idea {
     module {
         excludeDirs += [
+            file('jni/twidget/twidget'),
+            file('jni/twidget/widget-sandbox'),
+            file('jni/twidget/nova-safe'),
             file('jni/td'),
             file('jni/third_party/absl'),
             file('jni/third_party/boringssl'),
@@ -157,7 +160,7 @@ android {
 
         buildConfigField "int", "SARAGRAM_APP_ID", (System.getenv("TELEGRAM_APP_ID") ?: "0")
         buildConfigField "String", "SARAGRAM_APP_HASH", "\"" + (System.getenv("TELEGRAM_APP_HASH") ?: "") + "\""
-        buildConfigField "String", "SARAGRAM_VERSION", "\"1.0.0\""
+        buildConfigField "String", "SARAGRAM_VERSION", "\"2.0.0\""
 
         if (project.hasProperty("saragramAbi")) {
             ndk {

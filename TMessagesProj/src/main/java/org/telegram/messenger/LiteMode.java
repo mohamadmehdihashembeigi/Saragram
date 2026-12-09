@@ -204,6 +204,11 @@ public class LiteMode {
         return flag;
     }
 
+    /** Blur needs RenderEffect; below it FLAG_CHAT_BLUR is hidden in settings and always off. */
+    public static boolean isBlurSupported() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+    }
+
     public static boolean isEnabled(int flag) {
         if (org.telegram.saragram.SaragramConfig.isDisableStickerEmojiAutoplay()
                 && (flag & (FLAGS_ANIMATED_STICKERS | FLAGS_ANIMATED_EMOJI)) != 0) {
@@ -220,6 +225,9 @@ public class LiteMode {
         if (flag == FLAG_CHAT_FORUM_TWOCOLUMN && AndroidUtilities.isTablet()) {
             // always enabled for tablets
             return true;
+        }
+        if (!isBlurSupported()) {
+            flag &= ~FLAG_CHAT_BLUR;
         }
         return (getValue() & preprocessFlag(flag)) > 0;
     }
