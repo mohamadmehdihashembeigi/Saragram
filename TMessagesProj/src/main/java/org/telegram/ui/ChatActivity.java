@@ -42718,7 +42718,7 @@ public class ChatActivity extends BaseFragment implements
                 return;
             }
             if (org.telegram.saragram.SaragramConfig.isConfirmJoinInlineGuard() && getParentActivity() != null) {
-                String btnTitle = button != null && button.text != null ? button.text : "";
+                String btnTitle = button != null && button.getText() != null ? button.getText() : "";
                 String msg = org.telegram.saragram.SaragramStrings.isPersian()
                         ? ("آیا می‌خواهید دکمه «" + btnTitle + "» اجرا شود؟")
                         : ("Execute bot button \"" + btnTitle + "\"?");

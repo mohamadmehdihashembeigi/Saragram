@@ -87,7 +87,7 @@ public final class SaragramA11yHelper {
         }
         boolean fa = SaragramStrings.isPersian();
         int totalVoters = results != null ? results.total_voters : 0;
-        sb.append(fa ? "، کل آرا: " : ", total votes: ").append(totalVoters).append(fa ? " رأی" : "");
+        sb.append(fa ? "، کل آرا: " : ", total votes: ").append(String.valueOf(totalVoters)).append(fa ? " رأی" : "");
 
         if (poll.answers != null && !poll.answers.isEmpty()) {
             for (int i = 0; i < poll.answers.size(); i++) {
@@ -95,10 +95,10 @@ public final class SaragramA11yHelper {
                 if (ans == null) continue;
                 String optText = ans.text != null && ans.text.text != null ? ans.text.text : "";
                 TLRPC.PollAnswerVoters voterInfo = findAnswerVoters(results, ans.option);
-                sb.append(fa ? "؛ گزینه " : "; option ").append(i + 1).append(": ").append(optText);
+                sb.append(fa ? "؛ گزینه " : "; option ").append(String.valueOf(i + 1)).append(": ").append(optText);
                 if (voterInfo != null) {
                     int pct = totalVoters > 0 ? Math.round((voterInfo.voters * 100f) / totalVoters) : 0;
-                    sb.append(fa ? "، " : ", ").append(voterInfo.voters).append(fa ? " رأی، " : " votes, ").append(pct).append("%");
+                    sb.append(fa ? "، " : ", ").append(String.valueOf(voterInfo.voters)).append(fa ? " رأی، " : " votes, ").append(String.valueOf(pct)).append("%");
                     if (voterInfo.chosen) {
                         sb.append(fa ? " (انتخاب شما)" : " (your vote)");
                     }
@@ -486,7 +486,7 @@ public final class SaragramA11yHelper {
             sb.append(fa ? "در حال اتصال" : "Connecting");
         }
 
-        if (SharedConfig.proxyEnabled && SharedConfig.currentProxy != null) {
+        if (SharedConfig.isProxyEnabled() && SharedConfig.currentProxy != null) {
             long ping = SharedConfig.currentProxy.ping;
             if (ping > 0 && ping < 10000) {
                 sb.append(fa ? ("، پروکسی فعال با پینگ " + ping + " میلی‌ثانیه") : (", proxy active, ping " + ping + " ms"));
@@ -500,9 +500,9 @@ public final class SaragramA11yHelper {
         MessagesController mc = MessagesController.getInstance(account);
         int unreadChats = 0;
         int unreadMsgs = 0;
-        if (mc != null && mc.dialogsAll != null) {
-            for (int i = 0; i < mc.dialogsAll.size(); i++) {
-                TLRPC.Dialog d = mc.dialogsAll.get(i);
+        if (mc != null && mc.allDialogs != null) {
+            for (int i = 0; i < mc.allDialogs.size(); i++) {
+                TLRPC.Dialog d = mc.allDialogs.get(i);
                 if (d != null && d.unread_count > 0 && d.folder_id == 0) {
                     unreadChats++;
                     unreadMsgs += d.unread_count;

@@ -7184,7 +7184,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (requestCode == org.telegram.saragram.SaragramA11yHelper.REQ_VOICE_SEARCH && resultCode == Activity.RESULT_OK && data != null) {
             String query = org.telegram.saragram.SaragramA11yHelper.extractVoiceSearchQuery(data);
             if (!TextUtils.isEmpty(query)) {
-                openSearchField(query, true);
+                if (actionBar != null) {
+                    actionBar.openSearchField(query, true);
+                }
                 org.telegram.saragram.SaragramAccessibility.announce(query);
             }
         }

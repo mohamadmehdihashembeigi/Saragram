@@ -73,11 +73,12 @@ public class SaragramUnreadDigestActivity extends UniversalFragment {
 
         List<TLRPC.Dialog> priority = new ArrayList<>();
         List<TLRPC.Dialog> regular = new ArrayList<>();
-        if (mc != null && mc.dialogsAll != null) {
-            for (int i = 0; i < mc.dialogsAll.size(); i++) {
-                TLRPC.Dialog d = mc.dialogsAll.get(i);
+        if (mc != null && mc.allDialogs != null) {
+            for (int i = 0; i < mc.allDialogs.size(); i++) {
+                TLRPC.Dialog d = mc.allDialogs.get(i);
                 if (d == null || d.unread_count <= 0 || d.folder_id != 0) continue;
-                MessageObject lastMsg = mc.dialogMessage.get(d.id);
+                ArrayList<MessageObject> dlgMsgs = mc.dialogMessage.get(d.id);
+                MessageObject lastMsg = (dlgMsgs != null && !dlgMsgs.isEmpty()) ? dlgMsgs.get(0) : null;
                 String preview = lastMsg != null && lastMsg.messageText != null ? lastMsg.messageText.toString().toLowerCase(Locale.ROOT) : "";
                 boolean matched = false;
                 for (String kw : keywords) {
