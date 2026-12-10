@@ -929,6 +929,7 @@ public final class SaragramStrings {
         put("a11y_voice_search", "دکمه جستجوی صوتی سریع در چت و لیست چت‌ها", "Voice search shortcut in chat & chat list");
         put("a11y_focus_stable", "حالت پایداری فوکوس (جلوگیری از پریدن فوکوس به بالا)", "Focus-stable mode (prevent focus jumps)");
         put("a11y_quick_status_btn", "دکمه گزارش سریع وضعیت (پروکسی، پینگ، خوانده‌نشده)", "Quick status announcer button in header");
+        put("a11y_full_dialog_preview", "خواندن کامل متن آخرین پیام در لیست گفتگوها (بدون برش)", "Read full last message in chat list (no truncation)");
         put("a11y_quick_guide", "راهنمای کامل صفحه‌خوان و کلیدهای ساراگرام", "Screen-Reader Quick Guide");
 
         // Selected 47 Pro Features Strings
@@ -978,6 +979,7 @@ public final class SaragramStrings {
         put("v2_free_stt_action", "تبدیل ویس به متن (رایگان)", "Transcribe voice (Free)");
         put("v2_tts_voice_action", "تبدیل متن به ویس با گوینده گوشی", "Convert text to Voice Note (TTS)");
         put("v2_unread_digest", "خلاصه خوانده‌نشده‌ها و کلمات کلیدی مهم", "Unread digest & highlight keywords");
+        put("highlight_keywords_title", "کلمات کلیدی مهم (هایلایت در خلاصه پیام‌ها)", "Highlight keywords (Unread digest)");
         put("v2_admin_toolkit", "جعبه ابزار ادمین گروه و کانال", "Group/Channel Admin Toolkit");
         put("v2_event_sounds", "افکت‌های صوتی کوتاه برای رویدادها", "Short audio cues for app events");
         put("v2_reader_mode_action", "باز کردن در حالت مطالعه (Reader Mode)", "Open in Reader Mode");

@@ -220,6 +220,7 @@ public final class SaragramSettingsSearch {
         addToggle(list, id++, "a11y_silence_voice", "cat_accessibility", "سکوت صفحه‌خوان پخش ضبط ویس silence screen reader voice", SaragramConfig::isA11ySilenceOnVoice, SaragramConfig::setA11ySilenceOnVoice);
         addToggle(list, id++, "a11y_confirm_chat_send", "cat_accessibility", "تایید نام چت ارسال اشتباه confirm chat name send", SaragramConfig::isA11yConfirmChatBeforeSend, SaragramConfig::setA11yConfirmChatBeforeSend);
         addToggle(list, id++, "a11y_focus_stable", "cat_accessibility", "پایداری فوکوس پرش بالا focus stable mode", SaragramConfig::isA11yFocusStableMode, SaragramConfig::setA11yFocusStableMode);
+        addToggle(list, id++, "a11y_full_dialog_preview", "cat_accessibility", "خواندن کامل پیام لیست گفتگو بدون برش full dialog preview message", SaragramConfig::isA11yFullDialogPreviewEnabled, SaragramConfig::setA11yFullDialogPreviewEnabled);
         addToggle(list, id++, "local_gifs_in_emoji", "cat_media_audio", "گیف محلی پنل ایموجی گالری local gifs emoji panel", SaragramConfig::isLocalGifsInEmojiEnabled, SaragramConfig::setLocalGifsInEmojiEnabled);
         addToggle(list, id++, "v2_local_pin", "cat_chat", "پین محلی نامحدود سنجاق چت local pin unlimited", SaragramConfig::isLocalPinEnabled, SaragramConfig::setLocalPinEnabled);
         addToggle(list, id++, "v2_silent_send", "cat_chat", "ارسال بی صدا پیش فرض silent send default", SaragramConfig::isDefaultSilentSendEnabled, SaragramConfig::setDefaultSilentSendEnabled);

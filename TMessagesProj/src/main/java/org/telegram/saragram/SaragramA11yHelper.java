@@ -7,7 +7,17 @@ import android.graphics.BitmapFactory;
 import android.speech.RecognizerIntent;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
+import android.util.SparseArray;
 
+import com.google.android.gms.tasks.Tasks;
+import com.google.android.gms.vision.Frame;
+import com.google.android.gms.vision.text.TextBlock;
+import com.google.android.gms.vision.text.TextRecognizer;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.label.ImageLabel;
+import com.google.mlkit.vision.label.ImageLabeler;
+import com.google.mlkit.vision.label.ImageLabeling;
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
 import com.google.zxing.BinaryBitmap;
 import com.google.zxing.MultiFormatReader;
 import com.google.zxing.RGBLuminanceSource;
@@ -42,9 +52,13 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Comprehensive Blind & Screen-Reader Accessibility toolkit for Saragram 2.0.0:
@@ -172,7 +186,8 @@ public final class SaragramA11yHelper {
     }
 
     /**
-     * Rich offline media & sticker description appended when Image OCR / Sticker Description is enabled.
+     * Clean sticker emoji description appended when Sticker/Media Description is enabled.
+     * Never appends noisy thumbnail pixel dimensions like "19x80".
      */
     public static String describeMediaExtra(MessageObject msg) {
         if (msg == null || !SaragramConfig.isA11yImageOcrEnabled()) {
@@ -186,24 +201,36 @@ public final class SaragramA11yHelper {
             }
             return fa ? "استیکر" : "Sticker";
         }
-        if (msg.isPhoto() && msg.photoThumbs != null && !msg.photoThumbs.isEmpty()) {
-            TLRPC.PhotoSize best = FileLoader.getClosestPhotoSizeWithSize(msg.photoThumbs, 1280);
-            if (best != null && best.w > 0 && best.h > 0) {
-                String orient = best.w > best.h ? (fa ? "افقی" : "landscape")
-                        : best.h > best.w ? (fa ? "عمودی" : "portrait") : (fa ? "مربعی" : "square");
-                return fa ? ("تصویر " + orient + " " + best.w + " در " + best.h)
-                        : ("Photo " + orient + " " + best.w + "x" + best.h);
+        return null;
+    }
+
+    private static File resolveBestPhotoFile(int account, MessageObject msg) {
+        if (msg == null) return null;
+        FileLoader fl = FileLoader.getInstance(account);
+        if (msg.photoThumbs != null && !msg.photoThumbs.isEmpty()) {
+            TLRPC.PhotoSize best = FileLoader.getClosestPhotoSizeWithSize(msg.photoThumbs, 2560);
+            if (best != null && !(best instanceof TLRPC.TL_photoStrippedSize) && !(best instanceof TLRPC.TL_photoCachedSize)) {
+                File f = fl.getPathToAttach(best, true);
+                if (f != null && f.exists() && f.length() > 1024) {
+                    return f;
+                }
             }
         }
-        if (msg.isGif()) {
-            return fa ? "تصویر متحرک گیف" : "Animated GIF";
+        if (msg.messageOwner != null) {
+            File f = fl.getPathToMessage(msg.messageOwner);
+            if (f != null && f.exists() && f.length() > 1024) {
+                return f;
+            }
         }
         return null;
     }
 
     /**
-     * Reads text from a photo message (local QR/metadata first + optional online Persian/English OCR)
-     * or describes sticker/media details clearly for screen-reader users.
+     * Hybrid OCR & Scene Describer for photos:
+     * 1) Local ZXing QR/Barcode check
+     * 2) Persian + English OCR via oxintec.ir/sgpanel/api/v1/ocr (never blocked from Iran)
+     * 3) On-device Google Vision TextRecognizer fallback (offline English/digits)
+     * 4) On-device Google ML Kit Image Labeling when photo has no text (translated into Persian)
      */
     public static void readImageTextOrDescribe(Activity activity, BaseFragment fragment, MessageObject msg, int account) {
         if (activity == null || msg == null) return;
@@ -217,9 +244,9 @@ public final class SaragramA11yHelper {
             }
             return;
         }
-        File file = FileLoader.getInstance(account).getPathToMessage(msg.messageOwner);
+        File file = resolveBestPhotoFile(account, msg);
         if (file == null || !file.exists()) {
-            String notReady = fa ? "ابتدا عکس را دانلود کنید تا متن آن خوانده شود." : "Download the photo first to read its text.";
+            String notReady = fa ? "ابتدا عکس را کامل باز و دانلود کنید تا متن آن خوانده شود." : "Open and download the full photo first.";
             SaragramAccessibility.announce(notReady);
             if (fragment != null) {
                 BulletinFactory.of(fragment).createErrorBulletin(notReady).show();
@@ -229,23 +256,35 @@ public final class SaragramA11yHelper {
 
         if (fragment != null) {
             BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                    fa ? "در حال بررسی و استخراج متن از تصویر..." : "Analyzing image text...").show();
+                    fa ? "در حال خواندن متن و بررسی تصویر..." : "Reading image text...").show();
         }
         SaragramAccessibility.announce(fa ? "در حال خواندن متن تصویر" : "Reading image text");
 
         new Thread(() -> {
+            Bitmap bmp = decodeScaledBitmap(file, 1600);
             String qrText = tryDecodeQrFromFile(file);
-            String ocrText = tryOnlineOcr(file);
+            String ocrText = bmp != null ? tryPanelOcr(bmp, fa) : null;
+            if (TextUtils.isEmpty(ocrText) && bmp != null) {
+                ocrText = tryOnDeviceVisionOcr(activity.getApplicationContext(), bmp);
+            }
+            String sceneDesc = null;
+            if (TextUtils.isEmpty(ocrText) && bmp != null) {
+                sceneDesc = tryOnDeviceSceneLabels(bmp, fa);
+            }
+            if (bmp != null) {
+                try { bmp.recycle(); } catch (Throwable ignore) {}
+            }
+
             StringBuilder out = new StringBuilder();
             if (!TextUtils.isEmpty(qrText)) {
                 out.append(fa ? "کد QR شناسایی‌شده:\n" : "Detected QR code:\n").append(qrText).append("\n\n");
             }
             if (!TextUtils.isEmpty(ocrText)) {
                 out.append(fa ? "متن داخل تصویر:\n" : "Image text:\n").append(ocrText);
-            }
-            if (out.length() == 0) {
-                String extra = describeMediaExtra(msg);
-                out.append(!TextUtils.isEmpty(extra) ? extra : (fa ? "متن خوانایی در تصویر تشخیص داده نشد." : "No readable text found in image."));
+            } else if (!TextUtils.isEmpty(sceneDesc)) {
+                out.append(fa ? "متنی در تصویر دیده نشد.\nمحتوای تشخیص‌داده‌شده در عکس:\n" : "No text found.\nDetected scene:\n").append(sceneDesc);
+            } else {
+                out.append(fa ? "متن خوانایی در این تصویر پیدا نشد." : "No readable text found in this photo.");
             }
             final String finalResult = out.toString().trim();
             AndroidUtilities.runOnUIThread(() -> {
@@ -268,20 +307,35 @@ public final class SaragramA11yHelper {
         }, "SaragramOcr").start();
     }
 
-    public static String tryDecodeQrFromFile(File file) {
-        if (file == null || !file.exists()) return null;
+    private static Bitmap decodeScaledBitmap(File file, int maxDim) {
         try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+            int sample = 1;
+            int maxSide = Math.max(bounds.outWidth, bounds.outHeight);
+            while (maxSide / sample > maxDim * 2) sample *= 2;
             BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inSampleSize = 1;
+            opts.inSampleSize = sample;
             Bitmap bmp = BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
             if (bmp == null) return null;
-            int maxDim = 1024;
             if (bmp.getWidth() > maxDim || bmp.getHeight() > maxDim) {
                 float sc = Math.min((float) maxDim / bmp.getWidth(), (float) maxDim / bmp.getHeight());
                 Bitmap scaled = Bitmap.createScaledBitmap(bmp, Math.max(1, (int) (bmp.getWidth() * sc)), Math.max(1, (int) (bmp.getHeight() * sc)), true);
                 bmp.recycle();
                 bmp = scaled;
             }
+            return bmp;
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
+    public static String tryDecodeQrFromFile(File file) {
+        if (file == null || !file.exists()) return null;
+        try {
+            Bitmap bmp = decodeScaledBitmap(file, 1024);
+            if (bmp == null) return null;
             int w = bmp.getWidth();
             int h = bmp.getHeight();
             int[] pixels = new int[w * h];
@@ -296,34 +350,25 @@ public final class SaragramA11yHelper {
         }
     }
 
-    private static String tryOnlineOcr(File file) {
+    private static String tryPanelOcr(Bitmap bmp, boolean fa) {
         HttpURLConnection conn = null;
         try {
-            Bitmap bmp = BitmapFactory.decodeFile(file.getAbsolutePath());
-            if (bmp == null) return null;
-            int maxDim = 1024;
-            if (bmp.getWidth() > maxDim || bmp.getHeight() > maxDim) {
-                float sc = Math.min((float) maxDim / bmp.getWidth(), (float) maxDim / bmp.getHeight());
-                Bitmap scaled = Bitmap.createScaledBitmap(bmp, Math.max(1, (int) (bmp.getWidth() * sc)), Math.max(1, (int) (bmp.getHeight() * sc)), true);
-                bmp.recycle();
-                bmp = scaled;
-            }
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            bmp.compress(Bitmap.CompressFormat.JPEG, 78, baos);
-            bmp.recycle();
-            String b64 = "data:image/jpeg;base64," + android.util.Base64.encodeToString(baos.toByteArray(), android.util.Base64.NO_WRAP);
+            bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
+            String b64 = android.util.Base64.encodeToString(baos.toByteArray(), android.util.Base64.NO_WRAP);
 
-            String body = "apikey=helloworld&language=" + (SaragramStrings.isPersian() ? "ara" : "eng")
-                    + "&isOverlayRequired=false&OCREngine=2&base64Image=" + URLEncoder.encode(b64, "UTF-8");
+            JSONObject payload = new JSONObject();
+            payload.put("image_b64", b64);
+            payload.put("lang", fa ? "fa" : "en");
 
-            conn = (HttpURLConnection) new URL("https://api.ocr.space/parse/image").openConnection();
+            conn = (HttpURLConnection) new URL(SaragramPanelClient.PANEL_BASE_URL + "/api/v1/ocr").openConnection();
             conn.setRequestMethod("POST");
             conn.setConnectTimeout(12000);
-            conn.setReadTimeout(18000);
+            conn.setReadTimeout(22000);
             conn.setDoOutput(true);
-            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             try (OutputStream os = conn.getOutputStream()) {
-                os.write(body.getBytes(StandardCharsets.UTF_8));
+                os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
             }
             if (conn.getResponseCode() != 200) return null;
             StringBuilder resp = new StringBuilder();
@@ -333,9 +378,8 @@ public final class SaragramA11yHelper {
                 while ((line = br.readLine()) != null) resp.append(line);
             }
             JSONObject obj = new JSONObject(resp.toString());
-            JSONArray parsed = obj.optJSONArray("ParsedResults");
-            if (parsed != null && parsed.length() > 0) {
-                String text = parsed.getJSONObject(0).optString("ParsedText", "").trim();
+            if (obj.optBoolean("ok", false)) {
+                String text = obj.optString("text", "").trim();
                 return text.isEmpty() ? null : text;
             }
         } catch (Throwable ignore) {
@@ -343,6 +387,86 @@ public final class SaragramA11yHelper {
             if (conn != null) conn.disconnect();
         }
         return null;
+    }
+
+    private static String tryOnDeviceVisionOcr(android.content.Context ctx, Bitmap bmp) {
+        TextRecognizer recognizer = null;
+        try {
+            recognizer = new TextRecognizer.Builder(ctx).build();
+            if (!recognizer.isOperational()) return null;
+            Frame frame = new Frame.Builder().setBitmap(bmp).build();
+            SparseArray<TextBlock> blocks = recognizer.detect(frame);
+            if (blocks == null || blocks.size() == 0) return null;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < blocks.size(); i++) {
+                TextBlock tb = blocks.valueAt(i);
+                if (tb != null && !TextUtils.isEmpty(tb.getValue())) {
+                    if (sb.length() > 0) sb.append('\n');
+                    sb.append(tb.getValue().trim());
+                }
+            }
+            String res = sb.toString().trim();
+            return res.isEmpty() ? null : res;
+        } catch (Throwable ignore) {
+            return null;
+        } finally {
+            if (recognizer != null) {
+                try { recognizer.release(); } catch (Throwable ignore) {}
+            }
+        }
+    }
+
+    private static String tryOnDeviceSceneLabels(Bitmap bmp, boolean fa) {
+        ImageLabeler labeler = null;
+        try {
+            labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS);
+            InputImage image = InputImage.fromBitmap(bmp, 0);
+            List<ImageLabel> labels = Tasks.await(labeler.process(image), 5, TimeUnit.SECONDS);
+            if (labels == null || labels.isEmpty()) return null;
+            StringBuilder sb = new StringBuilder();
+            int count = 0;
+            for (ImageLabel lbl : labels) {
+                if (lbl == null || lbl.getConfidence() < 0.62f) continue;
+                String name = fa ? translateLabelFa(lbl.getText()) : lbl.getText();
+                if (sb.length() > 0) sb.append(fa ? "، " : ", ");
+                sb.append(name);
+                if (++count >= 5) break;
+            }
+            return sb.length() > 0 ? sb.toString() : null;
+        } catch (Throwable ignore) {
+            return null;
+        } finally {
+            if (labeler != null) {
+                try { labeler.close(); } catch (Throwable ignore) {}
+            }
+        }
+    }
+
+    private static final Map<String, String> SCENE_FA = new HashMap<>();
+    static {
+        SCENE_FA.put("person", "شخص"); SCENE_FA.put("selfie", "سلفی"); SCENE_FA.put("smile", "لبخند");
+        SCENE_FA.put("face", "چهره"); SCENE_FA.put("hair", "مو"); SCENE_FA.put("hand", "دست");
+        SCENE_FA.put("cat", "گربه"); SCENE_FA.put("dog", "سگ"); SCENE_FA.put("bird", "پرنده");
+        SCENE_FA.put("animal", "حیوان"); SCENE_FA.put("pet", "حیوان خانگی"); SCENE_FA.put("car", "خودرو");
+        SCENE_FA.put("vehicle", "وسیله نقلیه"); SCENE_FA.put("road", "جاده"); SCENE_FA.put("sky", "آسمان");
+        SCENE_FA.put("cloud", "ابر"); SCENE_FA.put("nature", "طبیعت"); SCENE_FA.put("tree", "درخت");
+        SCENE_FA.put("plant", "گیاه"); SCENE_FA.put("flower", "گل"); SCENE_FA.put("mountain", "کوه");
+        SCENE_FA.put("water", "آب"); SCENE_FA.put("sea", "دریا"); SCENE_FA.put("sunset", "غروب");
+        SCENE_FA.put("food", "غذا"); SCENE_FA.put("drink", "نوشیدنی"); SCENE_FA.put("fruit", "میوه");
+        SCENE_FA.put("building", "ساختمان"); SCENE_FA.put("house", "خانه"); SCENE_FA.put("room", "اتاق");
+        SCENE_FA.put("furniture", "مبلمان"); SCENE_FA.put("table", "میز"); SCENE_FA.put("chair", "صندلی");
+        SCENE_FA.put("screen", "صفحه نمایش"); SCENE_FA.put("screenshot", "اسکرین‌شات"); SCENE_FA.put("computer", "رایانه");
+        SCENE_FA.put("phone", "گوشی موبایل"); SCENE_FA.put("text", "متن"); SCENE_FA.put("paper", "کاغذ");
+        SCENE_FA.put("book", "کتاب"); SCENE_FA.put("document", "سند"); SCENE_FA.put("clothing", "پوشاک");
+        SCENE_FA.put("shoe", "کفش"); SCENE_FA.put("glasses", "عینک"); SCENE_FA.put("hat", "کلاه");
+        SCENE_FA.put("art", "طرح هنری"); SCENE_FA.put("cartoon", "تصویر کارتونی"); SCENE_FA.put("poster", "پوستر");
+        SCENE_FA.put("night", "شب"); SCENE_FA.put("light", "نور"); SCENE_FA.put("sport", "ورزش");
+    }
+
+    private static String translateLabelFa(String en) {
+        if (TextUtils.isEmpty(en)) return "";
+        String mapped = SCENE_FA.get(en.toLowerCase(Locale.ROOT).trim());
+        return mapped != null ? mapped : en;
     }
 
     /**

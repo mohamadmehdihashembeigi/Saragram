@@ -86,10 +86,9 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_QUICK_NOTES, SaragramStrings.get("quick_notes_title")));
         items.add(UItem.asButton(ID_REMINDERS, SaragramStrings.get("reminders_title")));
         items.add(UItem.asButton(ID_SCHEDULED_CALLS, SaragramStrings.get("call_schedule_manager_title")));
-        items.add(UItem.asButton(ID_LOCAL_GIFS, SaragramStrings.get("local_gifs_title"), String.valueOf(SaragramLocalGifsManager.getAll().size())));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_categories")));
-        items.add(UItem.asButton(ID_HIGHLIGHT_KEYWORDS, SaragramStrings.get("v2_unread_digest"),
+        items.add(UItem.asButton(ID_HIGHLIGHT_KEYWORDS, SaragramStrings.get("highlight_keywords_title"),
                 SaragramConfig.getHighlightKeywords().isEmpty() ? SaragramStrings.get("proxy_custom_source_unset") : "✓"));
         items.add(UItem.asCheck(ID_FREE_STT, SaragramStrings.get("v2_free_stt")).setChecked(SaragramConfig.isFreeSttEnabled()));
         items.add(UItem.asCheck(ID_INLINE_CONVERTER, SaragramStrings.get("v2_inline_converter")).setChecked(SaragramConfig.isInlineConverterEnabled()));
@@ -140,7 +139,7 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
         box.addView(input, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
-        b.setTitle(SaragramStrings.get("v2_unread_digest"));
+        b.setTitle(SaragramStrings.get("highlight_keywords_title"));
         b.setView(box);
         b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
             SaragramConfig.setHighlightKeywords(input.getText() != null ? input.getText().toString().trim() : "");

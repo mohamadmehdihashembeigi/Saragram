@@ -184,8 +184,6 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isDisableFolderSwipe()));
         items.add(UItem.asCheck(ID_HIDE_ALL_CHATS_TAB, SaragramStrings.get("hide_all_chats_tab"))
                 .setChecked(SaragramConfig.isHideAllChatsTab()));
-        items.add(UItem.asCheck(ID_SHOW_DIRECT_PHONE, SaragramStrings.get("show_direct_phone_chat"))
-                .setChecked(SaragramConfig.isShowDirectChatByPhone()));
         items.add(UItem.asCheck(ID_SHOW_MARK_ALL_READ, SaragramStrings.get("show_mark_all_read"))
                 .setChecked(SaragramConfig.isShowMarkAllRead()));
 
@@ -213,20 +211,8 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isDisableHeavyBlur()));
         items.add(UItem.asCheck(ID_DISABLE_HAPTIC, SaragramStrings.get("disable_haptic_feedback"))
                 .setChecked(SaragramConfig.isDisableHapticFeedback()));
-        items.add(UItem.asCheck(ID_UNLIMITED_PHOTO_ZOOM, SaragramStrings.get("unlimited_photo_zoom"))
-                .setChecked(SaragramConfig.isUnlimitedPhotoZoom()));
         items.add(UItem.asCheck(ID_EXACT_FILE_SIZE, SaragramStrings.get("exact_file_size"))
                 .setChecked(SaragramConfig.isExactFileSize()));
-        items.add(UItem.asCheck(ID_EXACT_COUNTS, SaragramStrings.get("exact_counts"))
-                .setChecked(SaragramConfig.isExactCounts()));
-        items.add(UItem.asCheck(ID_SHOW_QR_GENERATOR, SaragramStrings.get("show_qr_generator"))
-                .setChecked(SaragramConfig.isShowQrGenerator()));
-        String dlDirLabel = SaragramConfig.getCustomDownloadDirLabel();
-        items.add(UItem.asButton(
-                ID_CUSTOM_DOWNLOAD_DIR,
-                SaragramStrings.get("custom_download_dir"),
-                (dlDirLabel == null || dlDirLabel.isEmpty()) ? SaragramStrings.get("custom_download_dir_default") : dlDirLabel
-        ));
         items.add(UItem.asCheck(ID_CONFIRM_EXIT_APP, SaragramStrings.get("confirm_exit_app"))
                 .setChecked(SaragramConfig.isConfirmExitApp()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_general_ui_info")));

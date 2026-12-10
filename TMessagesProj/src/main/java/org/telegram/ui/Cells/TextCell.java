@@ -546,6 +546,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         offsetFromImage = getOffsetFromImage(false);
         textView.setText(text);
         textView.setRightDrawable(null);
+        valueText = null;
         valueTextView.setVisibility(GONE);
         valueSpoilersTextView.setVisibility(GONE);
         valueImageView.setVisibility(GONE);
@@ -624,6 +625,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
             int availableWidth = (int) Math.max(1, AndroidUtilities.displaySize.x - (dp(offsetFromImage) + HintView2.measureCorrectly(text, textView.getTextPaint()) + dp(16)));
             valueTextView.setText(value == null ? "" : TextUtils.ellipsize(valueText = value, valueTextView.getPaint(), availableWidth, TextUtils.TruncateAt.END), animated);
         } else {
+            valueText = null;
             valueTextView.setText("", animated);
         }
         valueTextView.setVisibility(VISIBLE);
@@ -686,6 +688,8 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         offsetFromImage = getOffsetFromImage(false);
         textView.setText(text);
         textView.setRightDrawable(null);
+        valueText = null;
+        valueTextView.setVisibility(GONE);
         imageView.setVisibility(GONE);
         valueImageView.setVisibility(GONE);
         needDivider = divider;
@@ -704,6 +708,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         offsetFromImage = getOffsetFromImage(false);
         textView.setText(text);
         textView.setRightDrawable(null);
+        valueText = null;
         valueTextView.setVisibility(GONE);
         valueSpoilersTextView.setVisibility(GONE);
         valueImageView.setVisibility(GONE);
@@ -905,10 +910,13 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
         CharSequence text = textView.getText();
+        final boolean hasVisibleValue = valueTextView.getVisibility() == VISIBLE;
+        final CharSequence fullValueText = hasVisibleValue
+                ? (!TextUtils.isEmpty(this.valueText) ? this.valueText : valueTextView.getText())
+                : null;
         if (!TextUtils.isEmpty(text)) {
-            final CharSequence valueText = valueTextView.getText();
-            if (!TextUtils.isEmpty(valueText)) {
-                text = TextUtils.concat(text, ": ", valueText);
+            if (!TextUtils.isEmpty(fullValueText)) {
+                text = TextUtils.concat(text, ": ", fullValueText);
             }
         }
         if (checkBox != null) {
@@ -917,9 +925,9 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
             info.setChecked(checkBox.isChecked());
             StringBuilder sb = new StringBuilder();
             sb.append(textView.getText());
-            if (!TextUtils.isEmpty(valueTextView.getText())) {
+            if (!TextUtils.isEmpty(fullValueText)) {
                 sb.append('\n');
-                sb.append(valueTextView.getText());
+                sb.append(fullValueText);
             }
             info.setContentDescription(sb);
         } else {

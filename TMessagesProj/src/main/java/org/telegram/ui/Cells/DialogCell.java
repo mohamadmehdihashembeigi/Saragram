@@ -5768,7 +5768,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
             }
             int len = messageLayout == null ? -1 : messageLayout.getText().length();
-            if (len > 0) {
+            if (org.telegram.saragram.SaragramConfig.isA11yFullDialogPreviewEnabled()) {
+                String fullMsg = messageString.toString().trim();
+                if (fullMsg.length() > 600) {
+                    fullMsg = fullMsg.substring(0, 600) + "…";
+                }
+                sb.append(fullMsg);
+            } else if (len > 0) {
                 int index = messageString.length(), b;
                 if ((b = messageString.indexOf("\n", len)) < index && b >= 0)
                     index = b;

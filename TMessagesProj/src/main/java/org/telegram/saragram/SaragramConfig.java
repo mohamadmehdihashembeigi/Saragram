@@ -2646,8 +2646,11 @@ public final class SaragramConfig {
     public static int getA11yVolumeKeyMode() { return getInt("v2_a11y_vol_keys", 0); }
     public static void setA11yVolumeKeyMode(int v) { setInt("v2_a11y_vol_keys", Math.max(0, Math.min(2, v))); }
 
-    public static boolean isA11yRichContextSummary() { return getBool("v2_a11y_rich_context", true); }
+    public static boolean isA11yRichContextSummary() { return getBool("v2_a11y_rich_context", false); }
     public static void setA11yRichContextSummary(boolean v) { setBool("v2_a11y_rich_context", v); }
+
+    public static boolean isA11yFullDialogPreviewEnabled() { return getBool("v2_a11y_full_dialog_preview", false); }
+    public static void setA11yFullDialogPreviewEnabled(boolean v) { setBool("v2_a11y_full_dialog_preview", v); }
 
     public static boolean isA11yVoiceRecorderCues() { return getBool("v2_a11y_voice_cues", false); }
     public static void setA11yVoiceRecorderCues(boolean v) { setBool("v2_a11y_voice_cues", v); }

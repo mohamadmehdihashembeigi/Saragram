@@ -32,6 +32,7 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
     private static final int ID_VOICE_SEARCH = 112;
     private static final int ID_FOCUS_STABLE = 113;
     private static final int ID_QUICK_STATUS_BTN = 114;
+    private static final int ID_FULL_DIALOG_PREVIEW = 116;
     private static final int ID_QUICK_GUIDE = 115;
 
     private static final int ID_FIX_WRONG_TODAY = 1;
@@ -124,6 +125,8 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isA11yFocusStableMode()));
         items.add(UItem.asCheck(ID_QUICK_STATUS_BTN, SaragramStrings.get("a11y_quick_status_btn"))
                 .setChecked(SaragramConfig.isA11yQuickStatusButton()));
+        items.add(UItem.asCheck(ID_FULL_DIALOG_PREVIEW, SaragramStrings.get("a11y_full_dialog_preview"))
+                .setChecked(SaragramConfig.isA11yFullDialogPreviewEnabled()));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_accessibility")));
         items.add(UItem.asCheck(ID_FIX_WRONG_TODAY, SaragramStrings.get("fix_wrong_today"))
@@ -144,8 +147,6 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isCompactChatListReading()));
         items.add(UItem.asCheck(ID_EXACT_COUNTS, SaragramStrings.get("exact_counts"))
                 .setChecked(SaragramConfig.isExactCounts()));
-        items.add(UItem.asCheck(ID_SHOW_PROGRESS_PERCENT, SaragramStrings.get("show_progress_percent"))
-                .setChecked(SaragramConfig.isShowProgressPercent()));
         items.add(UItem.asCheck(ID_TALKBACK_NOISE_CLEANER, SaragramStrings.get("talkback_noise_cleaner"))
                 .setChecked(SaragramConfig.isTalkBackNoiseCleaner()));
         items.add(UItem.asCheck(ID_AUTO_READ_INCOMING, SaragramStrings.get("auto_read_incoming"))
@@ -237,6 +238,11 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
             case ID_QUICK_STATUS_BTN:
                 SaragramConfig.setA11yQuickStatusButton(!SaragramConfig.isA11yQuickStatusButton());
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_FULL_DIALOG_PREVIEW:
+                SaragramConfig.setA11yFullDialogPreviewEnabled(!SaragramConfig.isA11yFullDialogPreviewEnabled());
+                SaragramConfig.bumpAccessibilityVersion();
+                getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
                 break;
             case ID_FIX_WRONG_TODAY:
                 SaragramConfig.setFixWrongTodayEnabled(!SaragramConfig.isFixWrongTodayEnabled());

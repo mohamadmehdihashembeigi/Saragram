@@ -269,8 +269,8 @@ public final class SaragramUpdater {
         }
         if (!TextUtils.isEmpty(info.releaseNotes)) {
             String notes = info.releaseNotes;
-            if (notes.length() > 1200) {
-                notes = notes.substring(0, 1200) + "...";
+            if (notes.length() > 2400) {
+                notes = notes.substring(0, 2400);
             }
             msg.append(notes);
         } else {
@@ -279,7 +279,7 @@ public final class SaragramUpdater {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);
         builder.setTitle(SaragramStrings.format("update_available_title_fmt", info.tagName));
-        builder.setMessage(msg.toString());
+        builder.setView(SaragramChangelogHelper.buildStructuredListViewFromText(activity, msg.toString()));
         builder.setPositiveButton(SaragramStrings.get("update_download_install"), (d, w) -> startDownloadAndInstall(activity, info));
         builder.setNegativeButton(SaragramStrings.get("update_later"), null);
         if (!manual) {

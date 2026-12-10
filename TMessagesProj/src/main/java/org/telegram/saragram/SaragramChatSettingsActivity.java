@@ -183,10 +183,6 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isShowMenuRepeatMsg()));
         items.add(UItem.asCheck(ID_MENU_MSG_DETAILS, SaragramStrings.get("menu_msg_details"))
                 .setChecked(SaragramConfig.isShowMenuMsgDetails()));
-        items.add(UItem.asCheck(ID_SHOW_GOOGLE_TRANSLATE, SaragramStrings.get("show_google_translate"))
-                .setChecked(SaragramConfig.isShowGoogleTranslate()));
-        items.add(UItem.asCheck(ID_SHOW_SAVE_VOICE_DOWNLOADS, SaragramStrings.get("show_save_voice_downloads"))
-                .setChecked(SaragramConfig.isShowSaveVoiceDownloads()));
         items.add(UItem.asCheck(ID_SHOW_USER_MSGS_FILTER, SaragramStrings.get("show_user_msgs_filter"))
                 .setChecked(SaragramConfig.isShowUserMessagesFilter()));
         items.add(UItem.asCheck(ID_SHOW_MENTION_ALL, SaragramStrings.get("show_mention_all"))
@@ -202,8 +198,6 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_SHOW_OUTGOING_TRANSLATE, SaragramStrings.get("show_outgoing_translate"))
                 .setChecked(SaragramConfig.isShowOutgoingTranslate()));
         items.add(UItem.asButton(ID_OUTGOING_TRANSLATE_TARGET, SaragramStrings.get("outgoing_translate_target"), SaragramConfig.getOutgoingTranslateTarget().toUpperCase()));
-        items.add(UItem.asCheck(ID_ENABLE_INLINE_CALC, SaragramStrings.get("enable_inline_calc"))
-                .setChecked(SaragramConfig.isEnableInlineCalculator()));
         items.add(UItem.asCheck(ID_SHOW_TEXT_TOOLS, SaragramStrings.get("show_text_tools"))
                 .setChecked(SaragramConfig.isShowTextTools()));
         items.add(UItem.asCheck(ID_SHOW_BOOKMARKS, SaragramStrings.get("show_bookmarks_feature"))
@@ -229,18 +223,10 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isShowEditTimeAndJumpOriginal()));
         items.add(UItem.asCheck(ID_MESSAGE_REMINDER, SaragramStrings.get("message_reminder_enabled"))
                 .setChecked(SaragramConfig.isMessageReminderEnabled()));
-        if (SaragramConfig.isMessageReminderEnabled()) {
-            items.add(UItem.asButton(ID_OPEN_REMINDERS, SaragramStrings.get("reminders_title")));
-        }
         items.add(UItem.asCheck(ID_CALL_SCHEDULER, SaragramStrings.get("call_scheduler_enabled"))
                 .setChecked(SaragramConfig.isCallSchedulerEnabled()));
-        if (SaragramConfig.isCallSchedulerEnabled()) {
-            items.add(UItem.asButton(ID_OPEN_SCHEDULED_CALLS, SaragramStrings.get("call_schedule_manager_title")));
-        }
         items.add(UItem.asCheck(ID_JALALI_DATE_JUMP, SaragramStrings.get("jalali_date_jump"))
                 .setChecked(SaragramConfig.isJalaliDateJumpEnabled()));
-        items.add(UItem.asCheck(ID_ENTITY_EXTRACTOR, SaragramStrings.get("entity_extractor"))
-                .setChecked(SaragramConfig.isEntityExtractorEnabled()));
         items.add(UItem.asCheck(ID_CHAT_ANALYTICS, SaragramStrings.get("chat_analytics"))
                 .setChecked(SaragramConfig.isChatAnalyticsEnabled()));
         items.add(UItem.asCheck(ID_CHAT_EXPORTER, SaragramStrings.get("chat_exporter"))

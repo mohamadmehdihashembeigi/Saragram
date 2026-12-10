@@ -596,7 +596,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             if (!saragramSingleSwipe && (cell.drawSideButton == 1 || cell.drawSideButton == 2)) {
                 info.addChild(cell, SHARE);
             }
-            if (!saragramSingleSwipe && cell.replyNameLayout != null) {
+            if (cell.replyNameLayout != null) {
                 info.addChild(cell, REPLY);
             }
             if (!saragramSingleSwipe && cell.currentMessageObject != null && cell.currentMessageObject.richLayout != null) {
