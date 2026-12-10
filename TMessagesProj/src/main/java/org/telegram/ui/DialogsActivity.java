@@ -2072,7 +2072,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final float filterTabsVisibility = getFilterTabsVisibilityFactor(false);
             final float topPanelsVisibility = topPanelLayout != null ? topPanelLayout.getMetadata().getTotalVisibility() : 0f;
 
-            final float filterTabsHeight = dp(36 + 14) + (filterTabsView != null ? filterTabsView.getUnreadOnlyBannerHeight() : 0);
+            final float filterTabsHeight = org.telegram.saragram.SaragramConfig.isBottomFolderTabsEnabled() ? 0f : (dp(36 + 14) + (filterTabsView != null ? filterTabsView.getUnreadOnlyBannerHeight() : 0));
             t += (int) (filterTabsHeight * filterTabsVisibility);
             additionalPadding += (int) (filterTabsHeight * filterTabsVisibility);
 
@@ -5144,7 +5144,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     fragmentView.invalidate();
                 }
             });
-            contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 4, 0, 4, 0));
+            boolean saragramBottomTabs = org.telegram.saragram.SaragramConfig.isBottomFolderTabsEnabled();
+            contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, saragramBottomTabs ? Gravity.BOTTOM : Gravity.TOP, 4, 0, 4, saragramBottomTabs ? 8 : 0));
+            saragramApplyFolderTabsPosition();
         }
 
         if (fragmentSearchField != null) {
@@ -6592,10 +6594,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         float fadeViewT = totalOffset;
 
         if (filterTabsView != null) {
-            filterTabsView.setTranslationY(totalOffset - searchOffset);
-            filtersTabVisibility = filterTabsView.getAlpha();
-            filtersTabHeight = (dp(36 + 7) + filterTabsView.getUnreadOnlyBannerHeight()) * filtersTabVisibility;
-            totalOffset += filtersTabHeight;
+            saragramApplyFolderTabsPosition();
+            if (org.telegram.saragram.SaragramConfig.isBottomFolderTabsEnabled()) {
+                filterTabsView.setTranslationY(0f);
+                filtersTabVisibility = 0f;
+                filtersTabHeight = 0f;
+            } else {
+                filterTabsView.setTranslationY(totalOffset - searchOffset);
+                filtersTabVisibility = filterTabsView.getAlpha();
+                filtersTabHeight = (dp(36 + 7) + filterTabsView.getUnreadOnlyBannerHeight()) * filtersTabVisibility;
+                totalOffset += filtersTabHeight;
+            }
         }
 
         if (topPanelLayout != null) {
@@ -7155,6 +7164,36 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private String saragramAppliedWallpaperPath = null;
 
+    private void saragramApplyFolderTabsPosition() {
+        if (filterTabsView == null) return;
+        boolean bottomTabs = org.telegram.saragram.SaragramConfig.isBottomFolderTabsEnabled();
+        ViewGroup.LayoutParams rawLp = filterTabsView.getLayoutParams();
+        if (rawLp instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) rawLp;
+            int targetGravity = bottomTabs ? Gravity.BOTTOM : Gravity.TOP;
+            int targetBottomMargin = bottomTabs ? (navigationBarHeight + additionNavigationBarHeight + dp(6)) : 0;
+            if (lp.gravity != targetGravity || lp.bottomMargin != targetBottomMargin) {
+                lp.gravity = targetGravity;
+                lp.bottomMargin = targetBottomMargin;
+                filterTabsView.setLayoutParams(lp);
+            }
+        }
+        if (bottomTabs) {
+            if (filterTabsView.getBackground() == null) {
+                filterTabsView.setElevation(dp(4));
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setCornerRadius(dp(18));
+                bg.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider), 240));
+                bg.setStroke(dp(1), Theme.getColor(Theme.key_divider, resourceProvider));
+                filterTabsView.setBackground(bg);
+                filterTabsView.bringToFront();
+            }
+        } else if (filterTabsView.getBackground() != null) {
+            filterTabsView.setElevation(0f);
+            filterTabsView.setBackground(null);
+        }
+    }
+
     private void saragramApplyMainListWallpaper() {
         if (fragmentView == null) return;
         String path = org.telegram.saragram.SaragramConfig.getMainListWallpaperPath();
@@ -7215,6 +7254,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
         }
         saragramApplyMainListWallpaper();
+        saragramApplyFolderTabsPosition();
+        updateContextViewPosition();
+        if (viewPages != null) {
+            for (ViewPage page : viewPages) {
+                if (page != null && page.listView != null) {
+                    page.listView.requestLayout();
+                }
+            }
+        }
         updateFloatingButtonVisibility(false);
         listViewTick();
         if (dialogStoriesCell != null) {
@@ -7390,7 +7438,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             public int getTopOffset(int tag) {
                 return (
                     (actionBar != null ? actionBar.getMeasuredHeight() : 0) +
-                    (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE ? filterTabsView.getMeasuredHeight() : 0) +
+                    (!org.telegram.saragram.SaragramConfig.isBottomFolderTabsEnabled() && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE ? filterTabsView.getMeasuredHeight() : 0) +
                     (topPanelLayout != null ? topPanelLayout.getHeight() : 0) +
                     (dialogStoriesCell != null && dialogStoriesCellVisible ? (int) ((1f - dialogStoriesCell.getCollapsedProgress()) * dp(DialogStoriesCell.HEIGHT_IN_DP)) : 0) +
                     (dp(SEARCH_FIELD_HEIGHT))
@@ -14498,7 +14546,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else if (communityId != 0) {
             return navigationBarHeight + dp(12 + 48 + 12);
         } else {
-            return navigationBarHeight + additionNavigationBarHeight;
+            int extraTabs = (org.telegram.saragram.SaragramConfig.isBottomFolderTabsEnabled() && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) ? dp(52) : 0;
+            return navigationBarHeight + additionNavigationBarHeight + extraTabs;
         }
     }
 

@@ -987,6 +987,10 @@ public final class SaragramStrings {
         put("v2_scan_qr_photo_action", "اسکن کد QR از روی عکس", "Scan QR from photo");
         put("v2_setting_profiles", "پروفایل‌های آماده تنظیمات (تک‌کلیک)", "One-Tap Setting Profiles");
         put("v2_hide_bottom_nav", "شخصی‌سازی و خلوت کردن نوار پایین", "Compact bottom navigation bar");
+        put("last_seen_format_title", "نحوه نمایش آخرین بازدید مخاطبین", "Last seen display format");
+        put("last_seen_mode_default", "پیش‌فرض (ساعت و تاریخ)", "Default (Exact time)");
+        put("last_seen_mode_relative", "زمان نسبی (چند دقیقه پیش اینجا بوده)", "Relative time (e.g. 5 min ago)");
+        put("last_seen_mode_both", "هر دو همزمان (زمان نسبی + ساعت دقیق)", "Both (Relative + Exact time)");
     }
 
     private SaragramStrings() {

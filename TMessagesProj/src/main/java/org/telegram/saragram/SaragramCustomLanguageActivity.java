@@ -3,11 +3,14 @@ package org.telegram.saragram;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.NotificationCenter;
@@ -15,6 +18,7 @@ import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
@@ -244,20 +248,58 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         }
     }
 
+    private EditText createStyledInput(Context ctx, String hint) {
+        EditText et = new EditText(ctx);
+        et.setId(View.generateViewId());
+        et.setHint(hint);
+        et.setSingleLine(true);
+        et.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        et.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+        et.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
+        int hPad = AndroidUtilities.dp(12);
+        int vPad = AndroidUtilities.dp(10);
+        et.setPadding(hPad, vPad, hPad, vPad);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(AndroidUtilities.dp(8));
+        bg.setColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        bg.setStroke(AndroidUtilities.dp(1), Theme.getColor(Theme.key_divider));
+        et.setBackground(bg);
+        return et;
+    }
+
+    private TextView createFieldLabel(Context ctx, String text, int labelForId, int topMarginDp) {
+        TextView tv = new TextView(ctx);
+        tv.setText(text);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13.5f);
+        tv.setTypeface(AndroidUtilities.bold());
+        tv.setTextColor(Theme.getColor(Theme.key_dialogTextBlue2));
+        tv.setLabelFor(labelForId);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = AndroidUtilities.dp(topMarginDp);
+        lp.bottomMargin = AndroidUtilities.dp(6);
+        tv.setLayoutParams(lp);
+        return tv;
+    }
+
     private void showEditPresetDialog(SaragramCustomLanguageManager.PresetItem item) {
-        if (getParentActivity() == null) return;
-        EditText input = new EditText(getParentActivity());
+        Activity act = getParentActivity();
+        if (act == null) return;
+        EditText input = createStyledInput(act, item.sampleFa);
         Map<String, String> overrides = SaragramCustomLanguageManager.getKeyOverrides();
         input.setText(overrides.containsKey(item.key) ? overrides.get(item.key) : "");
-        input.setHint(item.sampleFa);
-        input.setSingleLine(true);
 
-        LinearLayout box = new LinearLayout(getParentActivity());
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
         int pad = AndroidUtilities.dp(20);
-        box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
+        box.setPadding(pad, AndroidUtilities.dp(10), pad, AndroidUtilities.dp(6));
+        boolean fa = SaragramStrings.isPersian();
+        box.addView(createFieldLabel(act,
+                fa ? ("متن جایگزین برای «" + item.sampleFa + "»:") : ("Replacement text for \"" + item.sampleFa + "\":"),
+                input.getId(), 0));
         box.addView(input, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        AlertDialog.Builder b = new AlertDialog.Builder(act);
         b.setTitle(item.labelFa);
         b.setView(box);
         b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
@@ -276,23 +318,27 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
     }
 
     private void showAddWordRuleDialog() {
-        if (getParentActivity() == null) return;
-        LinearLayout box = new LinearLayout(getParentActivity());
+        Activity act = getParentActivity();
+        if (act == null) return;
+        boolean fa = SaragramStrings.isPersian();
+        LinearLayout box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = AndroidUtilities.dp(20);
-        box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
+        box.setPadding(pad, AndroidUtilities.dp(10), pad, AndroidUtilities.dp(6));
 
-        EditText findInput = new EditText(getParentActivity());
-        findInput.setHint(SaragramStrings.get("custom_lang_find_hint"));
-        findInput.setSingleLine(true);
-        box.addView(findInput);
+        EditText findInput = createStyledInput(act, SaragramStrings.get("custom_lang_find_hint"));
+        box.addView(createFieldLabel(act,
+                fa ? "عبارت فعلی در برنامه (متنی که می‌خواهید تغییر کند):" : "Current phrase in app (to find):",
+                findInput.getId(), 0));
+        box.addView(findInput, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        EditText repInput = new EditText(getParentActivity());
-        repInput.setHint(SaragramStrings.get("custom_lang_replace_hint"));
-        repInput.setSingleLine(true);
-        box.addView(repInput);
+        EditText repInput = createStyledInput(act, SaragramStrings.get("custom_lang_replace_hint"));
+        box.addView(createFieldLabel(act,
+                fa ? "متن جایگزین دلخواه شما:" : "Your custom replacement text:",
+                repInput.getId(), 14));
+        box.addView(repInput, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        AlertDialog.Builder b = new AlertDialog.Builder(act);
         b.setTitle(SaragramStrings.get("custom_lang_add_word"));
         b.setView(box);
         b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {

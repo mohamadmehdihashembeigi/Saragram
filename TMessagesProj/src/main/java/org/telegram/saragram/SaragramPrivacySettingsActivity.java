@@ -350,7 +350,13 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 SaragramConfig.setUrlUnshortenerEnabled(!SaragramConfig.isUrlUnshortenerEnabled());
                 break;
             case ID_SHAKE_LOCK:
-                SaragramConfig.setShakeToLockEnabled(!SaragramConfig.isShakeToLockEnabled());
+                boolean enableShake = !SaragramConfig.isShakeToLockEnabled();
+                SaragramConfig.setShakeToLockEnabled(enableShake);
+                if (enableShake) {
+                    SaragramSecurityExtras.registerShakeDetector(getParentActivity());
+                } else {
+                    SaragramSecurityExtras.unregisterShakeDetector();
+                }
                 break;
             case ID_SHAKE_SENSITIVITY:
                 showShakeSensitivitySliderDialog();

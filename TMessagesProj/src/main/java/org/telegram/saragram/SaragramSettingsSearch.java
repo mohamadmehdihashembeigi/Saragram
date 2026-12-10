@@ -65,6 +65,7 @@ public final class SaragramSettingsSearch {
         addNav(list, id++, "cat_proxy", "sec_categories", "پروکسی اتصال هوشمند فیلترشکن mtproto proxy smart auto", f -> f.presentFragment(new SaragramProxySettingsActivity()));
         addNav(list, id++, "app_font", "cat_general", "فونت قلم وزیر ساحل استعداد شبنم فونت دلخواه font ttf", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
         addNav(list, id++, "jalali_mode", "cat_general", "تقویم شمسی تاریخ جلالی فارسی calendar jalali persian date", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
+        addNav(list, id++, "last_seen_format_title", "cat_general", "آخرین بازدید زمان نسبی دقیقه پیش ساعت بازدید last seen relative time", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
         addNav(list, id++, "custom_download_dir", "cat_general", "پوشه دانلود مسیر ذخیره فایل فولدر download folder directory", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
         addNav(list, id++, "voice_quality", "cat_chat", "کیفیت ویس صدا بیت ریت استودیو 96 128 192 256 opus bitrate voice quality", f -> f.presentFragment(new SaragramChatSettingsActivity()));
         addNav(list, id++, "voice_channel_mode", "cat_chat", "استریو مونو ضبط صدا دو کاناله stereo mono voice record", f -> f.presentFragment(new SaragramChatSettingsActivity()));

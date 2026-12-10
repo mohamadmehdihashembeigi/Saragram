@@ -48,6 +48,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     private static final int ID_JALALI_MODE = 10;
     private static final int ID_SHOW_TIME_SECONDS = 11;
     private static final int ID_SHOW_WEEKDAY_DATES = 12;
+    private static final int ID_LAST_SEEN_MODE = 13;
 
     private static final int ID_SHOW_NAME_HEADER = 20;
     private static final int ID_SHOW_UNREAD_HEADER = 201;
@@ -136,6 +137,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isShowTimeSeconds()));
         items.add(UItem.asCheck(ID_SHOW_WEEKDAY_DATES, SaragramStrings.get("show_weekday_dates"))
                 .setChecked(SaragramConfig.isShowWeekdayInDates()));
+        items.add(UItem.asButton(ID_LAST_SEEN_MODE, SaragramStrings.get("last_seen_format_title"), getLastSeenModeLabel()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_calendar_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_header_chatlist")));
@@ -319,6 +321,9 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 SaragramConfig.setShowWeekdayInDates(!SaragramConfig.isShowWeekdayInDates());
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
+            case ID_LAST_SEEN_MODE:
+                showLastSeenModeDialog();
+                return;
             case ID_SHOW_NAME_HEADER:
                 SaragramConfig.setShowNameInHeader(!SaragramConfig.isShowNameInHeader());
                 getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
@@ -585,6 +590,29 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 }
             }
         }
+    }
+
+    private String getLastSeenModeLabel() {
+        int m = SaragramConfig.getLastSeenFormatMode();
+        if (m == SaragramLastSeenHelper.MODE_RELATIVE) return SaragramStrings.get("last_seen_mode_relative");
+        if (m == SaragramLastSeenHelper.MODE_BOTH) return SaragramStrings.get("last_seen_mode_both");
+        return SaragramStrings.get("last_seen_mode_default");
+    }
+
+    private void showLastSeenModeDialog() {
+        if (getParentActivity() == null) return;
+        CharSequence[] opts = {
+                SaragramStrings.get("last_seen_mode_default"),
+                SaragramStrings.get("last_seen_mode_relative"),
+                SaragramStrings.get("last_seen_mode_both")
+        };
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle(SaragramStrings.get("last_seen_format_title"))
+                .setItems(opts, (d, w) -> {
+                    SaragramConfig.setLastSeenFormatMode(w);
+                    getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                    listView.adapter.update(true);
+                }).show();
     }
 
     private String getOrientationLockLabel() {

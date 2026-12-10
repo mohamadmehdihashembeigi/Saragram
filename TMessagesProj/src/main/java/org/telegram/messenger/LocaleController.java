@@ -3060,7 +3060,7 @@ public class LocaleController {
                 } else if (user.status.expires == -102 || user.status.expires == -1002) {
                     return getString("WithinAMonth", R.string.WithinAMonth);
                 } else {
-                    return formatDateOnline(user.status.expires, madeShorter);
+                    return org.telegram.saragram.SaragramLastSeenHelper.format(currentAccount, user.status.expires, formatDateOnline(user.status.expires, madeShorter));
                 }
             }
         }

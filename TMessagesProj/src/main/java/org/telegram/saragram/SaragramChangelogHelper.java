@@ -8,7 +8,6 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -81,12 +80,15 @@ public final class SaragramChangelogHelper {
         b.setTitle(SaragramStrings.format("whats_new_title_fmt", current));
         b.setView(content);
         b.setPositiveButton(SaragramStrings.get("whats_new_confirm"), (d, w) -> markCurrentVersionSeen());
-        AlertDialog dialog = b.create();
-        if (requireConfirm) {
-            dialog.setCancelable(false);
-            dialog.setCanceledOnTouchOutside(false);
+        try {
+            AlertDialog dialog = b.create();
+            if (requireConfirm) {
+                dialog.setCancelable(false);
+                dialog.setCanceledOnTouchOutside(false);
+            }
+            dialog.show();
+        } catch (Throwable ignore) {
         }
-        dialog.show();
     }
 
     /**
@@ -144,6 +146,7 @@ public final class SaragramChangelogHelper {
             list.add(new Entry(false, "خواندن واقعی متن عکس (OCR) و تشخیص محتوای تصویر", "استخراج متن فارسی و انگلیسی از عکس‌ها و تشخیص خودکار محتوای تصاویر بدون متن (قابل فعال‌سازی در بخش دسترس‌پذیری)."));
             list.add(new Entry(false, "خواندن کامل آخرین پیام در لیست گفتگوها", "گزینه اختیاری در دسترس‌پذیری تا صفحه‌خوان متن کامل آخرین پیام هر گفتگو را بدون برش وسط کلمه بخواند."));
             list.add(new Entry(false, "ظاهر و پروفایل واقعی در صندوق چت‌های مخفی", "نمایش عکس پروفایل، وضعیت آنلاین، آخرین پیام و تعداد خوانده‌نشده‌ها دقیقاً مشابه لیست اصلی گفتگوها."));
+            list.add(new Entry(false, "نمایش زمان نسبی آخرین بازدید مخاطبین", "انتخاب بین ساعت دقیق، زمان نسبی (مثلاً «۵ دقیقه پیش اینجا بوده») یا نمایش هر دو همزمان در تنظیمات عمومی."));
 
             list.add(new Entry(true, "رفع اشکال‌ها و بهبودها", null));
             list.add(new Entry(false, "ذخیره فایل‌ها در پوشه اختصاصی Saragram", "از این پس تمام فایل‌ها، عکس‌ها، ویدیوها و موزیک‌های ذخیره‌شده به جای پوشه تلگرام در Downloads/Saragram ذخیره می‌شوند."));
@@ -151,6 +154,7 @@ public final class SaragramChangelogHelper {
             list.add(new Entry(false, "بهبود پیمایش یک‌سوایپی و نود ریپلای", "در حالت یک‌سوایپی پیام‌های طولانی، ریپلای دیگر پنهان نمی‌شود و ادغام متن ریپلای به صورت پیش‌فرض خاموش است."));
             list.add(new Entry(false, "حذف کامل گزینه‌های تکراری تنظیمات", "تمام ۹ دسته‌بندی تنظیمات ساراگرام پاکسازی شدند تا هر گزینه فقط در جای اصلی خودش باشد."));
             list.add(new Entry(false, "صفحه تغییرات موردی و خوانا", "هر ویژگی و رفع باگ در یک ردیف جداگانه قابل سوایپ و اسکرول قرار گرفته است."));
+            list.add(new Entry(false, "اصلاح نوار پوشه‌های پایین صفحه، قفل با تکان گوشی و کاستوم لنگوج", "انتقال واقعی نوار پوشه‌ها به پایین صفحه، باز شدن صفحه قفل تمام‌صفحه هنگام تکان دادن گوشی (بدون خروج از برنامه) و افزودن عنوان واضح بالای کادرهای ویرایش کاستوم لنگوج."));
 
             list.add(new Entry(true, "امکانات کلیدی سری ۲.۰", null));
             list.add(new Entry(false, "ارتقا به هسته تلگرام رسمی ۱۳.۴.۶", "پشتیبانی کامل از آخرین قابلیت‌های امنیتی و ارتباطی."));
@@ -177,9 +181,6 @@ public final class SaragramChangelogHelper {
     }
 
     private static View buildStructuredListView(Context context, List<Entry> entries) {
-        ScrollView scroll = new ScrollView(context);
-        scroll.setFillViewport(true);
-
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.VERTICAL);
         int hPad = AndroidUtilities.dp(18);
@@ -248,9 +249,7 @@ public final class SaragramChangelogHelper {
             }
         }
 
-        scroll.addView(container, new ScrollView.LayoutParams(
-                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
-        return scroll;
+        return container;
     }
 
     public static void markCurrentVersionSeen() {

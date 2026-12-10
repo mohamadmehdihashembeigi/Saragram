@@ -2795,4 +2795,8 @@ public final class SaragramConfig {
 
     public static boolean isHideBottomNavLabels() { return getBool("v2_hide_bottom_nav", false); }
     public static void setHideBottomNavLabels(boolean v) { setBool("v2_hide_bottom_nav", v); }
+
+    // Last-seen display format: 0 = default, 1 = relative ("5 min ago"), 2 = both
+    public static int getLastSeenFormatMode() { return getInt("v2_last_seen_mode", 0); }
+    public static void setLastSeenFormatMode(int v) { setInt("v2_last_seen_mode", Math.max(0, Math.min(2, v))); }
 }

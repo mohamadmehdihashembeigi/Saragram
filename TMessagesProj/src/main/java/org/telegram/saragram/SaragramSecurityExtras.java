@@ -1,13 +1,25 @@
 package org.telegram.saragram;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.net.Uri;
+import android.text.InputType;
 import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessageObject;
@@ -15,6 +27,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.LaunchActivity;
 
@@ -42,6 +55,7 @@ public final class SaragramSecurityExtras {
     private static SensorManager sensorManager;
     private static SensorEventListener shakeListener;
     private static long lastShakeTimeMs = 0L;
+    private static Dialog activePanicLockDialog;
 
     private SaragramSecurityExtras() {
     }
@@ -186,6 +200,7 @@ public final class SaragramSecurityExtras {
 
     private static void triggerPanicLock(Activity activity) {
         AndroidUtilities.runOnUIThread(() -> {
+            if (activity == null || activity.isFinishing()) return;
             try {
                 if (SharedConfig.passcodeHash != null && !SharedConfig.passcodeHash.isEmpty()) {
                     SharedConfig.appLocked = true;
@@ -195,11 +210,127 @@ public final class SaragramSecurityExtras {
                         return;
                     }
                 }
-                // Fallback when no Telegram passcode is set: lock chat sessions & move app to background immediately
+                // Lock chat sessions and display a real full-screen in-app lock overlay instead of closing the app
                 SaragramChatLockManager.lockAllSessions();
-                activity.moveTaskToBack(true);
+                showFullScreenLockOverlay(activity);
             } catch (Throwable ignore) {
             }
         });
+    }
+
+    private static void showFullScreenLockOverlay(Activity activity) {
+        if (activePanicLockDialog != null && activePanicLockDialog.isShowing()) {
+            return;
+        }
+        boolean fa = SaragramStrings.isPersian();
+        boolean hasPin = SaragramChatLockManager.hasPin();
+
+        Dialog lockDialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        lockDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        lockDialog.setCancelable(false);
+        lockDialog.setCanceledOnTouchOutside(false);
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER);
+        root.setBackgroundColor(Theme.isCurrentThemeDark() ? Color.parseColor("#0E1117") : Color.parseColor("#18222D"));
+        int pad = AndroidUtilities.dp(28);
+        root.setPadding(pad, pad, pad, pad);
+
+        TextView title = new TextView(activity);
+        title.setText(fa ? "ساراگرام قفل شد" : "Saragram Locked");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+        title.setTypeface(AndroidUtilities.bold());
+        title.setTextColor(Color.WHITE);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextView subtitle = new TextView(activity);
+        subtitle.setText(hasPin
+                ? (fa ? "برای ادامه رمز قفل ساراگرام را وارد کنید." : "Enter your Saragram PIN to unlock.")
+                : (fa ? "برنامه در حالت قفل سریع قرار گرفت. برای قفل با رمز، رمز عبور تلگرام یا رمز چت ساراگرام تنظیم کنید."
+                        : "Quick lock active. Set a Telegram Passcode or Saragram PIN for PIN protection."));
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        subtitle.setTextColor(Color.parseColor("#B8C4D0"));
+        subtitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = AndroidUtilities.dp(10);
+        subLp.bottomMargin = AndroidUtilities.dp(24);
+        root.addView(subtitle, subLp);
+
+        final EditText pinInput;
+        final TextView errorView;
+        if (hasPin) {
+            pinInput = new EditText(activity);
+            pinInput.setSingleLine(true);
+            pinInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+            pinInput.setHint(fa ? "رمز قفل را وارد کنید" : "Enter PIN");
+            pinInput.setTextColor(Color.WHITE);
+            pinInput.setHintTextColor(Color.parseColor("#8899AA"));
+            pinInput.setGravity(Gravity.CENTER);
+            pinInput.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            int ip = AndroidUtilities.dp(14);
+            pinInput.setPadding(ip, ip, ip, ip);
+            GradientDrawable inputBg = new GradientDrawable();
+            inputBg.setCornerRadius(AndroidUtilities.dp(10));
+            inputBg.setColor(Color.parseColor("#22303F"));
+            inputBg.setStroke(AndroidUtilities.dp(1), Color.parseColor("#3B5166"));
+            pinInput.setBackground(inputBg);
+            LinearLayout.LayoutParams inLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            inLp.bottomMargin = AndroidUtilities.dp(10);
+            root.addView(pinInput, inLp);
+
+            errorView = new TextView(activity);
+            errorView.setTextColor(Color.parseColor("#FF6B6B"));
+            errorView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+            errorView.setGravity(Gravity.CENTER);
+            errorView.setVisibility(View.GONE);
+            LinearLayout.LayoutParams errLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            errLp.bottomMargin = AndroidUtilities.dp(12);
+            root.addView(errorView, errLp);
+        } else {
+            pinInput = null;
+            errorView = null;
+        }
+
+        Button unlockBtn = new Button(activity);
+        unlockBtn.setText(fa ? "باز کردن قفل" : "Unlock");
+        unlockBtn.setTextColor(Color.WHITE);
+        unlockBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        unlockBtn.setAllCaps(false);
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setCornerRadius(AndroidUtilities.dp(10));
+        btnBg.setColor(Color.parseColor("#2B86D9"));
+        unlockBtn.setBackground(btnBg);
+        unlockBtn.setPadding(AndroidUtilities.dp(24), AndroidUtilities.dp(12), AndroidUtilities.dp(24), AndroidUtilities.dp(12));
+        unlockBtn.setOnClickListener(v -> {
+            if (hasPin && pinInput != null) {
+                String entered = pinInput.getText() != null ? pinInput.getText().toString().trim() : "";
+                if (!SaragramChatLockManager.verifyPin(entered)) {
+                    if (errorView != null) {
+                        errorView.setText(fa ? "رمز واردشده نادرست است." : "Incorrect PIN.");
+                        errorView.setVisibility(View.VISIBLE);
+                    }
+                    SaragramAccessibility.announce(fa ? "رمز واردشده نادرست است" : "Incorrect PIN");
+                    pinInput.setText("");
+                    return;
+                }
+            }
+            lockDialog.dismiss();
+            activePanicLockDialog = null;
+            SaragramAccessibility.announce(fa ? "قفل ساراگرام باز شد" : "Saragram unlocked");
+        });
+        root.addView(unlockBtn, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        lockDialog.setContentView(root);
+        lockDialog.setOnDismissListener(d -> activePanicLockDialog = null);
+        activePanicLockDialog = lockDialog;
+        lockDialog.show();
+        SaragramAccessibility.announce(fa ? "ساراگرام قفل شد" : "Saragram locked");
     }
 }
