@@ -58,6 +58,11 @@ public final class SaragramPrivacyUltraTools {
     private SaragramPrivacyUltraTools() {
     }
 
+    private static SharedPreferences getPrefs() {
+        Context ctx = ApplicationLoader.applicationContext;
+        return ctx == null ? null : ctx.getSharedPreferences("saragram_privacy_ultra", Context.MODE_PRIVATE);
+    }
+
     // -------------------------------------------------------------------------
     // #21 Decoy / Fake PIN
     // -------------------------------------------------------------------------
