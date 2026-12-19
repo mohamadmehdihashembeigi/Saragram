@@ -1,7 +1,11 @@
 package org.telegram.saragram;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
@@ -13,6 +17,7 @@ import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
+import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -20,11 +25,14 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -175,29 +183,55 @@ public final class SaragramUpdater {
         }
     }
 
-    private static JSONObject selectBestApkAsset(JSONArray assets) {
+    private static List<String> getPreferredAbiOrder() {
+        List<String> order = new ArrayList<>();
+        try {
+            Context ctx = ApplicationLoader.applicationContext;
+            if (ctx != null && ctx.getApplicationInfo() != null && ctx.getApplicationInfo().nativeLibraryDir != null) {
+                String libDir = ctx.getApplicationInfo().nativeLibraryDir.toLowerCase(Locale.US);
+                if (libDir.contains("arm64")) {
+                    order.add("arm64-v8a");
+                } else if (libDir.contains("arm")) {
+                    order.add("armeabi-v7a");
+                } else if (libDir.contains("x86_64")) {
+                    order.add("x86_64");
+                } else if (libDir.contains("x86")) {
+                    order.add("x86");
+                }
+            }
+        } catch (Throwable ignore) {
+        }
         String[] supportedAbis = Build.SUPPORTED_ABIS;
         if (supportedAbis != null) {
             for (String rawAbi : supportedAbis) {
-                if (TextUtils.isEmpty(rawAbi)) {
+                if (!TextUtils.isEmpty(rawAbi)) {
+                    String lower = rawAbi.toLowerCase(Locale.US);
+                    if (!order.contains(lower)) {
+                        order.add(lower);
+                    }
+                }
+            }
+        }
+        return order;
+    }
+
+    private static JSONObject selectBestApkAsset(JSONArray assets) {
+        List<String> preferredAbis = getPreferredAbiOrder();
+        for (String abi : preferredAbis) {
+            String dashSuffix = "-" + abi + ".apk";
+            String underSuffix = "_" + abi + ".apk";
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject asset = assets.optJSONObject(i);
+                if (asset == null) {
                     continue;
                 }
-                String abi = rawAbi.toLowerCase(Locale.US);
-                String dashSuffix = "-" + abi + ".apk";
-                String underSuffix = "_" + abi + ".apk";
-                for (int i = 0; i < assets.length(); i++) {
-                    JSONObject asset = assets.optJSONObject(i);
-                    if (asset == null) {
-                        continue;
-                    }
-                    String name = asset.optString("name", "").toLowerCase(Locale.US);
-                    String url = asset.optString("browser_download_url", "");
-                    if (!name.endsWith(".apk") || !isTrustedDownloadUrl(url)) {
-                        continue;
-                    }
-                    if (name.endsWith(dashSuffix) || name.endsWith(underSuffix)) {
-                        return asset;
-                    }
+                String name = asset.optString("name", "").toLowerCase(Locale.US);
+                String url = asset.optString("browser_download_url", "");
+                if (!name.endsWith(".apk") || !isTrustedDownloadUrl(url)) {
+                    continue;
+                }
+                if (name.endsWith(dashSuffix) || name.endsWith(underSuffix)) {
+                    return asset;
                 }
             }
         }
@@ -362,11 +396,19 @@ public final class SaragramUpdater {
         Utilities.globalQueue.postRunnable(() -> {
             File targetFile = null;
             boolean success = false;
+            String failReason = null;
             try {
-                // Uses <files-dir>/cache/ which is explicitly exposed in res/xml/provider_paths.xml.
-                File updatesDir = new File(new File(activity.getFilesDir(), "cache"), "saragram_updates");
+                // Prefer Telegram's own cache directory (exposed in provider_paths.xml & trusted by OEM PackageInstallers),
+                // falling back to <files-dir>/cache/saragram_updates.
+                File baseCache = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE);
+                File updatesDir = (baseCache != null && baseCache.exists())
+                        ? new File(baseCache, "saragram_updates")
+                        : new File(new File(activity.getFilesDir(), "cache"), "saragram_updates");
                 if (!updatesDir.exists() && !updatesDir.mkdirs()) {
-                    throw new IllegalStateException("Cannot create updates directory");
+                    updatesDir = new File(new File(activity.getFilesDir(), "cache"), "saragram_updates");
+                    if (!updatesDir.exists() && !updatesDir.mkdirs()) {
+                        throw new IllegalStateException("Cannot create updates directory");
+                    }
                 }
                 cleanupOldApks(updatesDir);
 
@@ -377,68 +419,118 @@ public final class SaragramUpdater {
                 File tempFile = new File(updatesDir, safeName + ".part");
                 targetFile = new File(updatesDir, safeName);
 
-                HttpURLConnection conn = openSafeConnection(info.apkDownloadUrl, "application/octet-stream");
-                try {
-                    int code = conn.getResponseCode();
-                    if (code < 200 || code >= 300) {
-                        throw new IllegalStateException("APK download HTTP " + code);
-                    }
-                    long totalBytes = conn.getContentLengthLong();
-                    if (totalBytes <= 0) {
-                        totalBytes = info.apkSizeBytes;
-                    }
-                    long downloaded = 0L;
-                    long lastUiUpdate = 0L;
-                    byte[] buffer = new byte[16384];
-                    try (InputStream in = new BufferedInputStream(conn.getInputStream());
-                         FileOutputStream out = new FileOutputStream(tempFile)) {
-                        int read;
-                        while ((read = in.read(buffer)) != -1) {
-                            if (cancelled.get()) {
-                                break;
+                long expectedTotal = info.apkSizeBytes > 0 ? info.apkSizeBytes : -1L;
+                long downloaded = 0L;
+                long lastUiUpdate = 0L;
+                byte[] buffer = new byte[32768];
+                final int maxAttempts = 4;
+
+                for (int attempt = 1; attempt <= maxAttempts && !cancelled.get(); attempt++) {
+                    HttpURLConnection conn = null;
+                    try {
+                        long resumeOffset = (tempFile.exists() && tempFile.length() > 0 && downloaded > 0) ? tempFile.length() : 0L;
+                        conn = openSafeConnection(info.apkDownloadUrl, "application/octet-stream", resumeOffset);
+                        int code = conn.getResponseCode();
+                        boolean append = (resumeOffset > 0 && code == HttpURLConnection.HTTP_PARTIAL);
+                        if (!append) {
+                            if (code < 200 || code >= 300) {
+                                throw new IllegalStateException("APK download HTTP " + code);
                             }
-                            out.write(buffer, 0, read);
-                            downloaded += read;
-                            long now = System.currentTimeMillis();
-                            if (now - lastUiUpdate >= 350) {
-                                lastUiUpdate = now;
-                                final long dl = downloaded;
-                                final long tot = totalBytes;
-                                AndroidUtilities.runOnUIThread(() -> {
-                                    if (!activity.isFinishing() && progressDialog.isShowing()) {
-                                        if (tot > 0) {
-                                            int pct = (int) Math.min(100, (dl * 100L) / tot);
-                                            progressDialog.setMessage(SaragramStrings.format(
-                                                    "update_downloading_progress_fmt",
-                                                    pct,
-                                                    AndroidUtilities.formatFileSize(dl),
-                                                    AndroidUtilities.formatFileSize(tot)
-                                            ));
-                                        } else {
-                                            progressDialog.setMessage(SaragramStrings.format(
-                                                    "update_downloading_unknown_fmt",
-                                                    AndroidUtilities.formatFileSize(dl)
-                                            ));
+                            downloaded = 0L;
+                            long cl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                                    ? conn.getContentLengthLong()
+                                    : conn.getContentLength();
+                            if (cl > 0) {
+                                expectedTotal = cl;
+                            }
+                        } else {
+                            downloaded = resumeOffset;
+                        }
+
+                        try (InputStream in = new BufferedInputStream(conn.getInputStream());
+                             FileOutputStream out = new FileOutputStream(tempFile, append)) {
+                            int read;
+                            while ((read = in.read(buffer)) != -1) {
+                                if (cancelled.get()) {
+                                    break;
+                                }
+                                out.write(buffer, 0, read);
+                                downloaded += read;
+                                long now = System.currentTimeMillis();
+                                if (now - lastUiUpdate >= 350) {
+                                    lastUiUpdate = now;
+                                    final long dl = downloaded;
+                                    final long tot = expectedTotal;
+                                    AndroidUtilities.runOnUIThread(() -> {
+                                        if (!activity.isFinishing() && progressDialog.isShowing()) {
+                                            if (tot > 0) {
+                                                int pct = (int) Math.min(100, (dl * 100L) / tot);
+                                                progressDialog.setMessage(SaragramStrings.format(
+                                                        "update_downloading_progress_fmt",
+                                                        pct,
+                                                        AndroidUtilities.formatFileSize(dl),
+                                                        AndroidUtilities.formatFileSize(tot)
+                                                ));
+                                            } else {
+                                                progressDialog.setMessage(SaragramStrings.format(
+                                                        "update_downloading_unknown_fmt",
+                                                        AndroidUtilities.formatFileSize(dl)
+                                                ));
+                                            }
                                         }
-                                    }
-                                });
+                                    });
+                                }
                             }
+                            out.flush();
                         }
-                        out.flush();
+
+                        if (cancelled.get()) {
+                            break;
+                        }
+                        if (expectedTotal > 0 && downloaded < expectedTotal) {
+                            // Mid-stream TCP drop: retry via HTTP Range resume!
+                            if (attempt < maxAttempts) {
+                                continue;
+                            }
+                            throw new IllegalStateException("Incomplete APK download: " + downloaded + " / " + expectedTotal);
+                        }
+                        break;
+                    } catch (Exception attemptErr) {
+                        if (attempt >= maxAttempts || cancelled.get()) {
+                            throw attemptErr;
+                        }
+                        try {
+                            Thread.sleep(900L);
+                        } catch (InterruptedException ignore) {
+                        }
+                    } finally {
+                        if (conn != null) {
+                            conn.disconnect();
+                        }
                     }
-                    if (!cancelled.get()) {
-                        if (targetFile.exists()) {
-                            targetFile.delete();
-                        }
-                        if (!tempFile.renameTo(targetFile)) {
-                            throw new IllegalStateException("Failed to rename downloaded APK");
-                        }
-                        success = true;
-                    } else {
+                }
+
+                if (!cancelled.get()) {
+                    if (expectedTotal > 0 && tempFile.length() != expectedTotal) {
                         tempFile.delete();
+                        throw new IllegalStateException("APK size mismatch: " + tempFile.length() + " vs " + expectedTotal);
                     }
-                } finally {
-                    conn.disconnect();
+                    if (!isValidApkFile(activity.getApplicationContext(), tempFile)) {
+                        tempFile.delete();
+                        failReason = SaragramStrings.isPersian()
+                                ? "فایل دانلودشده ناقص یا آسیب‌دیده بود (احتمالاً به دلیل قطع شدن اینترنت). لطفاً دوباره امتحان کنید یا فایل را از کانال دانلود کنید."
+                                : "Downloaded APK was incomplete or corrupted. Please retry or download from the browser.";
+                        throw new IllegalStateException("Invalid downloaded APK package");
+                    }
+                    if (targetFile.exists()) {
+                        targetFile.delete();
+                    }
+                    if (!tempFile.renameTo(targetFile)) {
+                        throw new IllegalStateException("Failed to rename downloaded APK");
+                    }
+                    success = true;
+                } else {
+                    tempFile.delete();
                 }
             } catch (Exception e) {
                 FileLog.e("SaragramUpdater download failed", e);
@@ -448,13 +540,15 @@ public final class SaragramUpdater {
 
             final boolean finalSuccess = success;
             final File finalApk = targetFile;
+            final String finalReason = failReason;
             AndroidUtilities.runOnUIThread(() -> {
                 dismissSafely(progressDialog);
                 if (activity.isFinishing() || cancelled.get()) {
                     return;
                 }
                 if (!finalSuccess || finalApk == null || !finalApk.exists()) {
-                    showSimpleDialog(activity, SaragramStrings.get("settings_title"), SaragramStrings.get("update_download_failed"));
+                    showSimpleDialog(activity, SaragramStrings.get("settings_title"),
+                            !TextUtils.isEmpty(finalReason) ? finalReason : SaragramStrings.get("update_download_failed"));
                     return;
                 }
                 launchApkInstaller(activity, finalApk);
@@ -462,25 +556,72 @@ public final class SaragramUpdater {
         });
     }
 
+    private static boolean isValidApkFile(Context context, File file) {
+        if (file == null || !file.exists() || file.length() < 1024 * 1024) {
+            return false;
+        }
+        try (FileInputStream fis = new FileInputStream(file)) {
+            byte[] magic = new byte[4];
+            if (fis.read(magic) != 4 || magic[0] != 0x50 || magic[1] != 0x4B || magic[2] != 0x03 || magic[3] != 0x04) {
+                return false;
+            }
+        } catch (Throwable ignore) {
+            return false;
+        }
+        try {
+            if (context != null) {
+                PackageManager pm = context.getPackageManager();
+                if (pm != null) {
+                    PackageInfo pi = pm.getPackageArchiveInfo(file.getAbsolutePath(), 0);
+                    if (pi == null || TextUtils.isEmpty(pi.packageName)) {
+                        return false;
+                    }
+                    String expectedPkg = ApplicationLoader.getApplicationId();
+                    if (!TextUtils.isEmpty(expectedPkg) && !expectedPkg.equals(pi.packageName)) {
+                        return false;
+                    }
+                }
+            }
+        } catch (Throwable ignore) {
+            return false;
+        }
+        return true;
+    }
+
     private static void launchApkInstaller(Activity activity, File apkFile) {
         try {
+            // Match Telegram's official openApkInstall flow: NO FLAG_ACTIVITY_NEW_TASK,
+            // explicit ClipData grant + startActivityForResult(intent, 500) so MIUI/HyperOS/OneUI/Android 14+
+            // PackageInstaller reliably verifies originating caller UID.
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Uri uri;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 uri = FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", apkFile);
+                intent.setClipData(ClipData.newRawUri(null, uri));
             } else {
                 uri = Uri.fromFile(apkFile);
             }
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
-            activity.startActivity(intent);
+            activity.startActivityForResult(intent, 500);
         } catch (Exception e) {
             FileLog.e("SaragramUpdater install launch failed", e);
-            showSimpleDialog(activity, SaragramStrings.get("settings_title"), SaragramStrings.get("update_install_error"));
+            boolean savedFallback = SaragramMediaSaver.saveFileToSaragramDownloads(
+                    activity.getApplicationContext(), apkFile, apkFile.getName(), "application/vnd.android.package-archive", "Saragram");
+            String msg = savedFallback
+                    ? (SaragramStrings.isPersian()
+                        ? ("باز کردن خودکار نصب‌کننده روی این گوشی با خطا مواجه شد، اما فایل نصبی سالم در پوشه Downloads/Saragram/" + apkFile.getName() + " ذخیره شد. می‌توانید مستقیم از فایل‌منیجر نصبش کنید.")
+                        : ("Could not open installer directly, but the verified APK was saved to Downloads/Saragram/" + apkFile.getName() + "."))
+                    : SaragramStrings.get("update_install_error");
+            showSimpleDialog(activity, SaragramStrings.get("settings_title"), msg);
         }
     }
 
     private static HttpURLConnection openSafeConnection(String rawUrl, String accept) throws Exception {
+        return openSafeConnection(rawUrl, accept, 0L);
+    }
+
+    private static HttpURLConnection openSafeConnection(String rawUrl, String accept, long rangeStart) throws Exception {
         String currentUrl = rawUrl;
         for (int redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
             if (!isTrustedDownloadUrl(currentUrl)) {
@@ -490,9 +631,12 @@ public final class SaragramUpdater {
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(15000);
-            conn.setReadTimeout(30000);
+            conn.setReadTimeout(35000);
             conn.setRequestProperty("Accept", accept);
             conn.setRequestProperty("User-Agent", "Saragram/" + BuildConfig.SARAGRAM_VERSION);
+            if (rangeStart > 0L) {
+                conn.setRequestProperty("Range", "bytes=" + rangeStart + "-");
+            }
 
             int code = conn.getResponseCode();
             if (code == HttpURLConnection.HTTP_MOVED_PERM
