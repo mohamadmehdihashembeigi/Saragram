@@ -123,9 +123,13 @@ public final class SaragramMediaSaver {
     }
 
     public static boolean saveFileToSaragramDownloads(Context context, File source, String fileName, String mime, String relativeSubfolder) {
+        return saveFileToSaragramDownloadsUri(context, source, fileName, mime, relativeSubfolder) != null;
+    }
+
+    public static Uri saveFileToSaragramDownloadsUri(Context context, File source, String fileName, String mime, String relativeSubfolder) {
         Uri customSaved = copyToCustomDirectory(context, source, fileName, mime);
         if (customSaved != null) {
-            return true;
+            return customSaved;
         }
         String sub = TextUtils.isEmpty(relativeSubfolder) ? "Saragram" : relativeSubfolder;
         try {
@@ -137,16 +141,16 @@ public final class SaragramMediaSaver {
                 values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + sub);
                 Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri == null) {
-                    return false;
+                    return null;
                 }
                 try (InputStream in = new FileInputStream(source);
                      OutputStream out = resolver.openOutputStream(uri)) {
                     if (out == null) {
-                        return false;
+                        return null;
                     }
                     copyStream(in, out);
                 }
-                return true;
+                return uri;
             } else {
                 File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), sub);
                 if (!dir.exists()) {
@@ -157,10 +161,15 @@ public final class SaragramMediaSaver {
                      OutputStream out = new FileOutputStream(target)) {
                     copyStream(in, out);
                 }
-                return true;
+                try {
+                    return androidx.core.content.FileProvider.getUriForFile(
+                            context, org.telegram.messenger.ApplicationLoader.getApplicationId() + ".provider", target);
+                } catch (Throwable ignore) {
+                    return Uri.fromFile(target);
+                }
             }
         } catch (Exception e) {
-            return false;
+            return null;
         }
     }
 
@@ -273,6 +282,35 @@ public final class SaragramMediaSaver {
             return ok;
         } catch (Throwable e) {
             return false;
+        }
+    }
+
+    public static Uri getFileProviderUri(Context context, File file) {
+        if (context == null || file == null || !file.exists()) {
+            return null;
+        }
+        try {
+            return androidx.core.content.FileProvider.getUriForFile(
+                    context, org.telegram.messenger.ApplicationLoader.getApplicationId() + ".provider", file);
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
+    public static void openFile(Context context, Uri savedUri, File fallbackFile, String mime) {
+        if (context == null) {
+            return;
+        }
+        try {
+            Uri uri = savedUri != null ? savedUri : getFileProviderUri(context, fallbackFile);
+            if (uri == null) {
+                return;
+            }
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, TextUtils.isEmpty(mime) ? "*/*" : mime);
+            intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(android.content.Intent.createChooser(intent, null));
+        } catch (Throwable ignore) {
         }
     }
 

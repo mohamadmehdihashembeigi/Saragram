@@ -155,12 +155,117 @@ public final class SaragramPrivacyUltraTools {
     }
 
     // -------------------------------------------------------------------------
-    // #23 Instant Alert on New Device Login + Quick Terminate
+    // #23 Instant Alert on New Device Login + Quick Terminate (Hash-Deduplicated)
     // -------------------------------------------------------------------------
 
+    private static final java.util.Set<String> SEEN_AUTH_MEM = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static volatile boolean newDeviceDialogShowing = false;
+
+    private static boolean hasSeenAuthHash(int account, long hash) {
+        if (hash == 0L) {
+            return false;
+        }
+        String key = account + ":" + hash;
+        if (SEEN_AUTH_MEM.contains(key)) {
+            return true;
+        }
+        SharedPreferences p = getPrefs();
+        if (p == null) {
+            return false;
+        }
+        String csv = p.getString("seen_auth_hashes_" + account, "");
+        if (!TextUtils.isEmpty(csv)) {
+            String target = String.valueOf(hash);
+            for (String part : csv.split(",")) {
+                if (target.equals(part.trim())) {
+                    SEEN_AUTH_MEM.add(key);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void markSeenAuthHash(int account, long hash) {
+        if (hash == 0L) {
+            return;
+        }
+        String key = account + ":" + hash;
+        SEEN_AUTH_MEM.add(key);
+        SharedPreferences p = getPrefs();
+        if (p == null) {
+            return;
+        }
+        String target = String.valueOf(hash);
+        String csv = p.getString("seen_auth_hashes_" + account, "");
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
+        if (!TextUtils.isEmpty(csv)) {
+            for (String part : csv.split(",")) {
+                String t = part.trim();
+                if (!t.isEmpty()) {
+                    set.add(t);
+                }
+            }
+        }
+        set.add(target);
+        while (set.size() > 80) {
+            java.util.Iterator<String> it = set.iterator();
+            if (it.hasNext()) {
+                it.next();
+                it.remove();
+            } else {
+                break;
+            }
+        }
+        p.edit().putString("seen_auth_hashes_" + account, TextUtils.join(",", set)).apply();
+    }
+
+    public static void onNewAuthorizationUpdate(int account, org.telegram.tgnet.tl.TL_update.TL_updateNewAuthorization authUpd) {
+        if (authUpd == null) {
+            return;
+        }
+        if (!authUpd.unconfirmed) {
+            // Confirmed or cleared authorization update: persist hash and never show alert.
+            markSeenAuthHash(account, authUpd.hash);
+            return;
+        }
+        if (!SaragramConfig.isNewDeviceAlertEnabled()) {
+            return;
+        }
+        if (hasSeenAuthHash(account, authUpd.hash)) {
+            return;
+        }
+        long nowSec = System.currentTimeMillis() / 1000L;
+        if (authUpd.date > 0 && (nowSec - authUpd.date) > 7L * 86400L) {
+            markSeenAuthHash(account, authUpd.hash);
+            return;
+        }
+        markSeenAuthHash(account, authUpd.hash);
+        String devInfo = (authUpd.device != null ? authUpd.device : "")
+                + (authUpd.location != null && !authUpd.location.isEmpty() ? (" • " + authUpd.location) : "");
+        long authHash = authUpd.hash;
+        AndroidUtilities.runOnUIThread(() -> {
+            org.telegram.ui.ActionBar.BaseFragment last = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+            if (last != null && last.getParentActivity() != null) {
+                showNewDeviceAlertDialog(last.getParentActivity(), last, account, devInfo, authHash);
+            }
+        });
+    }
+
     public static void showNewDeviceAlertDialog(Activity activity, BaseFragment currentFragment, int account, String deviceInfo) {
+        showNewDeviceAlertDialog(activity, currentFragment, account, deviceInfo, 0L);
+    }
+
+    public static void showNewDeviceAlertDialog(Activity activity, BaseFragment currentFragment, int account, String deviceInfo, long authHash) {
         if (activity == null || activity.isFinishing() || !SaragramConfig.isNewDeviceAlertEnabled()) {
             return;
+        }
+        if (newDeviceDialogShowing) {
+            return;
+        }
+        newDeviceDialogShowing = true;
+        if (authHash != 0L) {
+            markSeenAuthHash(account, authHash);
         }
         boolean fa = SaragramStrings.isPersian();
         String details = TextUtils.isEmpty(deviceInfo)
@@ -173,14 +278,37 @@ public final class SaragramPrivacyUltraTools {
         b.setTitle(fa ? "هشدار امنیتی: نشست جدید!" : "Security Alert: New Login!");
         b.setMessage(details);
         b.setPositiveButton(fa ? "مشاهده و قطع نشست" : "Inspect & Terminate", (d, w) -> {
+            newDeviceDialogShowing = false;
             if (currentFragment != null) {
                 currentFragment.presentFragment(new SessionsActivity(0));
             }
         });
-        b.setNegativeButton(fa ? "خودم بودم" : "It was me", null);
+        b.setNegativeButton(fa ? "خودم بودم" : "It was me", (d, w) -> {
+            newDeviceDialogShowing = false;
+            if (authHash != 0L) {
+                markSeenAuthHash(account, authHash);
+                try {
+                    org.telegram.messenger.UnconfirmedAuthController ctrl = MessagesController.getInstance(account).getUnconfirmedAuthController();
+                    if (ctrl != null && ctrl.auths != null) {
+                        ArrayList<org.telegram.messenger.UnconfirmedAuthController.UnconfirmedAuth> toConfirm = new ArrayList<>();
+                        for (org.telegram.messenger.UnconfirmedAuthController.UnconfirmedAuth a : ctrl.auths) {
+                            if (a != null && !a.bot && a.hash == authHash) {
+                                toConfirm.add(a);
+                            }
+                        }
+                        if (!toConfirm.isEmpty()) {
+                            ctrl.confirm(toConfirm, ignored -> {});
+                        }
+                    }
+                } catch (Throwable ignore) {
+                }
+            }
+        });
+        b.setOnDismissListener(d -> newDeviceDialogShowing = false);
         try {
             b.show();
         } catch (Throwable ignore) {
+            newDeviceDialogShowing = false;
         }
     }
 

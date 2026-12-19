@@ -783,6 +783,10 @@
             android:name="org.telegram.saragram.SaragramRecurringMsgReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name="org.telegram.saragram.SaragramSocialDownloadReceiver"
+            android:exported="false" />
+
         <service
             android:name="org.telegram.saragram.SaragramQuickVoiceTileService"
             android:label="Saragram Voice Note"

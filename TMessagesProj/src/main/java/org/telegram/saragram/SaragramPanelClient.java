@@ -55,11 +55,14 @@ public final class SaragramPanelClient {
     private static final String KEY_LAST_BOOTSTRAP = "last_bootstrap_ts";
     private static final String KEY_BOOTSTRAP_JSON = "bootstrap_json";
     private static final String KEY_SEEN_ANN = "seen_announcements_csv";
+    private static final String KEY_VOTED_POLLS = "voted_polls_csv";
     private static final String KEY_ADMIN_AUTH = "admin_authorized";
     private static final String KEY_ADMIN_ROLE = "admin_role";
     private static final String KEY_ADMIN_PHONE_CHECKED = "admin_phone_checked";
 
     private static volatile boolean fetchingBootstrap = false;
+    private static volatile boolean crashHandlerInstalled = false;
+    private static volatile boolean maintenanceDialogShownThisRun = false;
 
     public interface BoolCallback {
         void onResult(boolean value);
@@ -106,6 +109,8 @@ public final class SaragramPanelClient {
         if (activity == null) {
             return;
         }
+        installCrashReporterOnce();
+        flushPendingCrashAsync();
         SharedPreferences p = getPrefs();
         long now = System.currentTimeMillis();
         long lastBoot = p != null ? p.getLong(KEY_LAST_BOOTSTRAP, 0L) : 0L;
@@ -113,7 +118,13 @@ public final class SaragramPanelClient {
             fetchingBootstrap = true;
             Utilities.globalQueue.postRunnable(() -> {
                 try {
-                    String json = httpGet(PANEL_BASE_URL + "/api/v1/bootstrap", 8000);
+                    String langCode = LocaleController.getInstance().getCurrentLocale() != null
+                            ? LocaleController.getInstance().getCurrentLocale().getLanguage() : "fa";
+                    String bootUrl = PANEL_BASE_URL + "/api/v1/bootstrap?v="
+                            + android.net.Uri.encode(BuildConfig.SARAGRAM_VERSION)
+                            + "&lang=" + android.net.Uri.encode(langCode)
+                            + "&uid=" + android.net.Uri.encode(getOrCreateAnonInstallId());
+                    String json = httpGet(bootUrl, 8000);
                     if (!TextUtils.isEmpty(json) && json.trim().startsWith("{")) {
                         JSONObject root = new JSONObject(json);
                         if (root.optBoolean("ok", false) && p != null) {
@@ -122,8 +133,10 @@ public final class SaragramPanelClient {
                                     .putLong(KEY_LAST_BOOTSTRAP, System.currentTimeMillis())
                                     .apply();
                             AndroidUtilities.runOnUIThread(() -> {
-                                if (!maybeEnforcePanelUpdate(activity, root)) {
-                                    maybeShowAnnouncement(activity, root);
+                                if (!maybeShowMaintenanceNotice(activity, root) && !maybeEnforcePanelUpdate(activity, root)) {
+                                    if (!maybeShowAnnouncement(activity, root)) {
+                                        maybeShowInAppPoll(activity, root);
+                                    }
                                 }
                             });
                         }
@@ -144,6 +157,9 @@ public final class SaragramPanelClient {
                     body.put("install_id", getOrCreateAnonInstallId());
                     body.put("app_version", BuildConfig.SARAGRAM_VERSION);
                     body.put("android_ver", Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : "");
+                    body.put("android_sdk", Build.VERSION.SDK_INT);
+                    String primaryAbi = (Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0) ? Build.SUPPORTED_ABIS[0] : "";
+                    body.put("abi", primaryAbi);
                     body.put("device_model", Build.MODEL != null ? Build.MODEL : "");
                     body.put("lang", LocaleController.getInstance().getCurrentLocale() != null
                             ? LocaleController.getInstance().getCurrentLocale().getLanguage() : "fa");
@@ -284,10 +300,54 @@ public final class SaragramPanelClient {
         return true;
     }
 
-    private static void maybeShowAnnouncement(Activity activity, JSONObject root) {
-        if (activity == null || activity.isFinishing()) return;
+    private static boolean maybeShowMaintenanceNotice(Activity activity, JSONObject root) {
+        if (activity == null || activity.isFinishing() || root == null || maintenanceDialogShownThisRun) return false;
+        JSONObject maint = root.optJSONObject("maintenance");
+        if (maint == null || !maint.optBoolean("enabled", false)) return false;
+        String msg = maint.optString("message", "").trim();
+        if (TextUtils.isEmpty(msg)) {
+            msg = SaragramStrings.isPersian()
+                    ? "سرورهای کمکی ساراگرام در حال به‌روزرسانی هستند. لطفاً چند دقیقه دیگر دوباره تلاش کنید."
+                    : "Saragram helper services are under maintenance. Please check back shortly.";
+        }
+        maintenanceDialogShownThisRun = true;
+        boolean blocking = maint.optBoolean("blocking", false);
+        try {
+            AlertDialog.Builder b = new AlertDialog.Builder(activity);
+            b.setTitle(SaragramStrings.isPersian() ? "حالت تعمیرات سرور" : "Server Maintenance");
+            b.setMessage(msg);
+            if (!blocking) {
+                b.setPositiveButton(SaragramStrings.get("ok"), null);
+            }
+            AlertDialog dlg = b.create();
+            if (blocking) {
+                dlg.setCancelable(false);
+                dlg.setCanceledOnTouchOutside(false);
+            }
+            dlg.show();
+            return blocking;
+        } catch (Throwable ignore) {
+            return false;
+        }
+    }
+
+    private static void trackAnnouncementEventAsync(int aid, String eventType) {
+        if (aid <= 0 || TextUtils.isEmpty(eventType)) return;
+        Utilities.globalQueue.postRunnable(() -> {
+            try {
+                JSONObject body = new JSONObject();
+                body.put("event", eventType);
+                body.put("install_id", getOrCreateAnonInstallId());
+                httpPostJson(PANEL_BASE_URL + "/api/v1/announcements/" + aid + "/event", body.toString(), 6000);
+            } catch (Throwable ignore) {
+            }
+        });
+    }
+
+    private static boolean maybeShowAnnouncement(Activity activity, JSONObject root) {
+        if (activity == null || activity.isFinishing()) return false;
         JSONArray arr = root.optJSONArray("announcements");
-        if (arr == null || arr.length() == 0) return;
+        if (arr == null || arr.length() == 0) return false;
         SharedPreferences p = getPrefs();
         String seenCsv = p != null ? p.getString(KEY_SEEN_ANN, "") : "";
         for (int i = 0; i < arr.length(); i++) {
@@ -305,21 +365,149 @@ public final class SaragramPanelClient {
             if (p != null && showOnce) {
                 p.edit().putString(KEY_SEEN_ANN, (TextUtils.isEmpty(seenCsv) ? "," : seenCsv) + id + ",").apply();
             }
+            trackAnnouncementEventAsync(id, "impression");
             try {
                 AlertDialog.Builder b = new AlertDialog.Builder(activity);
                 b.setTitle(title);
                 b.setMessage(body);
                 if (!TextUtils.isEmpty(ctaText) && !TextUtils.isEmpty(ctaUrl)) {
-                    b.setPositiveButton(ctaText, (d, w) -> Browser.openUrl(activity, ctaUrl));
-                    b.setNegativeButton(SaragramStrings.get("ok"), null);
+                    b.setPositiveButton(ctaText, (d, w) -> {
+                        trackAnnouncementEventAsync(id, "click");
+                        Browser.openUrl(activity, ctaUrl);
+                    });
+                    b.setNegativeButton(SaragramStrings.get("ok"), (d, w) -> trackAnnouncementEventAsync(id, "dismiss"));
                 } else {
-                    b.setPositiveButton(SaragramStrings.get("ok"), null);
+                    b.setPositiveButton(SaragramStrings.get("ok"), (d, w) -> trackAnnouncementEventAsync(id, "dismiss"));
                 }
+                b.show();
+                return true;
+            } catch (Throwable ignore) {
+            }
+            break;
+        }
+        return false;
+    }
+
+    private static void maybeShowInAppPoll(Activity activity, JSONObject root) {
+        if (activity == null || activity.isFinishing() || root == null) return;
+        JSONArray polls = root.optJSONArray("polls");
+        if (polls == null || polls.length() == 0) return;
+        SharedPreferences p = getPrefs();
+        String votedCsv = p != null ? p.getString(KEY_VOTED_POLLS, "") : "";
+        for (int i = 0; i < polls.length(); i++) {
+            JSONObject poll = polls.optJSONObject(i);
+            if (poll == null) continue;
+            int pollId = poll.optInt("id", 0);
+            String token = "," + pollId + ",";
+            if (pollId <= 0 || votedCsv.contains(token)) continue;
+            String question = poll.optString("question", "").trim();
+            JSONArray opts = poll.optJSONArray("options");
+            if (TextUtils.isEmpty(question) || opts == null || opts.length() < 2) continue;
+            CharSequence[] labels = new CharSequence[opts.length()];
+            for (int k = 0; k < opts.length(); k++) {
+                labels[k] = opts.optString(k, "");
+            }
+            try {
+                AlertDialog.Builder b = new AlertDialog.Builder(activity);
+                b.setTitle(question);
+                b.setItems(labels, (d, which) -> {
+                    if (p != null) {
+                        p.edit().putString(KEY_VOTED_POLLS, (TextUtils.isEmpty(votedCsv) ? "," : votedCsv) + pollId + ",").apply();
+                    }
+                    Utilities.globalQueue.postRunnable(() -> {
+                        try {
+                            JSONObject body = new JSONObject();
+                            body.put("option_index", which);
+                            body.put("install_id", getOrCreateAnonInstallId());
+                            httpPostJson(PANEL_BASE_URL + "/api/v1/polls/" + pollId + "/vote", body.toString(), 7000);
+                        } catch (Throwable ignore) {
+                        }
+                    });
+                    SaragramAccessibility.announce(SaragramStrings.isPersian() ? "رای شما با موفقیت ثبت شد." : "Your vote was submitted.");
+                });
+                b.setNegativeButton(SaragramStrings.isPersian() ? "فعلاً نه" : "Later", null);
                 b.show();
             } catch (Throwable ignore) {
             }
             break;
         }
+    }
+
+    public static void reportDeadProxyAsync(String server, int port) {
+        if (TextUtils.isEmpty(server) || port <= 0) return;
+        Utilities.globalQueue.postRunnable(() -> {
+            try {
+                JSONObject body = new JSONObject();
+                body.put("server", server);
+                body.put("port", port);
+                body.put("install_id", getOrCreateAnonInstallId());
+                httpPostJson(PANEL_BASE_URL + "/api/v1/proxies/report-dead", body.toString(), 6000);
+            } catch (Throwable ignore) {
+            }
+        });
+    }
+
+    private static void installCrashReporterOnce() {
+        if (crashHandlerInstalled) return;
+        crashHandlerInstalled = true;
+        try {
+            final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+            Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+                try {
+                    Context ctx = ApplicationLoader.applicationContext;
+                    if (ctx != null && throwable != null) {
+                        java.io.StringWriter sw = new java.io.StringWriter();
+                        throwable.printStackTrace(new java.io.PrintWriter(sw));
+                        String stack = sw.toString();
+                        if (stack.length() > 6000) stack = stack.substring(0, 6000);
+                        JSONObject payload = new JSONObject();
+                        payload.put("app_version", BuildConfig.SARAGRAM_VERSION);
+                        payload.put("android_ver", Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : "");
+                        payload.put("android_sdk", Build.VERSION.SDK_INT);
+                        payload.put("device_model", Build.MODEL != null ? Build.MODEL : "");
+                        payload.put("thread", thread != null ? thread.getName() : "");
+                        payload.put("exception_type", throwable.getClass().getName());
+                        payload.put("message", throwable.getMessage() != null ? throwable.getMessage() : "");
+                        payload.put("stacktrace", stack);
+                        payload.put("install_id", getOrCreateAnonInstallId());
+                        File out = new File(ctx.getFilesDir(), "sg_pending_crash.json");
+                        try (FileOutputStream fos = new FileOutputStream(out)) {
+                            fos.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+                        }
+                    }
+                } catch (Throwable ignore) {
+                }
+                if (prev != null) {
+                    prev.uncaughtException(thread, throwable);
+                }
+            });
+        } catch (Throwable ignore) {
+        }
+    }
+
+    private static void flushPendingCrashAsync() {
+        Context ctx = ApplicationLoader.applicationContext;
+        if (ctx == null) return;
+        File crashFile = new File(ctx.getFilesDir(), "sg_pending_crash.json");
+        if (!crashFile.exists() || crashFile.length() < 10) return;
+        Utilities.globalQueue.postRunnable(() -> {
+            try {
+                byte[] data;
+                try (java.io.FileInputStream fis = new java.io.FileInputStream(crashFile)) {
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = fis.read(buf)) != -1) bos.write(buf, 0, n);
+                    data = bos.toByteArray();
+                }
+                String body = new String(data, StandardCharsets.UTF_8);
+                String resp = httpPostJson(PANEL_BASE_URL + "/api/v1/crash", body, 8000);
+                if (!TextUtils.isEmpty(resp)) {
+                    crashFile.delete();
+                }
+            } catch (Throwable ignore) {
+            }
+        });
     }
 
     public static String normalizePhone(String raw) {
@@ -570,16 +758,78 @@ public final class SaragramPanelClient {
             final String reportText = sb.length() > 0
                     ? sb.toString().trim()
                     : (fa ? "هنوز هیچ گزارشی از این دستگاه ثبت نشده است." : "No bug reports submitted from this device yet.");
+            final int latestTicketId = extractLatestTicketId(sb.toString());
             AndroidUtilities.runOnUIThread(() -> {
                 if (!SaragramUi.isActivityUsable(activity)) return;
                 AlertDialog.Builder b = new AlertDialog.Builder(activity);
                 b.setTitle(fa ? "پیگیری گزارش‌های ارسالی من" : "My Bug Reports");
                 b.setMessage(reportText);
                 b.setPositiveButton(SaragramStrings.get("ok"), null);
+                if (latestTicketId > 0) {
+                    b.setNegativeButton(fa ? ("پاسخ تکمیلی به #" + latestTicketId) : ("Reply to #" + latestTicketId),
+                            (d, w) -> showTicketFollowUpDialog(activity, fragment, latestTicketId));
+                }
                 b.setNeutralButton(fa ? "ارسال گزارش جدید" : "New Report", (d, w) -> showBugReportDialog(activity, fragment));
                 SaragramUi.showDialogSafe(activity, fragment, b);
             });
         });
+    }
+
+    private static int extractLatestTicketId(String text) {
+        if (TextUtils.isEmpty(text)) return 0;
+        int idx = text.indexOf('#');
+        if (idx < 0) return 0;
+        StringBuilder num = new StringBuilder();
+        for (int i = idx + 1; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '0' && c <= '9') num.append(c);
+            else break;
+        }
+        try {
+            return num.length() > 0 ? Integer.parseInt(num.toString()) : 0;
+        } catch (Throwable ignore) {
+            return 0;
+        }
+    }
+
+    private static void showTicketFollowUpDialog(Activity activity, BaseFragment fragment, int reportId) {
+        if (!SaragramUi.isActivityUsable(activity) || reportId <= 0) return;
+        boolean fa = SaragramStrings.isPersian();
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = AndroidUtilities.dp(20);
+        box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(8));
+        EditText replyIn = SaragramUi.addLabeledInput(box, activity,
+                fa ? ("پاسخ تکمیلی برای گزارش #" + reportId + ":") : ("Follow-up message for ticket #" + reportId + ":"),
+                fa ? "توضیحات بیشتر را اینجا بنویسید..." : "Write your follow-up message...",
+                InputType.TYPE_CLASS_TEXT, true);
+        AlertDialog.Builder b = new AlertDialog.Builder(activity);
+        b.setTitle(fa ? ("پاسخ به تیکت #" + reportId) : ("Reply to Ticket #" + reportId));
+        b.setView(box);
+        b.setPositiveButton(SaragramStrings.get("send_action"), (d, w) -> {
+            String msg = replyIn.getText() != null ? replyIn.getText().toString().trim() : "";
+            if (msg.length() < 2) return;
+            Utilities.globalQueue.postRunnable(() -> {
+                boolean ok = false;
+                try {
+                    JSONObject body = new JSONObject();
+                    body.put("client_uid", getOrCreateClientUid());
+                    body.put("message", msg);
+                    String resp = httpPostJson(PANEL_BASE_URL + "/api/v1/reports/" + reportId + "/reply", body.toString(), 10000);
+                    if (!TextUtils.isEmpty(resp)) {
+                        ok = new JSONObject(resp).optBoolean("ok", false);
+                    }
+                } catch (Throwable ignore) {
+                }
+                if (ok) {
+                    SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, fa ? "پاسخ تکمیلی شما ارسال شد." : "Follow-up sent.");
+                } else {
+                    SaragramUi.showErrorBulletinSafe(fragment, fa ? "ارسال پاسخ ناموفق بود." : "Failed to send follow-up.");
+                }
+            });
+        });
+        b.setNegativeButton(SaragramStrings.get("cancel"), null);
+        SaragramUi.showDialogSafe(activity, fragment, b);
     }
 
     public static void showCloudLangPacksDialog(Activity activity, BaseFragment fragment, Runnable onApplied) {

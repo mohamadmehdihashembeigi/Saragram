@@ -183,7 +183,7 @@ public class MessageDrawable extends Drawable {
             return Theme.getColor(key);
         }
         if (resourcesProvider != null) {
-            return resourcesProvider.getColor(key);
+            return org.telegram.saragram.SaragramAmoledTheme.maybeOverrideColor(key, resourcesProvider.getColor(key));
         }
         return Theme.getColor(key);
     }
@@ -192,7 +192,8 @@ public class MessageDrawable extends Drawable {
         if (currentType == TYPE_PREVIEW) {
             return Theme.getColor(key);
         }
-        return resourcesProvider != null ? resourcesProvider.getCurrentColor(key) : Theme.getCurrentColor(key);
+        int base = resourcesProvider != null ? resourcesProvider.getCurrentColor(key) : Theme.getCurrentColor(key);
+        return org.telegram.saragram.SaragramAmoledTheme.maybeOverrideColor(key, base);
     }
 
     public void setBotButtonsBottom(boolean botButtonsBottom) {
@@ -314,6 +315,11 @@ public class MessageDrawable extends Drawable {
                 paint.setShader(null);
             }
             paint.setColor(color);
+            currentColor = color;
+            currentGradientColor1 = 0;
+            currentGradientColor2 = 0;
+            currentGradientColor3 = 0;
+            currentAnimateGradient = false;
         }
         if (gradientShader instanceof BitmapShader) {
             motionBackground[num].setBounds(0, blurredViewTopOffset, backgroundWidth, backgroundHeight - heightOffset);

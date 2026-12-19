@@ -364,7 +364,22 @@ public final class SaragramPrivacyProTools {
             if (error != null || !(response instanceof TL_account.authorizations)) return;
             TL_account.authorizations auths = (TL_account.authorizations) response;
             SharedPreferences p = getPrefs();
-            Set<String> known = p != null ? p.getStringSet("known_sessions_" + account, null) : null;
+            Set<String> known = null;
+            if (p != null) {
+                String savedCsv = p.getString("known_sessions_csv_" + account, null);
+                if (savedCsv != null) {
+                    known = new HashSet<>();
+                    for (String part : savedCsv.split(",")) {
+                        String t = part.trim();
+                        if (!t.isEmpty()) known.add(t);
+                    }
+                } else {
+                    Set<String> legacy = p.getStringSet("known_sessions_" + account, null);
+                    if (legacy != null) {
+                        known = new HashSet<>(legacy);
+                    }
+                }
+            }
             Set<String> current = new HashSet<>();
             List<String> newOnes = new ArrayList<>();
             StringBuilder allInfo = new StringBuilder();
@@ -379,7 +394,7 @@ public final class SaragramPrivacyProTools {
                 }
             }
             if (p != null) {
-                p.edit().putStringSet("known_sessions_" + account, current).apply();
+                p.edit().putString("known_sessions_csv_" + account, TextUtils.join(",", current)).apply();
             }
             final boolean fa = SaragramStrings.isPersian();
             final String newJoined = TextUtils.join("\n", newOnes);

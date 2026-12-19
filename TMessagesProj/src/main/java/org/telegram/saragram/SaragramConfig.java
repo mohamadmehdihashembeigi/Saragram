@@ -3000,15 +3000,15 @@ public final class SaragramConfig {
 
     // v2.1.0 Theme Studio (preset 0 = default Telegram theme)
     public static int getChatThemePreset() { return getInt("v21_chat_theme_preset", 0); }
-    public static void setChatThemePreset(int v) { setInt("v21_chat_theme_preset", Math.max(0, Math.min(9, v))); }
+    public static void setChatThemePreset(int v) { setInt("v21_chat_theme_preset", Math.max(0, Math.min(9, v))); SaragramThemeStudio.invalidateCache(); }
     public static int getCustomThemeOutBubble() { return getInt("v21_theme_out_bubble", 0xFF1D63ED); }
-    public static void setCustomThemeOutBubble(int c) { setInt("v21_theme_out_bubble", c); }
+    public static void setCustomThemeOutBubble(int c) { setInt("v21_theme_out_bubble", c); SaragramThemeStudio.invalidateCache(); }
     public static int getCustomThemeInBubble() { return getInt("v21_theme_in_bubble", 0xFF161920); }
-    public static void setCustomThemeInBubble(int c) { setInt("v21_theme_in_bubble", c); }
+    public static void setCustomThemeInBubble(int c) { setInt("v21_theme_in_bubble", c); SaragramThemeStudio.invalidateCache(); }
     public static int getCustomThemeHeader() { return getInt("v21_theme_header", 0xFF0F172A); }
-    public static void setCustomThemeHeader(int c) { setInt("v21_theme_header", c); }
+    public static void setCustomThemeHeader(int c) { setInt("v21_theme_header", c); SaragramThemeStudio.invalidateCache(); }
     public static int getCustomThemeChatBg() { return getInt("v21_theme_chat_bg", 0xFF090C12); }
-    public static void setCustomThemeChatBg(int c) { setInt("v21_theme_chat_bg", c); }
+    public static void setCustomThemeChatBg(int c) { setInt("v21_theme_chat_bg", c); SaragramThemeStudio.invalidateCache(); }
 
     // v2.1.0 Fancy Text Styler ("Ziba-Nevis") & Social Media Downloader (both default OFF)
     public static boolean isFancyTextEnabled() { return getBool("v21_fancy_text", false); }

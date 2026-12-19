@@ -18600,16 +18600,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TL_update.TL_updateNewAuthorization) {
                         TL_update.TL_updateNewAuthorization authUpd = (TL_update.TL_updateNewAuthorization) baseUpdate;
                         getUnconfirmedAuthController().processUpdate(authUpd);
-                        if (org.telegram.saragram.SaragramConfig.isNewDeviceAlertEnabled()) {
-                            String devInfo = (authUpd.device != null ? authUpd.device : "")
-                                    + (authUpd.location != null && !authUpd.location.isEmpty() ? (" • " + authUpd.location) : "");
-                            AndroidUtilities.runOnUIThread(() -> {
-                                org.telegram.ui.ActionBar.BaseFragment last = org.telegram.ui.LaunchActivity.getSafeLastFragment();
-                                if (last != null && last.getParentActivity() != null) {
-                                    org.telegram.saragram.SaragramPrivacyUltraTools.showNewDeviceAlertDialog(last.getParentActivity(), last, currentAccount, devInfo);
-                                }
-                            });
-                        }
+                        org.telegram.saragram.SaragramPrivacyUltraTools.onNewAuthorizationUpdate(currentAccount, authUpd);
                     } else if (baseUpdate instanceof TL_update.TL_updateNewBotConnection) {
                         getUnconfirmedAuthController().processUpdate((TL_update.TL_updateNewBotConnection) baseUpdate);
                     } else if (baseUpdate instanceof TL_update.TL_updateChannel) {

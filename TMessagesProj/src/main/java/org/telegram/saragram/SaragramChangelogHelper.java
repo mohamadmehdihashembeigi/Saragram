@@ -141,7 +141,15 @@ public final class SaragramChangelogHelper {
     private static List<Entry> buildBuiltInEntries(boolean fa) {
         List<Entry> list = new ArrayList<>();
         if (fa) {
-            list.add(new Entry(true, "رفع خطاها و بهبودهای کلیدی نسخه ۲.۱.۱", null));
+            list.add(new Entry(true, "اصلاحات و ارتقاهای کلیدی نسخه ۲.۱.۲", null));
+            list.add(new Entry(false, "ارتقای کامل دانلودر یوتیوب و شبکه‌های اجتماعی", "نمایش زنده درصد پیشرفت، حجم دریافت‌شده، سرعت دانلود و دکمه لغو در نوار اعلان اندروید، اعلام دقیق مسیر ذخیره (Downloads/Saragram/Social)، دکمه‌های باز کردن و اشتراک‌گذاری مستقیم، بوق و اعلام صوتی اتمام دانلود."));
+            list.add(new Entry(false, "اعمال آنی تم‌های چت بدون تاخیر + منوی انتخاب رنگ فارسی", "رفع کامل تاخیر و برگشت رنگ حباب پیام‌ها هنگام ورود به چت و اسکرول پیام‌های قدیمی؛ اضافه شدن منوی کامل ۳۰ رنگ با نام فارسی و نمونه رنگ زنده برای شخصی‌سازی بدون نیاز به کد رنگ."));
+            list.add(new Entry(false, "رفع گیر کردن و برگشتن فوکوس تاک‌بک در انتهای پیام‌های چت و کانال", "اصلاح ترتیب شماره‌گذاری پیام‌ها و اسکرول خودکار هم‌زمان لیست چت برای صفحه‌خوان تا با سوایپ به آخرین پیام قابل مشاهده، صفحه به‌صورت خودکار و روان به ادامه پیام‌ها اسکرول بخورد."));
+            list.add(new Entry(false, "رفع فوکوس ضبط ویس بدون مخفی کردن پیام‌های چت", "لیست پیام‌ها هنگام ضبط ویس دیگر مخفی نمی‌شود تا در صورت نیاز بتوانید وسط ضبط پیامی را پخش کنید؛ هم‌زمان پریدن فوکوس روی دکمه بازگشت بالا و صحبت ناخواسته تاک‌بک هنگام شروع ضبط کاملاً حذف شد."));
+            list.add(new Entry(false, "رفع تکرار هشدار ورود دستگاه جدید در هر بار اجرای برنامه", "ثبت دائمی نشست‌های تاییدشده و تفکیک نشست‌های واقعی تاییدنشده؛ زدن دکمه «خودم بودم» نشست را به‌صورت دائمی تایید می‌کند تا در اجراهای بعدی تکرار نشود."));
+            list.add(new Entry(false, "همگام‌سازی یکپارچه با پنل مدیریت نسل جدید ساراگرام", "پشتیبانی از نظرسنجی درون‌برنامه‌ای، تیکتینگ دوطرفه، گزارش خودکار کرش بدون اطلاعات شخصی و دریافت هوشمند اعلان‌ها."));
+
+            list.add(new Entry(true, "امکانات و رفع خطاهای نسخه ۲.۱.۱", null));
             list.add(new Entry(false, "رفع ریشه‌ای خطای Authorization error و خروج ناگهانی حساب", "بررسی پروکسی‌ها به‌صورت کامل بهینه‌سازی شد؛ پیش‌تست با TCP خالص بدون ارسال کلید نشست، تست ترتیبی یک‌به‌یک، غیرفعال‌سازی چرخش تهاجمی پروکسی و مهاجرت امن خودکار برای پایداری صددرصدی اکانت."));
             list.add(new Entry(false, "بخش اختصاصی «گروه‌ها و کانال‌های من» با ۳ تب مجزا", "از داخل تنظیمات ساراگرام و نوار جست‌وجوی اصلی می‌توانید همه گروه‌ها و کانال‌هایی را که سازنده آن‌ها هستید در ۳ تب همه، گروه‌های من و کانال‌های من ببینید و جست‌وجو کنید."));
             list.add(new Entry(false, "باز کردن قفل ساراگرام با اثر انگشت", "امکان باز کردن قفل داخلی ساراگرام با سنسور اثر انگشت و بیومتریک گوشی اضافه شد."));
@@ -161,6 +169,14 @@ public final class SaragramChangelogHelper {
             list.add(new Entry(false, "رسانه، صوت و ویدیو (#۳۱ تا #۴۰)", "استخراج صدای ویدیو به M4A، کنترل مستقل زیر و بمی صدا (Pitch)، پلیر موزیک پیوسته کانال، فشرده‌ساز هوشمند عکس، ساخت استیکر ۵۱۲×۵۱۲ WebP، تبدیل ویدیومسیج به صوت، انتخاب منبع میکروفون، تقویت خودکار ویس‌های کم‌صدا تا ۱۵ دسی‌بل، صف دانلود شبانه/وای‌فای و ویرایشگر تگ MP3."));
             list.add(new Entry(false, "ابزارهای مدیریت و قدرت (#۴۱ تا #۵۰)", "واترمارک خودکار عکس، صف زمان‌بندی پست کانال، پاک‌سازی اکانت‌های حذف‌شده، صندوق یکپارچه چند اکانت، تقویم مناسبت‌های شمسی و تایمر پومودورو، استودیوی QR، خروجی CSV مخاطبین و کانال‌ها، اندازه فونت مستقل لیست چت، شخصی‌سازی دکمه‌های پایین چت و حالت فوق‌سبک اینترنت و باتری."));
         } else {
+            list.add(new Entry(true, "Key Fixes & Upgrades in 2.1.2", null));
+            list.add(new Entry(false, "Full Live-Notification Social Media Downloader", "Real-time Android notification progress bar with percentage, MB downloaded, live speed, Cancel action, completion notification showing exact save path (Downloads/Saragram/Social), Open/Share actions, and completion sound."));
+            list.add(new Entry(false, "Zero-Delay Instant Chat Themes & Named Color Menu", "Eliminated bubble color delay and scroll flicker by routing ThemeDrawable/ThemeDelegate through cached SaragramThemeStudio palettes, plus a 30-color visual & accessible named color menu."));
+            list.add(new Entry(false, "Fixed TalkBack Auto-Scroll Bounce in Chats & Channels", "Fixed chronological CollectionItemInfo indices and synchronous accessibility scrolling on reverse-layout chat lists so swiping past the last visible message auto-scrolls smoothly."));
+            list.add(new Entry(false, "Voice Recording Focus Fixed Without Hiding Messages", "Messages stay accessible and playable while recording a voice note, while preventing TalkBack from jumping to the top Back button or speaking during recording startup."));
+            list.add(new Entry(false, "Fixed Repeated New-Device Login Alert on App Launch", "Deduplicates authorization hashes persistently per account, ignores confirmed replays, and confirms the session when tapping 'It was me'."));
+            list.add(new Entry(false, "Next-Gen Panel Integration", "Supports in-app polls, two-way ticket replies, anonymous crash reporting, and targeted announcements."));
+
             list.add(new Entry(true, "Key Fixes & Stability in 2.1.1", null));
             list.add(new Entry(false, "Permanent Fix for Authorization Error / Session Drops", "Rebuilt proxy probing to use pure TCP pre-checks with zero MTProto key fan-out, sequential 1-by-1 verification, disabled experimental parallel engine checks, and automatic safe migration."));
             list.add(new Entry(false, "Dedicated 'My Groups & Channels' Screen (3 Tabs)", "Browse and search all groups and channels you created in 3 clean tabs (All, My Groups, My Channels) from Saragram Settings or the main search bar."));

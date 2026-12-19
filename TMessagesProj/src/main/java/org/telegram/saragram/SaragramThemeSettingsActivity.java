@@ -4,17 +4,20 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -24,8 +27,9 @@ import java.util.ArrayList;
 
 /**
  * Visual Theme Studio & Custom Chat Bubble Color Picker for Saragram.
- * Includes 8 designer presets plus custom color selection for outgoing bubble,
- * incoming bubble, header, and chat background.
+ * Includes 8 designer presets plus a user-friendly named color menu
+ * (30 curated colors with visual swatches + accessible Persian/English names)
+ * and optional custom hex entry for advanced users.
  */
 public class SaragramThemeSettingsActivity extends UniversalFragment {
 
@@ -38,22 +42,37 @@ public class SaragramThemeSettingsActivity extends UniversalFragment {
     private static final int ID_RESET_DEFAULT = 300;
 
     private static final String[] SWATCH_NAMES_FA = {
-            "آبی روشن", "آبی کلاسیک", "زرشکی سلطنتی", "شرابی تیره",
-            "زمردی", "سبز تیره", "بنفش کهکشانی", "یاسی تیره",
-            "طلایی کهربایی", "نارنجی گرم", "فیروزه‌ای اقیانوسی", "سرمه‌ای شب",
-            "رزگلد", "ذغالی مشکی", "مشکی مطلق (AMOLED)", "سفید کلاسیک"
+            "زرشکی سلطنتی", "قرمز یاقوتی", "شرابی تیره", "قرمز مرجانی",
+            "آبی روشن تلگرامی", "آبی کلاسیک", "آبی فیروزه‌ای", "آبی نفتی",
+            "سرمه‌ای شب", "آبی آسمانی",
+            "سبز زمردی", "سبز جنگلی", "سبز نعنایی تیره", "سبز یشمی",
+            "بنفش کهکشانی", "بنفش یاسی تیره", "بنفش ارغوانی",
+            "رزگلد صورتی", "صورتی مخملی",
+            "طلایی کهربایی", "نارنجی غروب", "قهوه‌ای شکلاتی",
+            "خاکستری گرافیتی", "ذغالی مشکی", "مشکی سرمه‌ای", "مشکی مطلق (AMOLED)",
+            "کرم روشن", "خاکستری نقره‌ای", "سفید یخی", "سفید کلاسیک"
     };
     private static final String[] SWATCH_NAMES_EN = {
-            "Bright Blue", "Classic Blue", "Royal Crimson", "Deep Wine",
-            "Emerald", "Forest Green", "Cosmic Violet", "Deep Plum",
-            "Amber Gold", "Warm Orange", "Ocean Teal", "Midnight Navy",
-            "Rose Gold", "Charcoal", "Pitch Black (AMOLED)", "Classic White"
+            "Royal Crimson", "Ruby Red", "Deep Wine", "Coral Red",
+            "Bright Blue", "Classic Blue", "Ocean Teal", "Petrol Blue",
+            "Midnight Navy", "Sky Blue",
+            "Emerald Green", "Forest Green", "Deep Mint", "Jade Green",
+            "Cosmic Violet", "Deep Plum", "Royal Purple",
+            "Rose Gold", "Velvet Pink",
+            "Amber Gold", "Sunset Orange", "Chocolate Brown",
+            "Graphite Gray", "Charcoal Black", "Dark Slate", "Pitch Black (AMOLED)",
+            "Warm Cream", "Silver Gray", "Ice White", "Classic White"
     };
     private static final int[] SWATCH_COLORS = {
-            0xFF1D63ED, 0xFF1E40AF, 0xFF8F1D3E, 0xFF5B1026,
-            0xFF0F7657, 0xFF094D38, 0xFF6633B3, 0xFF401D78,
-            0xFF966A12, 0xFFC2410C, 0xFF0E7490, 0xFF0F172A,
-            0xFFAD4D6E, 0xFF161920, 0xFF000000, 0xFFF3F4F6
+            0xFF8F1D3E, 0xFFB91C1C, 0xFF5B1026, 0xFFE11D48,
+            0xFF1D63ED, 0xFF1E40AF, 0xFF0E7490, 0xFF155E75,
+            0xFF0F172A, 0xFF0284C7,
+            0xFF0F7657, 0xFF094D38, 0xFF0D9488, 0xFF15803D,
+            0xFF6633B3, 0xFF401D78, 0xFF7E22CE,
+            0xFFAD4D6E, 0xFFBE185D,
+            0xFF966A12, 0xFFC2410C, 0xFF5C3A21,
+            0xFF334155, 0xFF161920, 0xFF111827, 0xFF000000,
+            0xFFF5F0E6, 0xFFCBD5E1, 0xFFE2E8F0, 0xFFFFFFFF
     };
 
     @Override
@@ -110,91 +129,98 @@ public class SaragramThemeSettingsActivity extends UniversalFragment {
                     .setChecked(activePreset == p.id));
         }
 
-        items.add(UItem.asHeader(fa ? "ساخت تم شخصی (شخصی‌سازی کامل رنگ‌ها)" : "Custom Theme Color Studio"));
+        items.add(UItem.asHeader(fa ? "شخصی‌سازی رنگ‌ها (انتخاب از منوی رنگ)" : "Custom Theme Colors (Color Menu)"));
         items.add(UItem.asButton(ID_CUSTOM_OUT,
                 fa ? "رنگ حباب پیام من" : "My Message Bubble Color",
-                colorHex(SaragramConfig.getCustomThemeOutBubble())));
+                resolveColorLabel(SaragramConfig.getCustomThemeOutBubble(), fa)));
         items.add(UItem.asButton(ID_CUSTOM_IN,
                 fa ? "رنگ حباب پیام طرف مقابل" : "Incoming Message Bubble Color",
-                colorHex(SaragramConfig.getCustomThemeInBubble())));
+                resolveColorLabel(SaragramConfig.getCustomThemeInBubble(), fa)));
         items.add(UItem.asButton(ID_CUSTOM_HEADER,
-                fa ? "رنگ نوار بالای صفحه (هدر)" : "Top Header Bar Color",
-                colorHex(SaragramConfig.getCustomThemeHeader())));
+                fa ? "رنگ نوار بالا (هدر)" : "Top Header Bar Color",
+                resolveColorLabel(SaragramConfig.getCustomThemeHeader(), fa)));
         items.add(UItem.asButton(ID_CUSTOM_BG,
                 fa ? "رنگ پس‌زمینه چت" : "Chat Background Color",
-                colorHex(SaragramConfig.getCustomThemeChatBg())));
+                resolveColorLabel(SaragramConfig.getCustomThemeChatBg(), fa)));
+
         items.add(UItem.asButton(ID_RESET_DEFAULT,
-                fa ? "بازگشت به تم پیش‌فرض" : "Reset to Default Theme"));
+                fa ? "بازگشت به تم پیش‌فرض تلگرام" : "Reset to Telegram Default"));
         items.add(UItem.asShadow(fa
-                ? "رنگ متن، ساعت و پاسخ روی هر حباب به صورت خودکار برای بالاترین خوانایی تنظیم می‌شود."
-                : "Text, time, and reply contrast automatically adapt to every bubble color."));
+                ? "تم انتخاب‌شده بدون هیچ تاخیری روی کل چت‌ها و پیام‌های قدیمی و جدید اعمال می‌شود. از منوی رنگ‌ها می‌توانید هر رنگ را با نام فارسی انتخاب کنید."
+                : "Your selected theme applies immediately across all chats and older messages. Pick any named color from the menu or enter a custom hex code."));
     }
 
-    private View buildPreviewCard(Context ctx) {
+    private View buildPreviewCard(Context context) {
         boolean fa = SaragramStrings.isPersian();
         SaragramThemeStudio.Palette pal = SaragramThemeStudio.getActivePalette();
-        int bg = pal != null ? pal.chatBg : 0xFF0E1621;
-        int hdr = pal != null ? pal.header : 0xFF17212B;
-        int inC = pal != null ? pal.inBubble : 0xFF182533;
-        int outC = pal != null ? pal.outBubble : 0xFF2B5278;
+        int bg = pal != null ? pal.chatBg : 0xFF10151C;
+        int hdr = pal != null ? pal.header : 0xFF1C2733;
+        int inC = pal != null ? pal.inBubble : 0xFF1F2937;
+        int outC = pal != null ? pal.outBubble : 0xFF1D63ED;
 
-        LinearLayout card = new LinearLayout(ctx);
+        LinearLayout wrapper = new LinearLayout(context);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(12), AndroidUtilities.dp(14), AndroidUtilities.dp(12));
+
+        LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable cardBg = new GradientDrawable();
         cardBg.setColor(bg);
-        cardBg.setCornerRadius(AndroidUtilities.dp(14));
+        cardBg.setCornerRadius(AndroidUtilities.dp(16));
+        cardBg.setStroke(AndroidUtilities.dp(1), 0x33FFFFFF);
         card.setBackground(cardBg);
-        card.setPadding(0, 0, 0, AndroidUtilities.dp(12));
 
-        TextView headerView = new TextView(ctx);
+        TextView headerView = new TextView(context);
         headerView.setText(fa ? ("پیش‌نمایش زنده: " + SaragramThemeStudio.getCurrentThemeLabel())
                 : ("Live Preview: " + SaragramThemeStudio.getCurrentThemeLabel()));
-        headerView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13.5f);
-        headerView.setTypeface(AndroidUtilities.bold());
+        headerView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         headerView.setTextColor(SaragramThemeStudio.isDark(hdr) ? Color.WHITE : 0xFF111827);
         headerView.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(10), AndroidUtilities.dp(14), AndroidUtilities.dp(10));
         GradientDrawable hdrBg = new GradientDrawable();
         hdrBg.setColor(hdr);
-        float r = AndroidUtilities.dp(14);
-        hdrBg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        hdrBg.setCornerRadii(new float[]{
+                AndroidUtilities.dp(15), AndroidUtilities.dp(15),
+                AndroidUtilities.dp(15), AndroidUtilities.dp(15), 0, 0, 0, 0
+        });
         headerView.setBackground(hdrBg);
-        card.addView(headerView, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        card.addView(headerView);
 
-        TextView inBubble = new TextView(ctx);
-        inBubble.setText(fa ? "پیام طرف مقابل: سلام! این تم جدید ساراگرام خیلی شیک شده." : "Incoming: Hey! This new Saragram theme looks awesome.");
-        inBubble.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f);
+        LinearLayout body = new LinearLayout(context);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(10), AndroidUtilities.dp(12), AndroidUtilities.dp(12));
+
+        TextView inBubble = new TextView(context);
+        inBubble.setText(fa ? "سلام رفیق! چطوری؟ تم جدید چطوره؟" : "Hey friend! How is the new theme?");
+        inBubble.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         inBubble.setTextColor(SaragramThemeStudio.isDark(inC) ? 0xFFF3F4F6 : 0xFF111827);
         inBubble.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(8), AndroidUtilities.dp(12), AndroidUtilities.dp(8));
         GradientDrawable inBg = new GradientDrawable();
         inBg.setColor(inC);
-        inBg.setCornerRadius(AndroidUtilities.dp(14));
+        inBg.setCornerRadius(AndroidUtilities.dp(12));
         inBubble.setBackground(inBg);
         LinearLayout.LayoutParams inLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        inLp.gravity = Gravity.LEFT;
-        inLp.setMargins(AndroidUtilities.dp(12), AndroidUtilities.dp(10), AndroidUtilities.dp(40), AndroidUtilities.dp(6));
-        card.addView(inBubble, inLp);
+        inLp.gravity = Gravity.START;
+        inLp.bottomMargin = AndroidUtilities.dp(8);
+        body.addView(inBubble, inLp);
 
-        TextView outBubble = new TextView(ctx);
-        outBubble.setText(fa ? "پیام من: آره دقیقاً، رنگ حباب‌ها و کنتراست متن عالیه!" : "Outgoing: Totally! Crisp bubbles and contrast.");
-        outBubble.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f);
+        TextView outBubble = new TextView(context);
+        outBubble.setText(fa ? "عالیه! خیلی شیک و خوانا شده." : "Looks awesome and super clean!");
+        outBubble.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         outBubble.setTextColor(SaragramThemeStudio.isDark(outC) ? Color.WHITE : 0xFF111827);
         outBubble.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(8), AndroidUtilities.dp(12), AndroidUtilities.dp(8));
         GradientDrawable outBg = new GradientDrawable();
         outBg.setColor(outC);
-        outBg.setCornerRadius(AndroidUtilities.dp(14));
+        outBg.setCornerRadius(AndroidUtilities.dp(12));
         outBubble.setBackground(outBg);
         LinearLayout.LayoutParams outLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        outLp.gravity = Gravity.RIGHT;
-        outLp.setMargins(AndroidUtilities.dp(40), AndroidUtilities.dp(4), AndroidUtilities.dp(12), AndroidUtilities.dp(4));
-        card.addView(outBubble, outLp);
+        outLp.gravity = Gravity.END;
+        body.addView(outBubble, outLp);
 
-        LinearLayout wrapper = new LinearLayout(ctx);
-        wrapper.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(10), AndroidUtilities.dp(14), AndroidUtilities.dp(6));
-        wrapper.addView(card, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        card.addView(body);
+        wrapper.addView(card);
+        wrapper.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         wrapper.setContentDescription(fa
                 ? ("پیش‌نمایش تم فعال: " + SaragramThemeStudio.getCurrentThemeLabel())
                 : ("Active theme preview: " + SaragramThemeStudio.getCurrentThemeLabel()));
@@ -206,6 +232,7 @@ public class SaragramThemeSettingsActivity extends UniversalFragment {
         if (item.id >= ID_PRESET_BASE && item.id < ID_PRESET_BASE + 20) {
             int presetId = item.id - ID_PRESET_BASE;
             SaragramConfig.setChatThemePreset(presetId);
+            SaragramThemeStudio.invalidateCache();
             if (presetId >= SaragramThemeStudio.PRESET_BLUE_BLACK && presetId <= SaragramThemeStudio.PRESET_ROSE_GOLD) {
                 SaragramThemeStudio.Palette p = SaragramThemeStudio.getActivePalette();
                 if (p != null) {
@@ -222,28 +249,28 @@ public class SaragramThemeSettingsActivity extends UniversalFragment {
         }
         switch (item.id) {
             case ID_CUSTOM_OUT:
-                showColorPickerDialog(SaragramStrings.isPersian() ? "رنگ حباب پیام من" : "My Message Bubble",
+                showColorPickerDialog(SaragramStrings.isPersian() ? "انتخاب رنگ حباب پیام من" : "Pick My Message Bubble Color",
                         SaragramConfig.getCustomThemeOutBubble(), c -> {
                             SaragramConfig.setCustomThemeOutBubble(c);
                             activateCustomAndRefresh();
                         });
                 return;
             case ID_CUSTOM_IN:
-                showColorPickerDialog(SaragramStrings.isPersian() ? "رنگ حباب پیام طرف مقابل" : "Incoming Bubble",
+                showColorPickerDialog(SaragramStrings.isPersian() ? "انتخاب رنگ حباب پیام طرف مقابل" : "Pick Incoming Bubble Color",
                         SaragramConfig.getCustomThemeInBubble(), c -> {
                             SaragramConfig.setCustomThemeInBubble(c);
                             activateCustomAndRefresh();
                         });
                 return;
             case ID_CUSTOM_HEADER:
-                showColorPickerDialog(SaragramStrings.isPersian() ? "رنگ نوار بالا (هدر)" : "Top Header Bar",
+                showColorPickerDialog(SaragramStrings.isPersian() ? "انتخاب رنگ نوار بالا (هدر)" : "Pick Top Header Bar Color",
                         SaragramConfig.getCustomThemeHeader(), c -> {
                             SaragramConfig.setCustomThemeHeader(c);
                             activateCustomAndRefresh();
                         });
                 return;
             case ID_CUSTOM_BG:
-                showColorPickerDialog(SaragramStrings.isPersian() ? "رنگ پس‌زمینه چت" : "Chat Background",
+                showColorPickerDialog(SaragramStrings.isPersian() ? "انتخاب رنگ پس‌زمینه چت" : "Pick Chat Background Color",
                         SaragramConfig.getCustomThemeChatBg(), c -> {
                             SaragramConfig.setCustomThemeChatBg(c);
                             activateCustomAndRefresh();
@@ -273,25 +300,88 @@ public class SaragramThemeSettingsActivity extends UniversalFragment {
 
     private void showColorPickerDialog(String title, int currentColor, ColorCallback cb) {
         if (!SaragramUi.isActivityUsable(getParentActivity())) return;
-        boolean fa = SaragramStrings.isPersian();
-        CharSequence[] items = new CharSequence[SWATCH_COLORS.length + 1];
-        for (int i = 0; i < SWATCH_COLORS.length; i++) {
-            String label = fa ? SWATCH_NAMES_FA[i] : SWATCH_NAMES_EN[i];
-            items[i] = (SWATCH_COLORS[i] == currentColor ? "✓ " : "") + label + " (" + colorHex(SWATCH_COLORS[i]) + ")";
-        }
-        items[SWATCH_COLORS.length] = fa ? "ورود کد رنگ دلخواه (#RRGGBB)..." : "Enter custom hex color (#RRGGBB)...";
+        final Context ctx = getParentActivity();
+        final boolean fa = SaragramStrings.isPersian();
 
-        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        ListView colorList = new ListView(ctx);
+        colorList.setDivider(null);
+        colorList.setDividerHeight(0);
+        colorList.setPadding(0, AndroidUtilities.dp(6), 0, AndroidUtilities.dp(6));
+        colorList.setClipToPadding(false);
+
+        final int totalCount = SWATCH_COLORS.length + 1;
+        colorList.setAdapter(new BaseAdapter() {
+            @Override
+            public int getCount() {
+                return totalCount;
+            }
+
+            @Override
+            public Object getItem(int position) {
+                return position;
+            }
+
+            @Override
+            public long getItemId(int position) {
+                return position;
+            }
+
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(AndroidUtilities.dp(20), AndroidUtilities.dp(11), AndroidUtilities.dp(20), AndroidUtilities.dp(11));
+
+                View dot = new View(ctx);
+                LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(AndroidUtilities.dp(24), AndroidUtilities.dp(24));
+                dotLp.setMarginEnd(AndroidUtilities.dp(14));
+                GradientDrawable dotBg = new GradientDrawable();
+                dotBg.setShape(GradientDrawable.OVAL);
+
+                TextView label = new TextView(ctx);
+                label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+                label.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+
+                if (position < SWATCH_COLORS.length) {
+                    int color = SWATCH_COLORS[position];
+                    boolean selected = (color & 0xFFFFFF) == (currentColor & 0xFFFFFF);
+                    dotBg.setColor(color);
+                    dotBg.setStroke(AndroidUtilities.dp(1), 0x44888888);
+                    dot.setBackground(dotBg);
+                    String name = fa ? SWATCH_NAMES_FA[position] : SWATCH_NAMES_EN[position];
+                    label.setText(selected ? (name + (fa ? " (انتخاب فعلی)" : " (Selected)")) : name);
+                    row.setContentDescription(label.getText());
+                } else {
+                    dotBg.setColor(currentColor);
+                    dotBg.setStroke(AndroidUtilities.dp(2), Theme.getColor(Theme.key_windowBackgroundWhiteBlueHeader));
+                    dot.setBackground(dotBg);
+                    label.setText(fa ? "ورود کد رنگ دلخواه (پیشرفته)" : "Enter custom hex code (Advanced)");
+                    row.setContentDescription(label.getText());
+                }
+
+                row.addView(dot, dotLp);
+                row.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                return row;
+            }
+        });
+
+        AlertDialog.Builder b = new AlertDialog.Builder(ctx);
         b.setTitle(title);
-        b.setItems(items, (d, which) -> {
+        b.setView(colorList);
+        b.setNegativeButton(SaragramStrings.get("cancel"), null);
+        final AlertDialog dialog = b.create();
+        colorList.setOnItemClickListener((parent, v, which, id) -> {
+            dialog.dismiss();
             if (which == SWATCH_COLORS.length) {
                 showHexInputDialog(title, currentColor, cb);
             } else if (which >= 0 && which < SWATCH_COLORS.length) {
                 cb.onPicked(SWATCH_COLORS[which]);
+                String pickedName = fa ? SWATCH_NAMES_FA[which] : SWATCH_NAMES_EN[which];
+                SaragramUi.showBulletinSafe(this, R.raw.contact_check, pickedName);
             }
         });
-        b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        SaragramUi.showDialogSafe(getParentActivity(), this, b);
+        showDialog(dialog);
     }
 
     private void showHexInputDialog(String title, int currentColor, ColorCallback cb) {
@@ -303,7 +393,7 @@ public class SaragramThemeSettingsActivity extends UniversalFragment {
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
         EditText input = SaragramUi.addLabeledInput(box, getParentActivity(),
                 fa ? "کد رنگ هگز (مثال #8F1D3E):" : "Hex color code (e.g. #8F1D3E):",
-                "#1D63ED", InputType.TYPE_CLASS_TEXT, false);
+                "#8F1D3E", InputType.TYPE_CLASS_TEXT, false);
         input.setText(colorHex(currentColor));
 
         AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
@@ -321,6 +411,16 @@ public class SaragramThemeSettingsActivity extends UniversalFragment {
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
         SaragramUi.showDialogSafe(getParentActivity(), this, b);
+    }
+
+    private static String resolveColorLabel(int color, boolean fa) {
+        int rgb = color & 0xFFFFFF;
+        for (int i = 0; i < SWATCH_COLORS.length; i++) {
+            if ((SWATCH_COLORS[i] & 0xFFFFFF) == rgb) {
+                return fa ? SWATCH_NAMES_FA[i] : SWATCH_NAMES_EN[i];
+            }
+        }
+        return (fa ? "رنگ دلخواه (" : "Custom (") + colorHex(color) + ")";
     }
 
     private static String colorHex(int color) {

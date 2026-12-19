@@ -8841,7 +8841,7 @@ public class Theme {
     }
 
     public static int getCurrentColor(int key) {
-        return currentColors.get(key);
+        return org.telegram.saragram.SaragramAmoledTheme.maybeOverrideColor(key, currentColors.get(key));
     }
 
     public static int getColor(int key) {

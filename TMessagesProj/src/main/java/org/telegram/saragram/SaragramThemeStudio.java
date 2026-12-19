@@ -63,10 +63,19 @@ public final class SaragramThemeStudio {
                     0xFFAD4D6E, 0xFF22171C, 0xFF6F2A43, 0xFF140D11),
     };
 
-    private static int cachedBgColor = 0;
-    private static android.graphics.drawable.ColorDrawable cachedBgDrawable;
+    private static volatile int cachedBgColor = 0;
+    private static volatile android.graphics.drawable.ColorDrawable cachedBgDrawable;
+    private static volatile Palette cachedActivePalette = null;
+    private static volatile boolean cacheInitialized = false;
 
     private SaragramThemeStudio() {
+    }
+
+    public static void invalidateCache() {
+        cacheInitialized = false;
+        cachedActivePalette = null;
+        cachedBgDrawable = null;
+        cachedBgColor = 0;
     }
 
     public static android.graphics.drawable.Drawable getCachedBackgroundDrawable() {
@@ -82,16 +91,17 @@ public final class SaragramThemeStudio {
     }
 
     public static boolean isActive() {
-        return SaragramConfig.getChatThemePreset() != PRESET_DEFAULT;
+        return getActivePalette() != null;
     }
 
     public static Palette getActivePalette() {
-        int preset = SaragramConfig.getChatThemePreset();
-        if (preset == PRESET_DEFAULT) {
-            return null;
+        if (cacheInitialized) {
+            return cachedActivePalette;
         }
+        int preset = SaragramConfig.getChatThemePreset();
+        Palette resolved = null;
         if (preset == PRESET_CUSTOM) {
-            return new Palette(
+            resolved = new Palette(
                     PRESET_CUSTOM,
                     "تم شخصی‌سازی‌شده",
                     "Custom Theme",
@@ -100,13 +110,17 @@ public final class SaragramThemeStudio {
                     SaragramConfig.getCustomThemeHeader(),
                     SaragramConfig.getCustomThemeChatBg()
             );
-        }
-        for (Palette p : PRESETS) {
-            if (p.id == preset) {
-                return p;
+        } else if (preset != PRESET_DEFAULT) {
+            for (Palette p : PRESETS) {
+                if (p.id == preset) {
+                    resolved = p;
+                    break;
+                }
             }
         }
-        return null;
+        cachedActivePalette = resolved;
+        cacheInitialized = true;
+        return resolved;
     }
 
     public static String getCurrentThemeLabel() {
@@ -128,10 +142,14 @@ public final class SaragramThemeStudio {
 
     public static void applyLiveRefresh(Activity activity) {
         try {
+            invalidateCache();
+            getActivePalette();
+            Theme.applyCommonTheme();
+            Theme.applyChatTheme(false, true);
             if (activity != null) {
                 Theme.reloadAllResources(activity);
             }
-            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false);
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false, false, false);
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface);
         } catch (Throwable ignore) {
         }

@@ -37,6 +37,7 @@ public final class SaragramA11yProTools {
     public static final int HAPTIC_VIP_MSG = 5;
 
     private static final ConcurrentHashMap<String, Integer> LAST_PROGRESS_STEP = new ConcurrentHashMap<>();
+    private static volatile long recordingQuietUntilMs = 0L;
 
     private SaragramA11yProTools() {
     }
@@ -46,20 +47,29 @@ public final class SaragramA11yProTools {
         return ctx == null ? null : ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    public static void markRecordingStartQuietWindow() {
+        recordingQuietUntilMs = android.os.SystemClock.elapsedRealtime() + 850L;
+        try {
+            Context ctx = ApplicationLoader.applicationContext;
+            if (ctx != null) {
+                AccessibilityManager am = (AccessibilityManager) ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
+                if (am != null && am.isEnabled()) {
+                    am.interrupt();
+                }
+            }
+        } catch (Throwable ignore) {
+        }
+    }
+
+    public static boolean isRecordingStartQuietWindow() {
+        return android.os.SystemClock.elapsedRealtime() < recordingQuietUntilMs;
+    }
+
     // --- Feature #21: Clean-Mic Zero-TalkBack Recording Guard ---
 
     public static void onBeforeVoiceRecordingStart() {
+        markRecordingStartQuietWindow();
         if (SaragramConfig.isCleanMicRecordingGuard()) {
-            try {
-                Context ctx = ApplicationLoader.applicationContext;
-                if (ctx != null) {
-                    AccessibilityManager am = (AccessibilityManager) ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
-                    if (am != null && am.isEnabled()) {
-                        am.interrupt();
-                    }
-                }
-            } catch (Throwable ignore) {
-            }
             vibratePattern(HAPTIC_RECORD_START);
         }
     }
