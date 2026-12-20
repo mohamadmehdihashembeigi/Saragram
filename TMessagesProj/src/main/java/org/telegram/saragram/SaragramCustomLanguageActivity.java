@@ -19,7 +19,6 @@ import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -30,8 +29,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Full Custom Language editor UI: toggle ON/OFF, curated popular labels (voice/recording/typing/buttons),
- * live search across app strings, global word replacement rules, fun preset, cloud packs, and JSON export/import.
+ * Full Custom Language editor UI: toggle ON/OFF, 8 auto-multilingual fun packs (Panda, Meowi,
+ * Juju, Pirate, Robot/Space, Royal, Gamer, Classic Fun), curated popular labels, live search,
+ * global word replacement rules, cloud packs, and JSON export/import.
  */
 public class SaragramCustomLanguageActivity extends UniversalFragment {
 
@@ -41,14 +41,12 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
     private static final int ID_SEARCH = 1;
     private static final int ID_ENABLE = 10;
     private static final int ID_ADD_WORD_RULE = 11;
-    private static final int ID_FUN_PRESET = 12;
-    private static final int ID_MEOWI_PRESET = 17;
-    private static final int ID_JUJU_PRESET = 18;
     private static final int ID_CLOUD_PACKS = 13;
     private static final int ID_EXPORT = 14;
     private static final int ID_IMPORT = 15;
     private static final int ID_RESET = 16;
 
+    private static final int BASE_BUILTIN_PACK = 500;
     private static final int BASE_WORD_RULE = 1000;
     private static final int BASE_PRESET_ITEM = 3000;
 
@@ -121,7 +119,7 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        Map<String, String> overrides = SaragramCustomLanguageManager.getKeyOverrides();
+        boolean fa = SaragramStrings.isPersian();
 
         if (!TextUtils.isEmpty(searchQuery)) {
             shownPresets = SaragramCustomLanguageManager.searchKnownStrings(searchQuery);
@@ -132,8 +130,8 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
             items.add(UItem.asHeader(SaragramStrings.format("settings_search_results_fmt", shownPresets.size())));
             for (int i = 0; i < shownPresets.size(); i++) {
                 SaragramCustomLanguageManager.PresetItem p = shownPresets.get(i);
-                String val = overrides.containsKey(p.key) ? overrides.get(p.key) : p.sampleFa;
-                items.add(UItem.asButton(BASE_PRESET_ITEM + i, p.labelFa, val));
+                String val = SaragramCustomLanguageManager.getEffectiveDisplayValue(p.key, p.getSample());
+                items.add(UItem.asButton(BASE_PRESET_ITEM + i, p.getLabel(), val));
             }
             return;
         }
@@ -142,10 +140,20 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_ENABLE, SaragramStrings.get("custom_lang_enable"))
                 .setChecked(SaragramCustomLanguageManager.isEnabled()));
         items.add(UItem.asButton(ID_ADD_WORD_RULE, SaragramStrings.get("custom_lang_add_word")));
-        items.add(UItem.asButton(ID_MEOWI_PRESET, SaragramStrings.isPersian() ? "اعمال پک کامل «میویی (پیشی)»" : "Apply Complete Meowi (Cat) Pack"));
-        items.add(UItem.asButton(ID_JUJU_PRESET, SaragramStrings.isPersian() ? "اعمال پک کامل «جوجو»" : "Apply Complete Juju (Chick) Pack"));
-        items.add(UItem.asButton(ID_FUN_PRESET, SaragramStrings.get("custom_lang_fun_preset")));
         items.add(UItem.asShadow(SaragramStrings.get("custom_lang_brand_lock_info")));
+
+        items.add(UItem.asHeader(fa ? "پک‌های بامزه و هوشمند (هماهنگ با هر زبان تلگرام)" : "Multilingual Fun Packs (Auto-Adapts to App Language)"));
+        String activeId = SaragramCustomLanguageManager.getActivePackId();
+        List<SaragramCustomLanguageManager.FunPackInfo> packs = SaragramCustomLanguageManager.BUILTIN_PACKS;
+        for (int i = 0; i < packs.size(); i++) {
+            SaragramCustomLanguageManager.FunPackInfo pack = packs.get(i);
+            boolean isActive = SaragramCustomLanguageManager.isEnabled() && pack.id.equals(activeId);
+            String badge = isActive ? (fa ? "فعال" : "Active") : "";
+            items.add(UItem.asButton(BASE_BUILTIN_PACK + i, pack.getTitle() + " — " + pack.getDesc(), badge));
+        }
+        items.add(UItem.asShadow(fa
+                ? "هر پک بامزه‌ای انتخاب کنید، با تغییر زبان تلگرام (فارسی، انگلیسی، عربی، ترکی، روسی، اسپانیایی، فرانسوی، آلمانی و...) به‌صورت خودکار به همان زبان نمایش داده می‌شود."
+                : "Every fun pack automatically adapts to whichever Telegram interface language you choose while keeping its playful personality."));
 
         shownRules = SaragramCustomLanguageManager.getWordRules();
         if (!shownRules.isEmpty()) {
@@ -160,12 +168,13 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         String lastCat = "";
         for (int i = 0; i < shownPresets.size(); i++) {
             SaragramCustomLanguageManager.PresetItem p = shownPresets.get(i);
-            if (!p.categoryFa.equals(lastCat)) {
-                lastCat = p.categoryFa;
+            String cat = p.getCategory();
+            if (!cat.equals(lastCat)) {
+                lastCat = cat;
                 items.add(UItem.asHeader(lastCat));
             }
-            String curVal = overrides.containsKey(p.key) ? overrides.get(p.key) : p.sampleFa;
-            items.add(UItem.asButton(BASE_PRESET_ITEM + i, p.labelFa, curVal));
+            String curVal = SaragramCustomLanguageManager.getEffectiveDisplayValue(p.key, p.getSample());
+            items.add(UItem.asButton(BASE_PRESET_ITEM + i, p.getLabel(), curVal));
         }
 
         items.add(UItem.asHeader(SaragramStrings.get("custom_lang_sec_packs")));
@@ -192,30 +201,25 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
             showAddWordRuleDialog();
             return;
         }
-        if (item.id == ID_MEOWI_PRESET) {
-            SaragramCustomLanguageManager.applyMeowiPreset();
-            notifyLanguageChanged();
-            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_applied"));
-            refresh();
-            return;
-        }
-        if (item.id == ID_JUJU_PRESET) {
-            SaragramCustomLanguageManager.applyJujuPreset();
-            notifyLanguageChanged();
-            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_applied"));
-            refresh();
-            return;
-        }
-        if (item.id == ID_FUN_PRESET) {
-            SaragramCustomLanguageManager.applyFunPersianPreset();
-            notifyLanguageChanged();
-            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_applied"));
-            refresh();
+        if (item.id >= BASE_BUILTIN_PACK && item.id < BASE_WORD_RULE) {
+            int idx = item.id - BASE_BUILTIN_PACK;
+            List<SaragramCustomLanguageManager.FunPackInfo> packs = SaragramCustomLanguageManager.BUILTIN_PACKS;
+            if (idx >= 0 && idx < packs.size()) {
+                SaragramCustomLanguageManager.FunPackInfo pack = packs.get(idx);
+                SaragramCustomLanguageManager.applyBuiltInPack(pack.id);
+                notifyLanguageChanged();
+                String msg = SaragramStrings.isPersian()
+                        ? (pack.getTitle() + " فعال شد.")
+                        : (pack.getTitle() + " activated.");
+                SaragramUi.showBulletinSafe(this, R.raw.contact_check, msg);
+                SaragramAccessibility.announce(msg);
+                refresh();
+            }
             return;
         }
         if (item.id == ID_CLOUD_PACKS) {
             SaragramPanelClient.showCloudLangPacksDialog(getParentActivity(), this, () -> {
-                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                notifyLanguageChanged();
                 refresh();
             });
             return;
@@ -243,8 +247,9 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         }
         if (item.id == ID_RESET) {
             SaragramCustomLanguageManager.resetAll();
-            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            notifyLanguageChanged();
             SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_reset_done"));
+            SaragramAccessibility.announce(SaragramStrings.get("custom_lang_reset_done"));
             refresh();
             return;
         }
@@ -257,6 +262,7 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
                 b.setMessage(r.find + " -> " + r.replace);
                 b.setPositiveButton(SaragramStrings.get("clear"), (d, w) -> {
                     SaragramCustomLanguageManager.removeWordRule(r.find);
+                    notifyLanguageChanged();
                     refresh();
                 });
                 b.setNegativeButton(SaragramStrings.get("cancel"), null);
@@ -309,7 +315,8 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
     private void showEditPresetDialog(SaragramCustomLanguageManager.PresetItem item) {
         Activity act = getParentActivity();
         if (act == null) return;
-        EditText input = createStyledInput(act, item.sampleFa);
+        String sample = item.getSample();
+        EditText input = createStyledInput(act, sample);
         Map<String, String> overrides = SaragramCustomLanguageManager.getKeyOverrides();
         input.setText(overrides.containsKey(item.key) ? overrides.get(item.key) : "");
 
@@ -319,22 +326,22 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         box.setPadding(pad, AndroidUtilities.dp(10), pad, AndroidUtilities.dp(6));
         boolean fa = SaragramStrings.isPersian();
         box.addView(createFieldLabel(act,
-                fa ? ("متن جایگزین برای «" + item.sampleFa + "»:") : ("Replacement text for \"" + item.sampleFa + "\":"),
+                fa ? ("متن جایگزین برای «" + sample + "»:") : ("Replacement text for \"" + sample + "\":"),
                 input.getId(), 0));
         box.addView(input, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         AlertDialog.Builder b = new AlertDialog.Builder(act);
-        b.setTitle(item.labelFa);
+        b.setTitle(item.getLabel());
         b.setView(box);
         b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
             String val = input.getText() != null ? input.getText().toString().trim() : "";
             SaragramCustomLanguageManager.setKeyOverride(item.key, val);
-            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            notifyLanguageChanged();
             refresh();
         });
         b.setNeutralButton(SaragramStrings.get("custom_lang_restore_one"), (d, w) -> {
             SaragramCustomLanguageManager.setKeyOverride(item.key, "");
-            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            notifyLanguageChanged();
             refresh();
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
@@ -373,7 +380,7 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
                 return;
             }
             if (SaragramCustomLanguageManager.addWordRule(f, r)) {
-                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                notifyLanguageChanged();
                 refresh();
             }
         });
@@ -394,7 +401,7 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         } else if (requestCode == REQ_IMPORT_LANG) {
             boolean ok = SaragramCustomLanguageManager.importFromUri(getParentActivity(), uri);
             if (ok) {
-                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                notifyLanguageChanged();
                 SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_imported"));
                 refresh();
             } else {

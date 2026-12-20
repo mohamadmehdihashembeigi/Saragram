@@ -814,6 +814,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         default void saragramReadImageOcr(ChatMessageCell cell) {
         }
 
+        default void saragramOnMessageAccessibilityFocused(ChatMessageCell cell) {
+        }
+
         default void videoTimerReached() {
         }
 
@@ -23727,6 +23730,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             ? org.telegram.saragram.SaragramA11yUltraTools.HAPTIC_OUTGOING
                             : org.telegram.saragram.SaragramA11yUltraTools.HAPTIC_INCOMING
             );
+            if (delegate != null) {
+                delegate.saragramOnMessageAccessibilityFocused(this);
+            }
         }
         if (currentMessageObject.isVoice() || currentMessageObject.isRoundVideo() || currentMessageObject.isMusic() && MediaController.getInstance().isPlayingMessage(currentMessageObject)) {
             if (seekBarAccessibilityDelegate.performAccessibilityActionInternal(action, arguments)) {

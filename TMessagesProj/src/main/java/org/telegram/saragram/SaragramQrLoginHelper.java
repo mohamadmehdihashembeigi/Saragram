@@ -48,6 +48,7 @@ public final class SaragramQrLoginHelper {
         ImageView qrImage = new ImageView(context);
         qrImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         qrImage.setBackgroundColor(Color.WHITE);
+        qrImage.setContentDescription(SaragramStrings.get("qr_login_title"));
         int qrPx = AndroidUtilities.dp(240);
         container.addView(qrImage, LayoutHelper.createLinear(240, 240, Gravity.CENTER_HORIZONTAL, 0, 8, 0, 12));
 

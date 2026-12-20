@@ -51,6 +51,7 @@ public final class SaragramQrGenerator {
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         imageView.setBackgroundColor(Color.WHITE);
         imageView.setImageBitmap(bmp);
+        imageView.setContentDescription(TextUtils.isEmpty(title) ? SaragramStrings.get("qr_gen_title") : title);
         container.addView(imageView, LayoutHelper.createLinear(240, 240, Gravity.CENTER_HORIZONTAL, 0, 8, 0, 10));
 
         TextView caption = new TextView(context);

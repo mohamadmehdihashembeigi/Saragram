@@ -339,6 +339,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         void needStartRecordAudio(int state);
 
+        default void onSaragramRecordingLockChanged() {
+        }
+
         void needShowMediaBanHint();
 
         void onStickersExpandedChange();
@@ -7368,6 +7371,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         animatorSet.start();
         voiceLiveSync(); // [VOICE-LIVE] locked: the live transcript starts now
+        if (delegate != null) {
+            delegate.onSaragramRecordingLockChanged();
+        }
     }
 
     public int getBackgroundTop() {
@@ -9074,7 +9080,11 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public boolean isRecordLocked() {
-        return recordingAudioVideo && recordCircle.isSendButtonVisible();
+        return recordingAudioVideo && recordCircle != null && recordCircle.isSendButtonVisible();
+    }
+
+    public boolean isRecordingHoldUnlocked() {
+        return isRecordingAudioVideo() && !isRecordLocked();
     }
 
     public boolean isVoiceOnce() {
@@ -13747,6 +13757,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
             accountInstance.getMessagesController().sendTyping(dialog_id, getThreadMessageId(), 2, 0);
             recordInterfaceState = 0;
+            if (delegate != null) {
+                delegate.onSaragramRecordingLockChanged();
+            }
             if (emojiView != null) {
                 emojiView.setEnabled(true);
             }

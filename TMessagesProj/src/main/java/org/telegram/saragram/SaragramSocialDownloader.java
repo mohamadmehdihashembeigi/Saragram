@@ -113,7 +113,7 @@ public final class SaragramSocialDownloader {
         EditText urlInput = SaragramUi.addLabeledInput(
                 box,
                 activity,
-                fa ? "لینک یوتیوب، اینستاگرام، تیک‌تاک، ایکس، آپارات و...:" : "YouTube, Instagram, TikTok, X, Aparat URL:",
+                fa ? "لینک یوتیوب، اسپاتیفای، ساندکلاد، اینستاگرام، تیک‌تاک، ایکس، آپارات و...:" : "YouTube, Spotify, SoundCloud, Instagram, TikTok, X, Aparat URL:",
                 "https://...",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI,
                 false
@@ -459,9 +459,30 @@ public final class SaragramSocialDownloader {
 
                 String ext = "mp3".equals(fmt) ? "mp3" : "mp4";
                 String mime = "mp3".equals(fmt) ? "audio/mpeg" : "video/mp4";
-                String safeName = SaragramMediaSaver.sanitizeFileName(title);
-                if (safeName.length() > 55) safeName = safeName.substring(0, 55).trim();
-                String fileName = safeName + "_" + fmt + "." + ext;
+                String lyricsToken = conn.getHeaderField("X-Lyrics-Token");
+                boolean hasCoverArt = "1".equals(conn.getHeaderField("X-Has-Cover"));
+                boolean hasEmbeddedLyrics = "1".equals(conn.getHeaderField("X-Has-Lyrics"));
+
+                String origFileHdr = conn.getHeaderField("X-Original-Filename");
+                String cleanBase = null;
+                if (!TextUtils.isEmpty(origFileHdr)) {
+                    try {
+                        String decoded = java.net.URLDecoder.decode(origFileHdr.trim(), "UTF-8");
+                        int dot = decoded.lastIndexOf('.');
+                        if (dot > 0) {
+                            decoded = decoded.substring(0, dot);
+                        }
+                        cleanBase = SaragramMediaSaver.sanitizeFileName(decoded);
+                    } catch (Throwable ignore) {
+                    }
+                }
+                if (TextUtils.isEmpty(cleanBase)) {
+                    cleanBase = SaragramMediaSaver.sanitizeFileName(title);
+                }
+                if (cleanBase.length() > 105) {
+                    cleanBase = cleanBase.substring(0, 105).trim();
+                }
+                String fileName = cleanBase + "." + ext;
 
                 File cacheDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE);
                 if (cacheDir == null || !cacheDir.exists()) cacheDir = appCtx.getCacheDir();
@@ -533,6 +554,18 @@ public final class SaragramSocialDownloader {
                 Uri savedUri = SaragramMediaSaver.saveFileToSaragramDownloadsUri(
                         appCtx, cacheFile, fileName, mime, "Saragram/Social");
                 boolean saved = savedUri != null;
+
+                // Report #10: Save matching synced .lrc sidecar file next to downloaded music
+                boolean savedLrcSidecar = false;
+                String lrcFileName = cleanBase + ".lrc";
+                if ("mp3".equals(fmt) && !TextUtils.isEmpty(lyricsToken) && !task.cancelled.get()) {
+                    String lrcContent = fetchSyncedLyricsText(lyricsToken);
+                    if (!TextUtils.isEmpty(lrcContent)) {
+                        savedLrcSidecar = SaragramMediaSaver.saveTextToSubfolder(
+                                appCtx, lrcFileName, lrcContent, "Saragram/Social");
+                    }
+                }
+
                 Uri actionUri = savedUri != null ? savedUri : SaragramMediaSaver.getFileProviderUri(appCtx, cacheFile);
                 String saveFolderLabel = !TextUtils.isEmpty(SaragramConfig.getCustomDownloadDirUri())
                         ? (fa ? "پوشه دانلود انتخابی شما" : "Your custom downloads folder")
@@ -542,15 +575,32 @@ public final class SaragramSocialDownloader {
                 postCompleteNotification(nm, appCtx, notifId, fa, fileName, saveFolderLabel, finalSize, actionUri, mime);
                 SaragramA11yUltraTools.onFileDownloadCompleted(fileName, finalSize);
 
+                String extraTagInfo = "";
+                if ("mp3".equals(fmt)) {
+                    StringBuilder extra = new StringBuilder();
+                    if (hasCoverArt) {
+                        extra.append(fa ? "\nتگ و کاور آلبوم: روی فایل ثبت شد" : "\nTags & Cover Art: Embedded");
+                    }
+                    if (hasEmbeddedLyrics || savedLrcSidecar) {
+                        extra.append(fa
+                                ? (savedLrcSidecar ? ("\nمتن هماهنگ آهنگ: داخل فایل + فایل " + lrcFileName) : "\nمتن هماهنگ آهنگ: داخل فایل ثبت شد")
+                                : (savedLrcSidecar ? ("\nSynced Lyrics: Embedded + " + lrcFileName) : "\nSynced Lyrics: Embedded"));
+                    }
+                    extraTagInfo = extra.toString();
+                }
+
                 String doneAnnouncement = fa
-                        ? ("دانلود " + fileName + " کامل شد و در " + saveFolderLabel + " ذخیره شد.")
-                        : (fileName + " downloaded and saved to " + saveFolderLabel);
+                        ? ("دانلود " + fileName + " کامل شد و در " + saveFolderLabel + " ذخیره شد."
+                           + (savedLrcSidecar ? " فایل متن هماهنگ ال آر سی نیز ذخیره شد." : ""))
+                        : (fileName + " downloaded and saved to " + saveFolderLabel
+                           + (savedLrcSidecar ? ". Synced LRC lyrics saved." : ""));
                 AndroidUtilities.runOnUIThread(() -> SaragramAccessibility.announce(doneAnnouncement));
 
                 final File finalCache = cacheFile;
                 final String finalFileName = fileName;
                 final String finalMime = mime;
                 final Uri finalSavedUri = actionUri;
+                final String finalExtraInfo = extraTagInfo;
 
                 AndroidUtilities.runOnUIThread(() -> {
                     Activity a = actRef.get();
@@ -559,8 +609,8 @@ public final class SaragramSocialDownloader {
                         return;
                     }
                     String msg = saved
-                            ? (fa ? ("فایل با موفقیت ذخیره شد:\n" + finalFileName + "\nمسیر: " + saveFolderLabel + "\nحجم: " + AndroidUtilities.formatFileSize(finalSize))
-                                : ("Saved successfully:\n" + finalFileName + "\nPath: " + saveFolderLabel + "\nSize: " + AndroidUtilities.formatFileSize(finalSize)))
+                            ? (fa ? ("فایل با موفقیت ذخیره شد:\n" + finalFileName + "\nمسیر: " + saveFolderLabel + "\nحجم: " + AndroidUtilities.formatFileSize(finalSize) + finalExtraInfo)
+                                : ("Saved successfully:\n" + finalFileName + "\nPath: " + saveFolderLabel + "\nSize: " + AndroidUtilities.formatFileSize(finalSize) + finalExtraInfo))
                             : (fa ? "فایل دریافت شد و آماده باز کردن یا اشتراک‌گذاری است." : "File downloaded and ready to open or share.");
                     AlertDialog.Builder b = new AlertDialog.Builder(a);
                     b.setTitle(fa ? "دانلود کامل شد" : "Download Complete");
@@ -620,6 +670,30 @@ public final class SaragramSocialDownloader {
                 }
             }
         });
+    }
+
+    private static String fetchSyncedLyricsText(String token) {
+        if (TextUtils.isEmpty(token)) return "";
+        HttpURLConnection lrcConn = null;
+        try {
+            lrcConn = (HttpURLConnection) new URL(BASE_URL + "/lyrics/" + Uri.encode(token)).openConnection();
+            lrcConn.setRequestMethod("GET");
+            lrcConn.setConnectTimeout(10000);
+            lrcConn.setReadTimeout(15000);
+            lrcConn.setRequestProperty("User-Agent", "Saragram/" + BuildConfig.SARAGRAM_VERSION);
+            if (lrcConn.getResponseCode() == 200) {
+                return readAll(lrcConn.getInputStream()).trim();
+            }
+        } catch (Throwable ignore) {
+        } finally {
+            if (lrcConn != null) {
+                try {
+                    lrcConn.disconnect();
+                } catch (Throwable ignore) {
+                }
+            }
+        }
+        return "";
     }
 
     private static String readAll(InputStream is) {

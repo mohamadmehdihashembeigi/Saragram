@@ -2809,13 +2809,16 @@ public class ChatActivity extends BaseFragment implements
                 overlayView.setVisibility(visibility);
             }
             if (state == 0) {
-                // Keep chatListView accessible so users can play messages while recording,
-                // while silencing TalkBack transition chatter and preventing focus jump to the top Back button.
                 org.telegram.saragram.SaragramA11yProTools.markRecordingStartQuietWindow();
                 if (actionBar != null) {
                     actionBar.clearFocus();
                 }
             }
+            updateMessageListAccessibilityVisibility();
+        }
+
+        @Override
+        public void onSaragramRecordingLockChanged() {
             updateMessageListAccessibilityVisibility();
         }
 
@@ -5687,6 +5690,10 @@ public class ChatActivity extends BaseFragment implements
                 if (scrimPopupWindow != null) {
                     return false;
                 }
+                if (AndroidUtilities.isAccessibilityTouchExplorationEnabled() && child != null && child.getParent() == this) {
+                    saragramEnsureCellInSafeViewport(child);
+                    return true;
+                }
                 return super.requestChildRectangleOnScreen(child, rect, immediate);
             }
 
@@ -7391,64 +7398,6 @@ public class ChatActivity extends BaseFragment implements
                 if (collection != null) {
                     info.setCollectionInfo(AccessibilityNodeInfo.CollectionInfo.obtain(collection.getRowCount(), 1, false));
                 }
-                boolean canDown = canScrollVertically(1);
-                boolean canUp = canScrollVertically(-1);
-                if (canDown || canUp) {
-                    info.setScrollable(true);
-                    if (canDown) {
-                        info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN);
-                        }
-                    }
-                    if (canUp) {
-                        info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP);
-                        }
-                    }
-                }
-            }
-
-            @Override
-            public boolean performAccessibilityAction(int action, Bundle arguments) {
-                if (currentEncryptedChat == null) {
-                    boolean isForward = action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
-                            || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && action == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.getId());
-                    boolean isBackward = action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-                            || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && action == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.getId());
-                    if (isForward || isBackward) {
-                        int dir = isForward ? 1 : -1;
-                        if (canScrollVertically(dir)) {
-                            int usableH = Math.max(dp(180), (int) (getHeight() - chatListViewPaddingTop - getPaddingBottom()));
-                            int delta = Math.max(dp(120), (int) (usableH * 0.65f)) * dir;
-                            scrollBy(0, delta);
-                            AccessibilityEvent ev = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_SCROLLED);
-                            ev.setPackageName(getContext().getPackageName());
-                            ev.setClassName(getClass().getName());
-                            ev.setSource(this);
-                            ev.setScrollable(true);
-                            int total = chatAdapter != null ? chatAdapter.getItemCount() : 0;
-                            ev.setItemCount(total);
-                            if (chatLayoutManager != null && total > 0) {
-                                int firstVis = chatLayoutManager.findFirstVisibleItemPosition();
-                                int lastVis = chatLayoutManager.findLastVisibleItemPosition();
-                                if (chatLayoutManager.getReverseLayout()) {
-                                    int topChron = lastVis >= 0 ? Math.max(0, (total - 1) - lastVis) : 0;
-                                    int botChron = firstVis >= 0 ? Math.max(0, (total - 1) - firstVis) : total - 1;
-                                    ev.setFromIndex(Math.min(topChron, botChron));
-                                    ev.setToIndex(Math.max(topChron, botChron));
-                                } else {
-                                    ev.setFromIndex(Math.max(0, firstVis));
-                                    ev.setToIndex(Math.max(0, lastVis));
-                                }
-                            }
-                            sendAccessibilityEventUnchecked(ev);
-                            return true;
-                        }
-                    }
-                }
-                return super.performAccessibilityAction(action, arguments);
             }
 
             @Override
@@ -7758,6 +7707,45 @@ public class ChatActivity extends BaseFragment implements
                     animatorPullingDownContainerVisibility.setValue(pullingDownOffset > 0 && chatListView.getScrollState() == RecyclerView.SCROLL_STATE_DRAGGING, true);
                 }
                 return scrolled;
+            }
+
+            @Override
+            public void onInitializeAccessibilityNodeInfo(RecyclerView.Recycler recycler, RecyclerView.State state, androidx.core.view.accessibility.AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(recycler, state, info);
+                if (currentEncryptedChat != null || chatListView == null) {
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    if (chatListView.canScrollVertically(-1)) {
+                        info.addAction(androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_SCROLL_UP);
+                    }
+                    if (chatListView.canScrollVertically(1)) {
+                        info.addAction(androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_SCROLL_DOWN);
+                    }
+                }
+            }
+
+            @Override
+            public boolean performAccessibilityAction(RecyclerView.Recycler recycler, RecyclerView.State state, int action, Bundle args) {
+                if (currentEncryptedChat == null && chatListView != null) {
+                    boolean isForward = action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                            || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && action == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.getId());
+                    boolean isBackward = action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                            || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && action == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.getId());
+                    if (isForward || isBackward) {
+                        int dir = isForward ? 1 : -1;
+                        if (chatListView.canScrollVertically(dir)) {
+                            chatListView.stopScroll();
+                            chatListView.saragramAllowAccessibilityUpdatesBriefly();
+                            int usableH = Math.max(dp(180), (int) (chatListView.getHeight() - chatListViewPaddingTop - chatListView.getPaddingBottom()));
+                            int step = Math.max(dp(120), (int) (usableH * 0.45f));
+                            chatListView.scrollBy(0, dir * step);
+                            return true;
+                        }
+                        return false;
+                    }
+                }
+                return super.performAccessibilityAction(recycler, state, action, args);
             }
         };
         chatLayoutManager.setSpanSizeLookup(new GridLayoutManagerFixed.SpanSizeLookup() {
@@ -19248,16 +19236,27 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean onRequestSendAccessibilityEvent(View child, AccessibilityEvent event) {
-            if (event != null && org.telegram.saragram.SaragramA11yProTools.isRecordingStartQuietWindow()) {
+            if (event != null) {
                 int type = event.getEventType();
-                if (type == AccessibilityEvent.TYPE_ANNOUNCEMENT
-                        || type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-                        || type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                    return false;
+                boolean holdRecording = chatActivityEnterView != null && chatActivityEnterView.isRecordingHoldUnlocked();
+                boolean quietStart = org.telegram.saragram.SaragramA11yProTools.isRecordingStartQuietWindow();
+                if (holdRecording && (child == chatListView || child == actionBar)) {
+                    if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
+                            || type == AccessibilityEvent.TYPE_VIEW_HOVER_ENTER
+                            || type == AccessibilityEvent.TYPE_VIEW_HOVER_EXIT) {
+                        return false;
+                    }
                 }
-                if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
-                        && (child == actionBar || child == chatListView)) {
-                    return false;
+                if (quietStart) {
+                    if (type == AccessibilityEvent.TYPE_ANNOUNCEMENT
+                            || type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                            || type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                        return false;
+                    }
+                    if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
+                            && (child == actionBar || child == chatListView)) {
+                        return false;
+                    }
                 }
             }
             return super.onRequestSendAccessibilityEvent(child, event);
@@ -39848,10 +39847,50 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void updateMessageListAccessibilityVisibility() {
-        if (currentEncryptedChat != null) {
+        if (currentEncryptedChat != null || chatListView == null) {
             return;
         }
-        chatListView.setImportantForAccessibility((mentionContainer != null && mentionContainer.isOpen()) || (scrimPopupWindow != null && scrimPopupWindow.isShowing()) ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        boolean saragramHoldRecording = chatActivityEnterView != null && chatActivityEnterView.isRecordingHoldUnlocked();
+        chatListView.setImportantForAccessibility(saragramHoldRecording || (mentionContainer != null && mentionContainer.isOpen()) || (scrimPopupWindow != null && scrimPopupWindow.isShowing()) ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+    }
+
+    private void saragramEnsureCellInSafeViewport(View cell) {
+        if (cell == null || chatListView == null || currentEncryptedChat != null
+                || !AndroidUtilities.isAccessibilityTouchExplorationEnabled()) {
+            return;
+        }
+        int safeTop = (int) chatListViewPaddingTop + dp(12);
+        int safeBottom = chatListView.getHeight() - chatListView.getPaddingBottom() - dp(12);
+        int usableH = safeBottom - safeTop;
+        if (usableH <= dp(80)) {
+            return;
+        }
+        int top = cell.getTop();
+        int bottom = cell.getBottom();
+        int height = bottom - top;
+        int maxStep = Math.max(dp(120), (int) (usableH * 0.5f));
+        int dy = 0;
+
+        if (height >= usableH - dp(36)) {
+            // Tall channel post: only nudge if practically off-screen so focus never oscillates
+            if (bottom < safeTop + dp(40) && chatListView.canScrollVertically(-1)) {
+                dy = Math.max(top - safeTop, -maxStep);
+            } else if (top > safeBottom - dp(40) && chatListView.canScrollVertically(1)) {
+                dy = Math.min(bottom - safeBottom, maxStep);
+            }
+        } else {
+            int peek = height < usableH - dp(128) ? dp(52) : 0;
+            if (top < safeTop + peek && chatListView.canScrollVertically(-1)) {
+                dy = Math.max(top - (safeTop + peek), -maxStep);
+            } else if (bottom > safeBottom - peek && chatListView.canScrollVertically(1)) {
+                dy = Math.min(bottom - (safeBottom - peek), maxStep);
+            }
+        }
+        if (dy != 0) {
+            chatListView.stopScroll();
+            chatListView.saragramAllowAccessibilityUpdatesBriefly();
+            chatListView.scrollBy(0, dy);
+        }
     }
 
     private void markSponsoredAsRead(MessageObject object) {
@@ -45311,6 +45350,11 @@ public class ChatActivity extends BaseFragment implements
         public void saragramReadImageOcr(ChatMessageCell cell) {
             if (cell == null || cell.getMessageObject() == null) return;
             org.telegram.saragram.SaragramA11yHelper.readImageTextOrDescribe(getParentActivity(), ChatActivity.this, cell.getMessageObject(), currentAccount);
+        }
+
+        @Override
+        public void saragramOnMessageAccessibilityFocused(ChatMessageCell cell) {
+            saragramEnsureCellInSafeViewport(cell);
         }
 
         @Override

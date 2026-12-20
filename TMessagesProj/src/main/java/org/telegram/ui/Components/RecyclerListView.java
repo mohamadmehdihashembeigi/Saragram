@@ -4214,6 +4214,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private long saragramLastContentEventAt = 0L;
+    private long saragramAllowContentEventsUntil = 0L;
+
+    public void saragramAllowAccessibilityUpdatesBriefly() {
+        saragramAllowContentEventsUntil = android.os.SystemClock.uptimeMillis() + 400L;
+    }
 
     @Override
     public void sendAccessibilityEventUnchecked(AccessibilityEvent event) {
@@ -4221,7 +4226,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                 && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
                 && org.telegram.saragram.SaragramConfig.isA11yFocusStableMode()) {
             long now = android.os.SystemClock.uptimeMillis();
-            if (now - saragramLastContentEventAt < 450L) {
+            if (getScrollState() == SCROLL_STATE_IDLE
+                    && now >= saragramAllowContentEventsUntil
+                    && now - saragramLastContentEventAt < 280L) {
                 return;
             }
             saragramLastContentEventAt = now;

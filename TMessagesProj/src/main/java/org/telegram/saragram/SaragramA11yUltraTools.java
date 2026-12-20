@@ -679,7 +679,7 @@ public final class SaragramA11yUltraTools {
             }
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        b.show();
+        SaragramUi.showDialogSafe(activity, null, b);
     }
 
     // -------------------------------------------------------------------------

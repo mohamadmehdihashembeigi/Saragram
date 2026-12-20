@@ -15509,6 +15509,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             public int guid;
             public int num;
             public String link;
+            public String keywords;
 
             public SearchResult(int g, String search, int icon, Runnable open) {
                 this(g, search, null, null, null, icon, open);
@@ -15537,6 +15538,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
             public SearchResult withLink(String link) {
                 this.link = link;
+                return this;
+            }
+
+            public SearchResult withKeywords(String keywords) {
+                this.keywords = keywords;
                 return this;
             }
 
@@ -15645,7 +15651,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private static SearchResult[] onCreateSearchArray(final BaseFragment f) {
             final int currentAccount = f.getCurrentAccount();
             final Theme.ResourcesProvider resourcesProvider = f.getResourceProvider();
-            return new SearchResult[]{
+            SearchResult[] baseResults = new SearchResult[]{
                     new SearchResult(500, getString(R.string.EditName), 0, () -> f.presentFragment(new ChangeNameActivity(resourcesProvider))),
                     new SearchResult(501, getString(R.string.ChangePhoneNumber), 0, () -> f.presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER))).withLink("tg://settings/edit/change-number"),
                     new SearchResult(502, getString(R.string.AddAnotherAccount), 0, () -> {
@@ -15919,6 +15925,30 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     new SearchResult(403, getString(R.string.TelegramFAQ), getString(R.string.SettingsHelp), R.drawable.msg2_help, () -> Browser.openUrl(f.getParentActivity(), getString(R.string.TelegramFaqUrl))).withLink("tg://settings/faq"),
                     new SearchResult(404, getString(R.string.PrivacyPolicy), getString(R.string.SettingsHelp), R.drawable.msg2_help, () -> Browser.openUrl(f.getParentActivity(), getString(R.string.PrivacyPolicyUrl))).withLink("tg://settings/privacy-policy"),
             };
+            List<org.telegram.saragram.SaragramSettingsSearch.Entry> sgEntries = org.telegram.saragram.SaragramSettingsSearch.getAllEntries();
+            ArrayList<SearchResult> combined = new ArrayList<>(baseResults.length + sgEntries.size());
+            Collections.addAll(combined, baseResults);
+            String sgRoot = org.telegram.saragram.SaragramStrings.get("settings_title");
+            for (org.telegram.saragram.SaragramSettingsSearch.Entry entry : sgEntries) {
+                if (entry == null) continue;
+                String title = org.telegram.saragram.SaragramStrings.get(entry.titleKey);
+                if (TextUtils.isEmpty(title)) continue;
+                String catLabel = org.telegram.saragram.SaragramStrings.get(entry.categoryKey);
+                final org.telegram.saragram.SaragramSettingsSearch.Entry finalEntry = entry;
+                String p1 = sgRoot;
+                String p2 = (!TextUtils.isEmpty(catLabel) && !catLabel.equals(sgRoot) && !"sec_categories".equals(entry.categoryKey)) ? catLabel : null;
+                String kw = (entry.keywords != null ? entry.keywords : "") + " " + (catLabel != null ? catLabel : "") + " " + sgRoot;
+                combined.add(new SearchResult(
+                        70000 + entry.id,
+                        title,
+                        null,
+                        p1,
+                        p2,
+                        R.drawable.msg_settings,
+                        () -> org.telegram.saragram.SaragramSettingsSearch.openFromGlobalSearch(finalEntry, f)
+                ).withKeywords(kw));
+            }
+            return combined.toArray(new SearchResult[0]);
         }
 
         private static boolean isSearchResultAvailable(int currentAccount, int guid) {
@@ -16218,7 +16248,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 ArrayList<SearchResult> results = new ArrayList<>();
                 ArrayList<MessagesController.FaqSearchResult> faqResults = new ArrayList<>();
                 ArrayList<CharSequence> names = new ArrayList<>();
-                String[] searchArgs = text.split(" ");
+                String normQuery = org.telegram.saragram.SaragramSettingsSearch.normalizeQuery(text);
+                String[] searchArgs = normQuery.split("\\s+");
                 String[] translitArgs = new String[searchArgs.length];
                 for (int a = 0; a < searchArgs.length; a++) {
                     translitArgs[a] = LocaleController.getInstance().getTranslitString(searchArgs[a]);
@@ -16232,44 +16263,61 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (result == null) {
                         continue;
                     }
-                    String title = " " + result.searchTitle.toLowerCase();
+                    String rawTitleLower = result.searchTitle != null ? result.searchTitle.toLowerCase() : "";
+                    String title = " " + rawTitleLower;
+                    String normTitle = " " + org.telegram.saragram.SaragramSettingsSearch.normalizeQuery(result.searchTitle);
+                    String normKeywords = !TextUtils.isEmpty(result.keywords)
+                            ? (" " + org.telegram.saragram.SaragramSettingsSearch.normalizeQuery(result.keywords))
+                            : "";
                     SpannableStringBuilder stringBuilder = null;
+                    boolean matchedAll = true;
                     for (int i = 0; i < searchArgs.length; i++) {
-                        if (searchArgs[i].length() != 0) {
-                            String searchString = searchArgs[i];
-                            int index = title.indexOf(" " + searchString);
-                            if (index < 0 && translitArgs[i] != null) {
-                                searchString = translitArgs[i];
-                                index = title.indexOf(" " + searchString);
-                            }
-                            if (index >= 0) {
-                                if (stringBuilder == null) {
-                                    stringBuilder = new SpannableStringBuilder(result.searchTitle);
-                                }
-                                stringBuilder.setSpan(new ForegroundColorSpan(fragment.getThemedColor(Theme.key_windowBackgroundWhiteBlueText4)), index, index + searchString.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                            } else {
-                                break;
-                            }
+                        if (searchArgs[i].length() == 0) {
+                            continue;
                         }
-                        if (stringBuilder != null && i == searchArgs.length - 1) {
-                            if (!isSearchResultAvailable(currentAccount, result.guid)) {
+                        String searchString = searchArgs[i];
+                        int index = title.indexOf(" " + searchString);
+                        if (index < 0 && translitArgs[i] != null) {
+                            searchString = translitArgs[i];
+                            index = title.indexOf(" " + searchString);
+                        }
+                        if (index >= 0) {
+                            if (stringBuilder == null) {
+                                stringBuilder = new SpannableStringBuilder(result.searchTitle);
+                            }
+                            int end = Math.min(result.searchTitle.length(), index + searchString.length());
+                            if (index < end) {
+                                stringBuilder.setSpan(new ForegroundColorSpan(fragment.getThemedColor(Theme.key_windowBackgroundWhiteBlueText4)), index, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            }
+                        } else if (normTitle.contains(searchArgs[i])
+                                || (!normKeywords.isEmpty() && normKeywords.contains(searchArgs[i]))
+                                || (translitArgs[i] != null && (normTitle.contains(translitArgs[i]) || (!normKeywords.isEmpty() && normKeywords.contains(translitArgs[i]))))) {
+                            if (stringBuilder == null) {
+                                stringBuilder = new SpannableStringBuilder(result.searchTitle);
+                            }
+                        } else {
+                            matchedAll = false;
+                            break;
+                        }
+                    }
+                    if (matchedAll && stringBuilder != null) {
+                        if (!isSearchResultAvailable(currentAccount, result.guid)) {
+                            continue;
+                        }
+                        if (result.guid == 502) {
+                            int freeAccount = -1;
+                            for (int b = 0; b < UserConfig.MAX_ACCOUNT_COUNT; b++) {
+                                if (!UserConfig.getInstance(b).isClientActivated()) {
+                                    freeAccount = b;
+                                    break;
+                                }
+                            }
+                            if (freeAccount < 0) {
                                 continue;
                             }
-                            if (result.guid == 502) {
-                                int freeAccount = -1;
-                                for (int b = 0; b < UserConfig.MAX_ACCOUNT_COUNT; b++) {
-                                    if (!UserConfig.getInstance(b).isClientActivated()) {
-                                        freeAccount = b;
-                                        break;
-                                    }
-                                }
-                                if (freeAccount < 0) {
-                                    continue;
-                                }
-                            }
-                            results.add(result);
-                            names.add(stringBuilder);
                         }
+                        results.add(result);
+                        names.add(stringBuilder);
                     }
                 }
                 if (faqWebPage != null) {

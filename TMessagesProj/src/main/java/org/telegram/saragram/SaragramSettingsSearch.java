@@ -61,6 +61,13 @@ public final class SaragramSettingsSearch {
         List<Entry> list = new ArrayList<>();
         int id = 5000;
 
+        // Top-level Saragram Settings Categories (for global & local settings search)
+        addNav(list, id++, "settings_title", "sec_categories", "تنظیمات ساراگرام saragram settings", f -> f.presentFragment(new SaragramSettingsActivity()));
+        addNav(list, id++, "cat_privacy", "sec_categories", "حریم خصوصی حالت روح آنتی دلیت قفل چت تله متجاوز رمز privacy ghost anti delete lock", f -> f.presentFragment(new SaragramPrivacySettingsActivity()));
+        addNav(list, id++, "cat_accessibility", "sec_categories", "دسترس پذیری نابینایان تاک بک صفحه خوان یک سوایپی accessibility talkback screen reader", f -> f.presentFragment(new SaragramAccessibilitySettingsActivity()));
+        addNav(list, id++, "cat_appearance", "sec_categories", "ظاهر تم فونت نستعلیق آمولد رنگ حباب تقویم شمسی appearance theme font amoled", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
+        addNav(list, id++, "cat_chats_only", "sec_categories", "گفتگو چت ویس پیام زیبانویس بوک مارک ترجمه chat messages fancy text bookmarks", f -> f.presentFragment(new SaragramChatSettingsActivity()));
+
         // Categories & pickers
         addNav(list, id++, "cat_proxy", "sec_categories", "پروکسی اتصال هوشمند فیلترشکن mtproto proxy smart auto", f -> f.presentFragment(new SaragramProxySettingsActivity()));
         addNav(list, id++, "app_font", "cat_general", "فونت قلم وزیر ساحل استعداد شبنم فونت دلخواه font ttf", f -> f.presentFragment(new SaragramGeneralSettingsActivity()));
@@ -205,7 +212,7 @@ public final class SaragramSettingsSearch {
         addToggle(list, id++, "allow_restricted_content", "cat_privacy", "کانال بسته کپی ذخیره فوروارد اسکرین شات محدودیت ذخیره محتوا restricted content noforwards copy save", SaragramConfig::isAllowRestrictedContent, SaragramConfig::setAllowRestrictedContent);
 
         // v2.0.0 Search Entries
-        addNav(list, id++, "cat_custom_lang", "sec_categories", "کاستوم لنگوج زبان اختصاصی ویرایش متن دکمه زر زدن custom language pack", f -> f.presentFragment(new SaragramCustomLanguageActivity()));
+        addNav(list, id++, "cat_custom_lang", "sec_categories", "کاستوم لنگوج زبان اختصاصی پک پاندایی میویی پیشی جوجو دزد دریایی رباتی شاهانه گیمری ویرایش متن دکمه زر زدن custom language pack panda pirate robot royal gamer", f -> f.presentFragment(new SaragramCustomLanguageActivity()));
         addNav(list, id++, "cat_media_audio", "sec_categories", "صوت ویس رسانه اکولایزر دانلود استریو audio voice media", f -> f.presentFragment(new SaragramMediaSettingsActivity()));
         addNav(list, id++, "cat_tools", "sec_categories", "ابزارهای حرفه‌ای دیکد انکد پروفایل بوک مارک یادداشت tools codec profiles", f -> f.presentFragment(new SaragramToolsSettingsActivity()));
         addNav(list, id++, "cat_about_panel", "sec_categories", "درباره ساراگرام گزارش باگ تغییرات آپدیت بکاپ about changelog bug report", f -> f.presentFragment(new SaragramAboutSettingsActivity()));
@@ -292,7 +299,7 @@ public final class SaragramSettingsSearch {
         addToggle(list, id++, "v21_intruder_selfie", "cat_privacy", "سلفی دوربین جلو تله متجاوز رمز اشتباه گالری intruder selfie camera gallery", SaragramConfig::isIntruderSelfieEnabled, SaragramConfig::setIntruderSelfieEnabled);
         addNav(list, id++, "v21_theme_studio", "cat_general", "تم رنگی حباب آبی مشکی زرشکی شخصی سازی رنگ theme studio bubble colors", f -> f.presentFragment(new SaragramThemeSettingsActivity()));
         addToggle(list, id++, "v21_fancy_text", "cat_chat", "زیبانویس فونت پیام انگلیسی کشیده قاب fancy text styler", SaragramConfig::isFancyTextEnabled, SaragramConfig::setFancyTextEnabled);
-        addToggle(list, id++, "v21_social_downloader", "cat_tools", "دانلودر یوتیوب اینستاگرام تیک تاک ایکس آپارات سوشال youtube instagram downloader", SaragramConfig::isSocialDownloaderEnabled, SaragramConfig::setSocialDownloaderEnabled);
+        addToggle(list, id++, "v21_social_downloader", "cat_tools", "دانلودر یوتیوب اینستاگرام تیک تاک ایکس آپارات سوشال موزیک متن آهنگ lrc کاور youtube instagram spotify soundcloud downloader lyrics", SaragramConfig::isSocialDownloaderEnabled, SaragramConfig::setSocialDownloaderEnabled);
 
         // v2.1.1 User Requests & 50 Ultra Suite Search Entries
         addNav(list, id++, "v211_my_created_chats", "sec_categories", "گروه ها کانال های من سازنده مالک creator owner my groups channels", f -> f.presentFragment(new SaragramMyCreatedChatsActivity()));
@@ -397,6 +404,57 @@ public final class SaragramSettingsSearch {
             }
         }
         return null;
+    }
+
+    public static List<Entry> getAllEntries() {
+        return new ArrayList<>(getEntries());
+    }
+
+    public static void openFromGlobalSearch(Entry e, BaseFragment host) {
+        if (e == null || host == null) {
+            return;
+        }
+        if (e.action != null) {
+            e.action.run(host);
+            return;
+        }
+        String cat = e.categoryKey == null ? "" : e.categoryKey;
+        switch (cat) {
+            case "cat_privacy":
+                host.presentFragment(new SaragramPrivacySettingsActivity());
+                break;
+            case "cat_accessibility":
+                host.presentFragment(new SaragramAccessibilitySettingsActivity());
+                break;
+            case "cat_general":
+            case "cat_appearance":
+                host.presentFragment(new SaragramGeneralSettingsActivity());
+                break;
+            case "cat_chat":
+            case "cat_chats_only":
+                host.presentFragment(new SaragramChatSettingsActivity());
+                break;
+            case "cat_media_audio":
+                host.presentFragment(new SaragramMediaSettingsActivity());
+                break;
+            case "cat_proxy":
+                host.presentFragment(new SaragramProxySettingsActivity());
+                break;
+            case "cat_tools":
+                host.presentFragment(new SaragramToolsSettingsActivity());
+                break;
+            case "cat_about_panel":
+            case "cat_about_updates":
+                host.presentFragment(new SaragramAboutSettingsActivity());
+                break;
+            default:
+                host.presentFragment(new SaragramSettingsActivity());
+                break;
+        }
+    }
+
+    public static String normalizeQuery(String s) {
+        return normalize(s);
     }
 
     private static String normalize(String s) {

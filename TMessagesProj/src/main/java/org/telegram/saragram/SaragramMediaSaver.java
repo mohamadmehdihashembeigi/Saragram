@@ -268,16 +268,20 @@ public final class SaragramMediaSaver {
     }
 
     public static boolean saveTextToDownloads(Context context, String fileName, String textContent) {
+        return saveTextToSubfolder(context, fileName, textContent, "Saragram");
+    }
+
+    public static boolean saveTextToSubfolder(Context context, String fileName, String textContent, String relativeSubfolder) {
         if (context == null || TextUtils.isEmpty(fileName) || textContent == null) {
             return false;
         }
         try {
-            File tmp = new File(context.getCacheDir(), "saragram_txt_" + System.currentTimeMillis() + ".txt");
+            File tmp = new File(context.getCacheDir(), "saragram_txt_" + System.currentTimeMillis() + ".tmp");
             try (FileOutputStream fos = new FileOutputStream(tmp)) {
                 fos.write(textContent.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 fos.flush();
             }
-            boolean ok = copyToDownloads(context, tmp, fileName, "text/plain");
+            boolean ok = saveFileToSaragramDownloads(context, tmp, fileName, "text/plain", relativeSubfolder);
             tmp.delete();
             return ok;
         } catch (Throwable e) {

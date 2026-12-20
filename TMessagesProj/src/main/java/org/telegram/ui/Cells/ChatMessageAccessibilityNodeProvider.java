@@ -481,21 +481,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             info.setEnabled(true);
             AccessibilityNodeInfo.CollectionItemInfo itemInfo = info.getCollectionItemInfo();
             if (itemInfo != null) {
-                int rowIdx = itemInfo.getRowIndex();
-                if (cell.getParent() instanceof androidx.recyclerview.widget.RecyclerView) {
-                    androidx.recyclerview.widget.RecyclerView rv = (androidx.recyclerview.widget.RecyclerView) cell.getParent();
-                    androidx.recyclerview.widget.RecyclerView.LayoutManager lm = rv.getLayoutManager();
-                    androidx.recyclerview.widget.RecyclerView.Adapter<?> ad = rv.getAdapter();
-                    if (lm instanceof androidx.recyclerview.widget.LinearLayoutManager
-                            && ((androidx.recyclerview.widget.LinearLayoutManager) lm).getReverseLayout()
-                            && ad != null && ad.getItemCount() > 0) {
-                        int adapterPos = rv.getChildAdapterPosition(cell);
-                        if (adapterPos >= 0 && adapterPos < ad.getItemCount()) {
-                            rowIdx = (ad.getItemCount() - 1) - adapterPos;
-                        }
-                    }
-                }
-                info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(rowIdx, 1, 0, 1, false));
+                info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(itemInfo.getRowIndex(), 1, 0, 1, false));
             }
             info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_msg_options, getString("AccActionMessageOptions", R.string.AccActionMessageOptions)));
             int icon = cell.getIconForCurrentState();
@@ -1077,7 +1063,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
     @Override
     public boolean performAction(int virtualViewId, int action, Bundle arguments) {
         if (virtualViewId == HOST_VIEW_ID) {
-            return cell.performAccessibilityAction(action, arguments);
+            cell.performAccessibilityAction(action, arguments);
         } else {
             if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
                 cell.sendAccessibilityEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
