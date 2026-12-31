@@ -63,7 +63,7 @@ public final class SaragramMediaSaver {
         if (SaragramConfig.isChannelSubfolderSaveEnabled()) {
             long did = msg.getDialogId();
             if (did < 0) {
-                org.telegram.tgnet.TLGen_Chat ch = org.telegram.messenger.MessagesController.getInstance(account).getChat(-did);
+                TLGen_Chat ch = org.telegram.messenger.MessagesController.getInstance(account).getChat(-did);
                 if (ch != null && !TextUtils.isEmpty(ch.title)) {
                     subFolder = SaragramNetworkProTools.resolveChannelSubfolder(ch.title);
                 }

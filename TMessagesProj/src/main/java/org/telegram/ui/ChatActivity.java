@@ -2049,22 +2049,22 @@ public class ChatActivity extends BaseFragment implements
         return false;
     }
 
-    private static boolean isSaragramHiddenJoinLeave(TLRPC.MessageAction action) {
+    private static boolean isSaragramHiddenJoinLeave(TLGen_MessageAction action) {
         if (action == null) return false;
         if (org.telegram.saragram.SaragramConfig.isHideJoinLeaveMessages()
-                && (action instanceof TLRPC.TL_messageActionChatAddUser
-                    || action instanceof TLRPC.TL_messageActionChatDeleteUser
-                    || action instanceof TLRPC.TL_messageActionChatJoinedByLink
-                    || action instanceof TLRPC.TL_messageActionChatJoinedByRequest)) {
+                && (action instanceof TLGen_MessageAction_messageActionChatAddUser
+                    || action instanceof TLGen_MessageAction_messageActionChatDeleteUser
+                    || action instanceof TLGen_MessageAction_messageActionChatJoinedByLink
+                    || action instanceof TLGen_MessageAction_messageActionChatJoinedByRequest)) {
             return true;
         }
         return org.telegram.saragram.SaragramConfig.isAutoHideServiceNoise()
-                && (action instanceof TLRPC.TL_messageActionPinMessage
-                    || action instanceof TLRPC.TL_messageActionChatEditPhoto
-                    || action instanceof TLRPC.TL_messageActionChatEditTitle
-                    || action instanceof TLRPC.TL_messageActionChatDeletePhoto
-                    || action instanceof TLRPC.TL_messageActionGroupCall
-                    || action instanceof TLRPC.TL_messageActionGroupCallScheduled);
+                && (action instanceof TLGen_MessageAction_messageActionPinMessage
+                    || action instanceof TLGen_MessageAction_messageActionChatEditPhoto
+                    || action instanceof TLGen_MessageAction_messageActionChatEditTitle
+                    || action instanceof TLGen_MessageAction_messageActionChatDeletePhoto
+                    || action instanceof TLGen_MessageAction_messageActionGroupCall
+                    || action instanceof TLGen_MessageAction_messageActionGroupCallScheduled);
     }
 
     private void saragramShowJumpToMessageIdDialog() {
@@ -36542,7 +36542,7 @@ public class ChatActivity extends BaseFragment implements
             }
             case OPTION_SARAGRAM_JUMP_ORIGINAL: {
                 if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.messageOwner.fwd_from != null) {
-                    TLRPC.MessageFwdHeader fwd = selectedObject.messageOwner.fwd_from;
+                    TLGen_MessageFwdHeader fwd = selectedObject.messageOwner.fwd_from;
                     long origChannelId = fwd.from_id != null ? fwd.from_id.channel_id : 0;
                     if (origChannelId != 0 && fwd.channel_post != 0) {
                         Bundle origArgs = new Bundle();

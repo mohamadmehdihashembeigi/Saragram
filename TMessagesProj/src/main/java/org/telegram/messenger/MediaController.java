@@ -5043,7 +5043,6 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void startRecording(int currentAccount, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem replyStory, int guid, boolean manual, SendMessageChatArguments sendMessageChatArguments, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
-        sampleRate = org.telegram.saragram.SaragramVoiceQuality.getSampleRate();
         org.telegram.saragram.SaragramVoiceQuality.syncNative(1);
         org.telegram.saragram.SaragramVoiceChanger.reset();
         org.telegram.saragram.SaragramVoiceCueHelper.playRecordStart(ApplicationLoader.applicationContext);

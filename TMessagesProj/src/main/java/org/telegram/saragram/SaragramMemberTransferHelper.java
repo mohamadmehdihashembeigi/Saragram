@@ -220,7 +220,7 @@ public final class SaragramMemberTransferHelper {
         TLGen_User u = users.get(idx);
         MessagesController mc = MessagesController.getInstance(account);
         TLGen_InputUser inputUser = mc.getInputUser(u);
-        TLObject req;
+        org.telegram.tgnet.TLMethod<?> req;
         if (ChatObject.isChannel(targetChat)) {
             TLMethod_channels_inviteToChannel r = new TLMethod_channels_inviteToChannel();
             r.channel = mc.getInputChannel(targetChat.id);
