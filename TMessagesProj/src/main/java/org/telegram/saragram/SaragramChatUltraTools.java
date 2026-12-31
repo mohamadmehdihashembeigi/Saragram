@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -151,8 +153,8 @@ public final class SaragramChatUltraTools {
         b.show();
     }
 
-    public static void onUserStatusUpdated(int account, long userId, TLRPC.UserStatus status) {
-        if (!SaragramConfig.isOnlineWatchNotifyEnabled() || userId <= 0 || !(status instanceof TLRPC.TL_userStatusOnline)) {
+    public static void onUserStatusUpdated(int account, long userId, TLGen_UserStatus status) {
+        if (!SaragramConfig.isOnlineWatchNotifyEnabled() || userId <= 0 || !(status instanceof TLGen_UserStatus_userStatusOnline)) {
             return;
         }
         ensureWatchLoaded();
@@ -162,7 +164,7 @@ public final class SaragramChatUltraTools {
         String readyText = pendingOnlineWatch.remove(userId);
         saveWatchMap();
         AndroidUtilities.runOnUIThread(() -> {
-            TLRPC.User user = MessagesController.getInstance(account).getUser(userId);
+            TLGen_User user = MessagesController.getInstance(account).getUser(userId);
             String name = user != null ? UserObject.getUserName(user) : String.valueOf(userId);
             boolean fa = SaragramStrings.isPersian();
             String alert = fa ? (name + " الان آنلاین شد!") : (name + " is now online!");
@@ -188,14 +190,14 @@ public final class SaragramChatUltraTools {
         if (fragment == null || fragment.getParentActivity() == null) return;
         Activity activity = fragment.getParentActivity();
         MessagesController mc = MessagesController.getInstance(account);
-        ArrayList<TLRPC.Dialog> dialogs = mc.getAllDialogs();
+        ArrayList<TLGen_Dialog> dialogs = mc.getAllDialogs();
         boolean fa = SaragramStrings.isPersian();
         ArrayList<String> labels = new ArrayList<>();
         ArrayList<Long> dialogIds = new ArrayList<>();
 
         if (dialogs != null) {
             for (int i = 0; i < dialogs.size(); i++) {
-                TLRPC.Dialog d = dialogs.get(i);
+                TLGen_Dialog d = dialogs.get(i);
                 if (d == null) continue;
                 int unread = d.unread_count;
                 int mentions = d.unread_mentions_count;
@@ -269,7 +271,7 @@ public final class SaragramChatUltraTools {
         if (activity == null) return;
         boolean fa = SaragramStrings.isPersian();
         MessagesController mc = MessagesController.getInstance(account);
-        TLRPC.User user = mc.getUser(userId);
+        TLGen_User user = mc.getUser(userId);
         if (user == null) return;
 
         AlertDialog spinner = new AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER);
@@ -279,7 +281,7 @@ public final class SaragramChatUltraTools {
         } catch (Throwable ignore) {
         }
 
-        TLRPC.TL_messages_getCommonChats req = new TLRPC.TL_messages_getCommonChats();
+        TLMethod_messages_getCommonChats req = new TLMethod_messages_getCommonChats();
         req.user_id = mc.getInputUser(user);
         req.limit = 30;
         ConnectionsManager.getInstance(account).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
@@ -287,19 +289,19 @@ public final class SaragramChatUltraTools {
                 spinner.dismiss();
             } catch (Throwable ignore) {
             }
-            if (!(res instanceof TLRPC.messages_Chats)) {
+            if (!(res instanceof TLGen_messages_Chats)) {
                 Toast.makeText(activity, fa ? "گروه مشترکی پیدا نشد." : "No common groups found.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            TLRPC.messages_Chats chats = (TLRPC.messages_Chats) res;
+            TLGen_messages_Chats chats = (TLGen_messages_Chats) res;
             mc.putChats(chats.chats, false);
             if (chats.chats.isEmpty()) {
                 Toast.makeText(activity, fa ? "گروه مشترکی با این کاربر ندارید." : "No common groups with this user.", Toast.LENGTH_SHORT).show();
                 return;
             }
             ArrayList<String> names = new ArrayList<>();
-            ArrayList<TLRPC.Chat> list = new ArrayList<>();
-            for (TLRPC.Chat c : chats.chats) {
+            ArrayList<TLGen_Chat> list = new ArrayList<>();
+            for (TLGen_Chat c : chats.chats) {
                 if (c == null) continue;
                 names.add(c.title + (TextUtils.isEmpty(query) ? "" : (" — «" + query + "»")));
                 list.add(c);
@@ -308,7 +310,7 @@ public final class SaragramChatUltraTools {
             pick.setTitle(fa ? ("گروه‌های مشترک با " + userName + " (" + list.size() + ")") : ("Shared groups with " + userName));
             pick.setItems(names.toArray(new CharSequence[0]), (dlg, which) -> {
                 if (which >= 0 && which < list.size()) {
-                    TLRPC.Chat target = list.get(which);
+                    TLGen_Chat target = list.get(which);
                     Bundle args = new Bundle();
                     args.putLong("chat_id", target.id);
                     ChatActivity chatAct = new ChatActivity(args);
@@ -436,16 +438,16 @@ public final class SaragramChatUltraTools {
         long selfId = UserConfig.getInstance(account).getClientUserId();
         boolean fa = SaragramStrings.isPersian();
 
-        TLRPC.TL_messages_search req = new TLRPC.TL_messages_search();
+        TLMethod_messages_search req = new TLMethod_messages_search();
         req.peer = MessagesController.getInstance(account).getInputPeer(selfId);
         req.q = "";
         req.limit = 40;
         switch (catIndex) {
-            case 1: req.filter = new TLRPC.TL_inputMessagesFilterUrl(); break;
-            case 2: req.filter = new TLRPC.TL_inputMessagesFilterVoice(); break;
-            case 3: req.filter = new TLRPC.TL_inputMessagesFilterDocument(); break;
-            case 4: req.filter = new TLRPC.TL_inputMessagesFilterPhotos(); break;
-            default: req.filter = new TLRPC.TL_inputMessagesFilterEmpty(); break;
+            case 1: req.filter = new TLGen_MessagesFilter_inputMessagesFilterUrl(); break;
+            case 2: req.filter = new TLGen_MessagesFilter_inputMessagesFilterVoice(); break;
+            case 3: req.filter = new TLGen_MessagesFilter_inputMessagesFilterDocument(); break;
+            case 4: req.filter = new TLGen_MessagesFilter_inputMessagesFilterPhotos(); break;
+            default: req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty(); break;
         }
         AlertDialog spin = new AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER);
         spin.setMessage(fa ? "در حال دریافت پیام‌های ذخیره‌شده..." : "Loading Saved Messages...");
@@ -453,11 +455,11 @@ public final class SaragramChatUltraTools {
 
         ConnectionsManager.getInstance(account).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
             try { spin.dismiss(); } catch (Throwable ignore) {}
-            if (!(res instanceof TLRPC.messages_Messages)) {
+            if (!(res instanceof TLGen_messages_Messages)) {
                 Toast.makeText(activity, fa ? "موردی پیدا نشد." : "No items found.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            TLRPC.messages_Messages msgs = (TLRPC.messages_Messages) res;
+            TLGen_messages_Messages msgs = (TLGen_messages_Messages) res;
             ArrayList<String> items = new ArrayList<>();
             ArrayList<Integer> msgIds = new ArrayList<>();
             for (TLRPC.Message m : msgs.messages) {
@@ -622,15 +624,15 @@ public final class SaragramChatUltraTools {
     public static void runAutoArchiveStaleMutedChannels(Activity activity, int account, boolean showToast) {
         if (!SaragramConfig.isAutoArchiveStaleChannelsEnabled() && !showToast) return;
         MessagesController mc = MessagesController.getInstance(account);
-        ArrayList<TLRPC.Dialog> dialogs = mc.getAllDialogs();
+        ArrayList<TLGen_Dialog> dialogs = mc.getAllDialogs();
         if (dialogs == null) return;
         int days = SaragramConfig.getAutoArchiveStaleDays();
         int cutoffSec = (int) (System.currentTimeMillis() / 1000L) - (days * 86400);
         int archived = 0;
         for (int i = 0; i < dialogs.size(); i++) {
-            TLRPC.Dialog d = dialogs.get(i);
+            TLGen_Dialog d = dialogs.get(i);
             if (d == null || d.id >= 0 || d.folder_id == 1 || d.pinned) continue;
-            TLRPC.Chat chat = mc.getChat(-d.id);
+            TLGen_Chat chat = mc.getChat(-d.id);
             if (chat == null || !ChatObject.isChannelAndNotMegaGroup(chat) || chat.creator) continue;
             if (!mc.isDialogMuted(d.id, 0)) continue;
             if (d.last_message_date > 0 && d.last_message_date < cutoffSec) {
@@ -963,10 +965,10 @@ public final class SaragramChatUltraTools {
 
     static String resolveDialogTitle(MessagesController mc, long dialogId) {
         if (dialogId > 0) {
-            TLRPC.User u = mc.getUser(dialogId);
+            TLGen_User u = mc.getUser(dialogId);
             if (u != null) return UserObject.getUserName(u);
         } else if (dialogId < 0) {
-            TLRPC.Chat c = mc.getChat(-dialogId);
+            TLGen_Chat c = mc.getChat(-dialogId);
             if (c != null && !TextUtils.isEmpty(c.title)) return c.title;
         }
         return String.valueOf(dialogId);

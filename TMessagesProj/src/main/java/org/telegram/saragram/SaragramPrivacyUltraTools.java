@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -225,7 +227,7 @@ public final class SaragramPrivacyUltraTools {
         p.edit().putString("seen_auth_hashes_" + account, TextUtils.join(",", set)).apply();
     }
 
-    public static void onNewAuthorizationUpdate(int account, org.telegram.tgnet.tl.TL_update.TL_updateNewAuthorization authUpd) {
+    public static void onNewAuthorizationUpdate(int account, org.telegram.tlgen.TLGen_Update_updateNewAuthorization authUpd) {
         if (authUpd == null) {
             return;
         }
@@ -697,7 +699,7 @@ public final class SaragramPrivacyUltraTools {
             return;
         }
         MessagesController mc = MessagesController.getInstance(account);
-        TLRPC.User user = mc.getUser(dialogId);
+        TLGen_User user = mc.getUser(dialogId);
         if (user == null || user.contact || user.bot || user.support || user.self) {
             return;
         }

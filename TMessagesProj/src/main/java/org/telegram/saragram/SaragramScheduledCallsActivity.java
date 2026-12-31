@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
@@ -91,9 +93,9 @@ public class SaragramScheduledCallsActivity extends UniversalFragment {
         b.setTitle(c.userName.isEmpty() ? SaragramStrings.get("call_schedule_manager_title") : c.userName);
         b.setItems(options, (d, which) -> {
             if (which == 0) {
-                TLRPC.User user = MessagesController.getInstance(c.account).getUser(c.userId);
+                TLGen_User user = MessagesController.getInstance(c.account).getUser(c.userId);
                 if (user != null && getParentActivity() != null) {
-                    TLRPC.UserFull full = MessagesController.getInstance(c.account).getUserFull(c.userId);
+                    TLGen_UserFull full = MessagesController.getInstance(c.account).getUserFull(c.userId);
                     VoIPHelper.startCall(user, c.video, full != null ? full.video_calls_available : c.video,
                             getParentActivity(), full, AccountInstance.getInstance(c.account));
                 }

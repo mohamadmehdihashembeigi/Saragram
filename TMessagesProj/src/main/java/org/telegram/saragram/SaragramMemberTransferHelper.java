@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.text.TextUtils;
 
@@ -37,7 +39,7 @@ public final class SaragramMemberTransferHelper {
         if (!SaragramUi.isActivityUsable(activity)) return;
         boolean fa = SaragramStrings.isPersian();
 
-        List<TLRPC.User> candidates = extractValidUsers(account, participants);
+        List<TLGen_User> candidates = extractValidUsers(account, participants);
         if (candidates.isEmpty()) {
             SaragramUi.showErrorBulletinSafe(fragment, fa
                     ? "هیچ عضو قابل انتقالی در این لیست یافت نشد (لیست اعضا را کمی اسکرول کنید)."
@@ -64,8 +66,8 @@ public final class SaragramMemberTransferHelper {
         SaragramUi.showDialogSafe(activity, fragment, warn);
     }
 
-    private static List<TLRPC.User> extractValidUsers(int account, ArrayList<TLObject> participants) {
-        List<TLRPC.User> out = new ArrayList<>();
+    private static List<TLGen_User> extractValidUsers(int account, ArrayList<TLObject> participants) {
+        List<TLGen_User> out = new ArrayList<>();
         if (participants == null) return out;
         MessagesController mc = MessagesController.getInstance(account);
         long selfId = UserConfig.getInstance(account).getClientUserId();
@@ -74,7 +76,7 @@ public final class SaragramMemberTransferHelper {
             long uid = 0;
             if (obj instanceof TLRPC.ChannelParticipant) {
                 TLRPC.ChannelParticipant cp = (TLRPC.ChannelParticipant) obj;
-                if (cp.peer instanceof TLRPC.TL_peerUser) {
+                if (cp.peer instanceof TLGen_Peer_peerUser) {
                     uid = cp.peer.user_id;
                 } else {
                     uid = cp.user_id;
@@ -83,7 +85,7 @@ public final class SaragramMemberTransferHelper {
                 uid = ((TLRPC.ChatParticipant) obj).user_id;
             }
             if (uid <= 0 || uid == selfId || !seen.add(uid)) continue;
-            TLRPC.User u = mc.getUser(uid);
+            TLGen_User u = mc.getUser(uid);
             if (u == null || u.bot || u.deleted || u.self) continue;
             out.add(u);
             if (out.size() >= 150) break;
@@ -91,12 +93,12 @@ public final class SaragramMemberTransferHelper {
         return out;
     }
 
-    private static void showMemberPicker(Activity activity, BaseFragment fragment, int account, long sourceChatId, List<TLRPC.User> candidates) {
+    private static void showMemberPicker(Activity activity, BaseFragment fragment, int account, long sourceChatId, List<TLGen_User> candidates) {
         boolean fa = SaragramStrings.isPersian();
         CharSequence[] names = new CharSequence[candidates.size()];
         boolean[] checked = new boolean[candidates.size()];
         for (int i = 0; i < candidates.size(); i++) {
-            TLRPC.User u = candidates.get(i);
+            TLGen_User u = candidates.get(i);
             String uname = !TextUtils.isEmpty(u.username) ? (" (@" + u.username + ")") : "";
             names[i] = UserObject.getUserName(u) + uname;
         }
@@ -141,7 +143,7 @@ public final class SaragramMemberTransferHelper {
                 : ("Select Members (max " + MAX_SAFE_BATCH + ")"));
         b.setView(scroll);
         b.setPositiveButton(fa ? "انتخاب گروه/کانال مقصد" : "Choose Destination", (d, w) -> {
-            List<TLRPC.User> chosen = new ArrayList<>();
+            List<TLGen_User> chosen = new ArrayList<>();
             for (int i = 0; i < candidates.size(); i++) {
                 if (checked[i]) chosen.add(candidates.get(i));
             }
@@ -155,18 +157,18 @@ public final class SaragramMemberTransferHelper {
         SaragramUi.showDialogSafe(activity, fragment, b);
     }
 
-    private static void showDestinationPicker(Activity activity, BaseFragment fragment, int account, long sourceChatId, List<TLRPC.User> chosen) {
+    private static void showDestinationPicker(Activity activity, BaseFragment fragment, int account, long sourceChatId, List<TLGen_User> chosen) {
         boolean fa = SaragramStrings.isPersian();
         MessagesController mc = MessagesController.getInstance(account);
-        ArrayList<TLRPC.Dialog> dialogs = mc.getAllDialogs();
-        List<TLRPC.Chat> targets = new ArrayList<>();
+        ArrayList<TLGen_Dialog> dialogs = mc.getAllDialogs();
+        List<TLGen_Chat> targets = new ArrayList<>();
         Set<Long> seen = new HashSet<>();
         if (dialogs != null) {
-            for (TLRPC.Dialog d : dialogs) {
+            for (TLGen_Dialog d : dialogs) {
                 if (d == null || d.id >= 0) continue;
                 long cid = -d.id;
                 if (cid == sourceChatId || !seen.add(cid)) continue;
-                TLRPC.Chat c = mc.getChat(cid);
+                TLGen_Chat c = mc.getChat(cid);
                 if (c != null && !c.left && !c.kicked && ChatObject.canAddUsers(c)) {
                     targets.add(c);
                 }
@@ -180,7 +182,7 @@ public final class SaragramMemberTransferHelper {
         }
         CharSequence[] labels = new CharSequence[targets.size()];
         for (int i = 0; i < targets.size(); i++) {
-            TLRPC.Chat c = targets.get(i);
+            TLGen_Chat c = targets.get(i);
             String kind = ChatObject.isChannelAndNotMegaGroup(c)
                     ? (fa ? "کانال" : "Channel")
                     : (fa ? "گروه" : "Group");
@@ -199,7 +201,7 @@ public final class SaragramMemberTransferHelper {
         SaragramUi.showDialogSafe(activity, fragment, b);
     }
 
-    private static void runThrottledInvites(Activity activity, BaseFragment fragment, int account, TLRPC.Chat targetChat, List<TLRPC.User> users) {
+    private static void runThrottledInvites(Activity activity, BaseFragment fragment, int account, TLGen_Chat targetChat, List<TLGen_User> users) {
         boolean fa = SaragramStrings.isPersian();
         SaragramUi.showBulletinSafe(fragment, R.raw.info, fa
                 ? ("شروع انتقال امن " + users.size() + " عضو به «" + targetChat.title + "»...")
@@ -209,23 +211,23 @@ public final class SaragramMemberTransferHelper {
         inviteNext(activity, fragment, account, targetChat, users, 0, stats, abortedFlood);
     }
 
-    private static void inviteNext(Activity activity, BaseFragment fragment, int account, TLRPC.Chat targetChat,
-                                   List<TLRPC.User> users, int idx, int[] stats, boolean[] abortedFlood) {
+    private static void inviteNext(Activity activity, BaseFragment fragment, int account, TLGen_Chat targetChat,
+                                   List<TLGen_User> users, int idx, int[] stats, boolean[] abortedFlood) {
         if (abortedFlood[0] || idx >= users.size()) {
             showFinalSummary(activity, fragment, targetChat, stats, abortedFlood[0]);
             return;
         }
-        TLRPC.User u = users.get(idx);
+        TLGen_User u = users.get(idx);
         MessagesController mc = MessagesController.getInstance(account);
-        TLRPC.InputUser inputUser = mc.getInputUser(u);
+        TLGen_InputUser inputUser = mc.getInputUser(u);
         TLObject req;
         if (ChatObject.isChannel(targetChat)) {
-            TLRPC.TL_channels_inviteToChannel r = new TLRPC.TL_channels_inviteToChannel();
+            TLMethod_channels_inviteToChannel r = new TLMethod_channels_inviteToChannel();
             r.channel = mc.getInputChannel(targetChat.id);
             r.users.add(inputUser);
             req = r;
         } else {
-            TLRPC.TL_messages_addChatUser r = new TLRPC.TL_messages_addChatUser();
+            TLMethod_messages_addChatUser r = new TLMethod_messages_addChatUser();
             r.chat_id = targetChat.id;
             r.user_id = inputUser;
             r.fwd_limit = 50;
@@ -234,8 +236,8 @@ public final class SaragramMemberTransferHelper {
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (error == null) {
                 stats[0]++;
-                if (response instanceof TLRPC.TL_messages_invitedUsers) {
-                    mc.processUpdates(((TLRPC.TL_messages_invitedUsers) response).updates, false);
+                if (response instanceof TLGen_messages_InvitedUsers) {
+                    mc.processUpdates(((TLGen_messages_InvitedUsers) response).updates, false);
                 }
             } else {
                 String txt = error.text != null ? error.text : "";
@@ -260,7 +262,7 @@ public final class SaragramMemberTransferHelper {
         }));
     }
 
-    private static void showFinalSummary(Activity activity, BaseFragment fragment, TLRPC.Chat targetChat, int[] stats, boolean floodAborted) {
+    private static void showFinalSummary(Activity activity, BaseFragment fragment, TLGen_Chat targetChat, int[] stats, boolean floodAborted) {
         boolean fa = SaragramStrings.isPersian();
         String msg = fa
                 ? ("مقصد: " + targetChat.title + "\n"

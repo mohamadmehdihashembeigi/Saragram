@@ -1,24 +1,24 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
-import android.text.TextUtils;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLObject;
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Privacy & Ghost Mode request filter with true local-read tracking (no read receipt sent to Telegram servers,
- * while locally clearing the user's own unread badge until a genuinely newer message arrives) and optional
- * per-chat Ghost Mode whitelist/blacklist (Feature #33). All modes default strictly OFF.
+ * Privacy & Ghost Mode request filter with persistent local-read masking (no read receipt sent
+ * to Telegram servers, while the user's own unread badge and "1 new message" bar stay cleanly
+ * cleared across chat exits and reloads until a genuinely newer message arrives) and optional
+ * per-chat Ghost Mode whitelist/blacklist.
  */
 public final class SaragramGhostManager {
 
@@ -30,17 +30,37 @@ public final class SaragramGhostManager {
     public static final int GHOST_SCOPE_EXCEPT_LIST = 2;
 
     private static volatile long explicitReadUntilMs = 0L;
+    private static volatile int explicitReadAccount = -1;
+    private static volatile long explicitReadDialogId = 0L;
     private static final ConcurrentHashMap<String, Integer> LOCAL_READ_CACHE = new ConcurrentHashMap<>();
 
     private SaragramGhostManager() {
     }
 
     public static void allowExplicitReadBriefly() {
+        explicitReadAccount = -1;
+        explicitReadDialogId = 0L;
+        explicitReadUntilMs = SystemClock.elapsedRealtime() + 3000L;
+    }
+
+    public static void allowExplicitReadBriefly(int account, long dialogId) {
+        explicitReadAccount = account;
+        explicitReadDialogId = dialogId;
         explicitReadUntilMs = SystemClock.elapsedRealtime() + 3000L;
     }
 
     public static boolean isExplicitReadAllowed() {
-        return SystemClock.elapsedRealtime() < explicitReadUntilMs;
+        return SystemClock.elapsedRealtime() < explicitReadUntilMs && explicitReadDialogId == 0L;
+    }
+
+    public static boolean isExplicitReadAllowedFor(int account, long dialogId) {
+        if (SystemClock.elapsedRealtime() >= explicitReadUntilMs) {
+            return false;
+        }
+        if (explicitReadDialogId == 0L) {
+            return true;
+        }
+        return explicitReadAccount == account && explicitReadDialogId == dialogId;
     }
 
     private static SharedPreferences getReadPrefs() {
@@ -85,9 +105,9 @@ public final class SaragramGhostManager {
     /**
      * Returns the user-visible local unread count for a dialog. When Ghost Don't Read is active for this
      * dialog and the user already opened and locally read up to top_message, returns 0 cleanly; the moment
-     * a brand-new message arrives (top_message > localReadMaxId), returns the real unread count again.
+     * a brand-new message arrives (top_message > localReadMaxId), returns only the newly arrived count.
      */
-    public static int getEffectiveUnreadCount(int account, TLRPC.Dialog dialog) {
+    public static int getEffectiveUnreadCount(int account, TLGen_Dialog dialog) {
         if (dialog == null) return 0;
         int raw = dialog.unread_count;
         if (raw <= 0) return 0;
@@ -107,7 +127,33 @@ public final class SaragramGhostManager {
         return raw;
     }
 
-    // --- Feature #33: Per-chat Ghost Mode whitelist/blacklist ---
+    /**
+     * Applies the persisted local-read state to a loaded or synced dialog in memory so leaving and
+     * re-entering a chat (or refreshing the dialog list) never restores old "1 new message" badges
+     * while Ghost Mode keeps read receipts blocked on Telegram's server.
+     */
+    public static void applyLocalReadMask(int account, TLGen_Dialog dialog) {
+        if (dialog == null || dialog.id == 0) {
+            return;
+        }
+        if (!shouldBlockReadForDialog(account, dialog.id)) {
+            return;
+        }
+        int localMax = getLocalReadMaxId(account, dialog.id);
+        if (localMax <= 0) {
+            return;
+        }
+        int clampedMax = dialog.top_message > 0 ? Math.min(localMax, dialog.top_message) : localMax;
+        if (dialog.read_inbox_max_id < clampedMax) {
+            dialog.read_inbox_max_id = clampedMax;
+        }
+        dialog.unread_count = getEffectiveUnreadCount(account, dialog);
+        if (dialog.unread_count == 0 && dialog.top_message > 0 && dialog.top_message <= localMax) {
+            dialog.unread_mark = false;
+        }
+    }
+
+    // --- Per-chat Ghost Mode whitelist/blacklist ---
 
     public static int getPerChatScopeMode() {
         SharedPreferences p = getPerChatPrefs();
@@ -158,26 +204,30 @@ public final class SaragramGhostManager {
     }
 
     public static boolean shouldBlockReadForDialog(int account, long dialogId) {
-        if (!SaragramConfig.isGhostDontRead() || isExplicitReadAllowed()) {
+        if (!SaragramConfig.isGhostDontRead() || isExplicitReadAllowedFor(account, dialogId)) {
             return false;
         }
         return isGhostActiveForDialog(account, dialogId);
     }
 
-    private static long extractDialogIdFromPeer(TLRPC.InputPeer peer) {
-        if (peer instanceof TLRPC.TL_inputPeerUser) {
-            return peer.user_id;
+    private static long extractDialogIdFromPeer(TLGen_InputPeer peer) {
+        if (peer instanceof TLGen_InputPeer_inputPeerUser) {
+            return ((TLGen_InputPeer_inputPeerUser) peer).user_id;
         }
-        if (peer instanceof TLRPC.TL_inputPeerChat) {
-            return -peer.chat_id;
+        if (peer instanceof TLGen_InputPeer_inputPeerChat) {
+            return -((TLGen_InputPeer_inputPeerChat) peer).chat_id;
         }
-        if (peer instanceof TLRPC.TL_inputPeerChannel) {
-            return -peer.channel_id;
+        if (peer instanceof TLGen_InputPeer_inputPeerChannel) {
+            return -((TLGen_InputPeer_inputPeerChannel) peer).channel_id;
         }
         return 0L;
     }
 
-    private static long extractDialogIdFromChannel(TLRPC.InputChannel channel) {
+    private static long extractDialogIdFromChannel(TLGen_InputChannel channel) {
+        if (channel instanceof TLGen_InputChannel_inputChannel) {
+            long cid = ((TLGen_InputChannel_inputChannel) channel).channel_id;
+            return cid != 0 ? -cid : 0L;
+        }
         if (channel != null && channel.channel_id != 0) {
             return -channel.channel_id;
         }
@@ -192,32 +242,60 @@ public final class SaragramGhostManager {
         if (object == null) {
             return false;
         }
-        if (SaragramConfig.isGhostStayOffline() && object instanceof TL_account.updateStatus) {
-            ((TL_account.updateStatus) object).offline = true;
+        if (SaragramConfig.isGhostStayOffline() && object instanceof TLMethod_account_updateStatus) {
+            ((TLMethod_account_updateStatus) object).offline = true;
             return false;
         }
-        if (SaragramConfig.isGhostDontType() && object instanceof TLRPC.TL_messages_setTyping) {
-            long did = extractDialogIdFromPeer(((TLRPC.TL_messages_setTyping) object).peer);
+        if (SaragramConfig.isGhostDontType() && object instanceof TLMethod_messages_setTyping) {
+            long did = extractDialogIdFromPeer(((TLMethod_messages_setTyping) object).peer);
             return isGhostActiveForDialog(account, did);
         }
-        if (SaragramConfig.isGhostDontRead() && !isExplicitReadAllowed()) {
-            if (object instanceof TLRPC.TL_messages_readHistory) {
-                long did = extractDialogIdFromPeer(((TLRPC.TL_messages_readHistory) object).peer);
-                return isGhostActiveForDialog(account, did);
+        if (SaragramConfig.isGhostDontRead()) {
+            if (object instanceof TLMethod_messages_readHistory) {
+                long did = extractDialogIdFromPeer(((TLMethod_messages_readHistory) object).peer);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
             }
-            if (object instanceof TLRPC.TL_channels_readHistory) {
-                long did = extractDialogIdFromChannel(((TLRPC.TL_channels_readHistory) object).channel);
-                return isGhostActiveForDialog(account, did);
+            if (object instanceof TLMethod_channels_readHistory) {
+                long did = extractDialogIdFromChannel(((TLMethod_channels_readHistory) object).channel);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
             }
-            if (object instanceof TLRPC.TL_messages_readMessageContents
-                    || object instanceof TLRPC.TL_messages_readEncryptedHistory) {
-                return true;
+            if (object instanceof TLMethod_channels_readMessageContents) {
+                long did = extractDialogIdFromChannel(((TLMethod_channels_readMessageContents) object).channel);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
+            }
+            if (object instanceof TLMethod_messages_readDiscussion) {
+                long did = extractDialogIdFromPeer(((TLMethod_messages_readDiscussion) object).peer);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
+            }
+            if (object instanceof TLMethod_messages_readSavedHistory) {
+                long did = extractDialogIdFromPeer(((TLMethod_messages_readSavedHistory) object).peer);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
+            }
+            if (object instanceof TLMethod_messages_readMentions) {
+                long did = extractDialogIdFromPeer(((TLMethod_messages_readMentions) object).peer);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
+            }
+            if (object instanceof TLMethod_messages_readReactions) {
+                long did = extractDialogIdFromPeer(((TLMethod_messages_readReactions) object).peer);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
+            }
+            if (object instanceof TLMethod_messages_readPollVotes) {
+                long did = extractDialogIdFromPeer(((TLMethod_messages_readPollVotes) object).peer);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
+            }
+            if (object instanceof TLMethod_stories_readStories) {
+                long did = extractDialogIdFromPeer(((TLMethod_stories_readStories) object).peer);
+                return !isExplicitReadAllowedFor(account, did) && isGhostActiveForDialog(account, did);
+            }
+            if (object instanceof TLMethod_messages_readMessageContents
+                    || object instanceof TLMethod_messages_readEncryptedHistory) {
+                return !isExplicitReadAllowed();
             }
         }
-        if (SaragramConfig.isDisableAds() && object instanceof TLRPC.TL_messages_getSponsoredMessages) {
+        if (SaragramConfig.isDisableAds() && object instanceof TLMethod_messages_getSponsoredMessages) {
             return true;
         }
-        if (SaragramConfig.isDisableCloudDrafts() && object instanceof TLRPC.TL_messages_saveDraft) {
+        if (SaragramConfig.isDisableCloudDrafts() && object instanceof TLMethod_messages_saveDraft) {
             return true;
         }
         return false;

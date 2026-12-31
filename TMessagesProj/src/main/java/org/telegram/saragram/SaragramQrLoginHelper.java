@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -29,7 +31,7 @@ import java.util.HashMap;
 public final class SaragramQrLoginHelper {
 
     public interface AuthCallback {
-        void onAuthorized(TLRPC.TL_auth_authorization auth);
+        void onAuthorized(TLGen_auth_Authorization_authorization auth);
     }
 
     private SaragramQrLoginHelper() {
@@ -102,7 +104,7 @@ public final class SaragramQrLoginHelper {
         if (dismissed[0]) {
             return;
         }
-        TLRPC.TL_auth_exportLoginToken req = new TLRPC.TL_auth_exportLoginToken();
+        TLMethod_auth_exportLoginToken req = new TLMethod_auth_exportLoginToken();
         req.api_id = BuildVars.APP_ID;
         req.api_hash = BuildVars.APP_HASH;
         for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; i++) {
@@ -123,8 +125,8 @@ public final class SaragramQrLoginHelper {
                 }
                 return;
             }
-            if (response instanceof TLRPC.TL_auth_loginToken) {
-                TLRPC.TL_auth_loginToken tokenRes = (TLRPC.TL_auth_loginToken) response;
+            if (response instanceof TLGen_auth_LoginToken_loginToken) {
+                TLGen_auth_LoginToken_loginToken tokenRes = (TLGen_auth_LoginToken_loginToken) response;
                 String b64 = Base64.encodeToString(tokenRes.token, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
                 String qrUrl = "tg://login?token=" + b64;
                 Bitmap bmp = renderQr(qrUrl, qrPx);
@@ -133,42 +135,42 @@ public final class SaragramQrLoginHelper {
                 }
                 statusView.setText(SaragramStrings.get("qr_login_hint"));
                 AndroidUtilities.runOnUIThread(pollTask[0], 3000L);
-            } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
-                TLRPC.TL_auth_loginTokenMigrateTo migrate = (TLRPC.TL_auth_loginTokenMigrateTo) response;
-                TLRPC.TL_auth_importLoginToken imp = new TLRPC.TL_auth_importLoginToken();
+            } else if (response instanceof TLGen_auth_LoginToken_loginTokenMigrateTo) {
+                TLGen_auth_LoginToken_loginTokenMigrateTo migrate = (TLGen_auth_LoginToken_loginTokenMigrateTo) response;
+                TLMethod_auth_importLoginToken imp = new TLMethod_auth_importLoginToken();
                 imp.token = migrate.token;
                 ConnectionsManager.getInstance(account).sendRequest(imp, (r2, e2) -> AndroidUtilities.runOnUIThread(() -> {
                     if (dismissed[0]) {
                         return;
                     }
-                    if (r2 instanceof TLRPC.TL_auth_loginTokenSuccess) {
-                        handleSuccess((TLRPC.TL_auth_loginTokenSuccess) r2, dismissed, dialog, callback);
+                    if (r2 instanceof TLGen_auth_LoginToken_loginTokenSuccess) {
+                        handleSuccess((TLGen_auth_LoginToken_loginTokenSuccess) r2, dismissed, dialog, callback);
                     } else if (e2 != null && "SESSION_PASSWORD_NEEDED".equals(e2.text)) {
                         statusView.setText(SaragramStrings.get("qr_login_2fa_note"));
                     } else {
                         AndroidUtilities.runOnUIThread(pollTask[0], 2500L);
                     }
                 }), null, null, ConnectionsManager.RequestFlagWithoutLogin, migrate.dc_id, ConnectionsManager.ConnectionTypeGeneric, true);
-            } else if (response instanceof TLRPC.TL_auth_loginTokenSuccess) {
-                handleSuccess((TLRPC.TL_auth_loginTokenSuccess) response, dismissed, dialog, callback);
+            } else if (response instanceof TLGen_auth_LoginToken_loginTokenSuccess) {
+                handleSuccess((TLGen_auth_LoginToken_loginTokenSuccess) response, dismissed, dialog, callback);
             }
         }), ConnectionsManager.RequestFlagWithoutLogin);
     }
 
     private static void handleSuccess(
-            TLRPC.TL_auth_loginTokenSuccess success,
+            TLGen_auth_LoginToken_loginTokenSuccess success,
             boolean[] dismissed,
             AlertDialog dialog,
             AuthCallback callback
     ) {
-        if (success.authorization instanceof TLRPC.TL_auth_authorization) {
+        if (success.authorization instanceof TLGen_auth_Authorization_authorization) {
             dismissed[0] = true;
             try {
                 dialog.dismiss();
             } catch (Exception ignore) {
             }
             if (callback != null) {
-                callback.onAuthorized((TLRPC.TL_auth_authorization) success.authorization);
+                callback.onAuthorized((TLGen_auth_Authorization_authorization) success.authorization);
             }
         }
     }

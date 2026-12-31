@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -61,7 +63,7 @@ public final class SaragramMediaSaver {
         if (SaragramConfig.isChannelSubfolderSaveEnabled()) {
             long did = msg.getDialogId();
             if (did < 0) {
-                org.telegram.tgnet.TLRPC.Chat ch = org.telegram.messenger.MessagesController.getInstance(account).getChat(-did);
+                org.telegram.tgnet.TLGen_Chat ch = org.telegram.messenger.MessagesController.getInstance(account).getChat(-did);
                 if (ch != null && !TextUtils.isEmpty(ch.title)) {
                     subFolder = SaragramNetworkProTools.resolveChannelSubfolder(ch.title);
                 }

@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -212,12 +214,12 @@ public final class SaragramPowerUltraTools {
         boolean fa = SaragramStrings.isPersian();
         MessagesController mc = MessagesController.getInstance(account);
         ContactsController cc = ContactsController.getInstance(account);
-        ArrayList<TLRPC.User> deletedContacts = new ArrayList<>();
+        ArrayList<TLGen_User> deletedContacts = new ArrayList<>();
         if (cc.contacts != null) {
             for (int i = 0; i < cc.contacts.size(); i++) {
-                TLRPC.TL_contact c = cc.contacts.get(i);
+                TLGen_Contact c = cc.contacts.get(i);
                 if (c == null) continue;
-                TLRPC.User u = mc.getUser(c.user_id);
+                TLGen_User u = mc.getUser(c.user_id);
                 if (u != null && UserObject.isDeleted(u)) {
                     deletedContacts.add(u);
                 }
@@ -259,14 +261,14 @@ public final class SaragramPowerUltraTools {
         for (int acc = 0; acc < UserConfig.MAX_ACCOUNT_COUNT; acc++) {
             UserConfig uc = UserConfig.getInstance(acc);
             if (!uc.isClientActivated()) continue;
-            TLRPC.User me = uc.getCurrentUser();
+            TLGen_User me = uc.getCurrentUser();
             String accTag = me != null ? UserObject.getFirstName(me) : ("Acc #" + (acc + 1));
             MessagesController mc = MessagesController.getInstance(acc);
-            ArrayList<TLRPC.Dialog> dialogs = mc.getAllDialogs();
+            ArrayList<TLGen_Dialog> dialogs = mc.getAllDialogs();
             if (dialogs == null) continue;
             int addedForAcc = 0;
             for (int i = 0; i < dialogs.size() && addedForAcc < 15; i++) {
-                TLRPC.Dialog d = dialogs.get(i);
+                TLGen_Dialog d = dialogs.get(i);
                 if (d == null || (d.unread_count <= 0 && !d.unread_mark)) continue;
                 String title = SaragramChatUltraTools.resolveDialogTitle(mc, d.id);
                 lines.add("[" + accTag + "] " + title + " (" + Math.max(1, d.unread_count) + ")");
@@ -398,7 +400,7 @@ public final class SaragramPowerUltraTools {
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE,
                 true
         );
-        TLRPC.User me = UserConfig.getInstance(account).getCurrentUser();
+        TLGen_User me = UserConfig.getInstance(account).getCurrentUser();
         if (me != null && !TextUtils.isEmpty(me.username)) {
             input.setText("https://t.me/" + me.username);
         }
@@ -437,8 +439,8 @@ public final class SaragramPowerUltraTools {
                 csv.append("Name,Username,Phone,UserId\n");
                 ContactsController cc = ContactsController.getInstance(account);
                 if (cc.contacts != null) {
-                    for (TLRPC.TL_contact c : cc.contacts) {
-                        TLRPC.User u = mc.getUser(c.user_id);
+                    for (TLGen_Contact c : cc.contacts) {
+                        TLGen_User u = mc.getUser(c.user_id);
                         if (u == null) continue;
                         csv.append(csvEsc(UserObject.getUserName(u))).append(',')
                                 .append(csvEsc(u.username)).append(',')
@@ -449,11 +451,11 @@ public final class SaragramPowerUltraTools {
                 fileName = "Saragram_Contacts_" + System.currentTimeMillis() + ".csv";
             } else {
                 csv.append("Type,Title,Link,Members,Creator\n");
-                ArrayList<TLRPC.Dialog> dialogs = mc.getAllDialogs();
+                ArrayList<TLGen_Dialog> dialogs = mc.getAllDialogs();
                 if (dialogs != null) {
-                    for (TLRPC.Dialog dlg : dialogs) {
+                    for (TLGen_Dialog dlg : dialogs) {
                         if (dlg == null || dlg.id >= 0) continue;
-                        TLRPC.Chat c = mc.getChat(-dlg.id);
+                        TLGen_Chat c = mc.getChat(-dlg.id);
                         if (c == null) continue;
                         String type = ChatObject.isChannelAndNotMegaGroup(c) ? "Channel" : "Group";
                         String link = !TextUtils.isEmpty(c.username) ? ("https://t.me/" + c.username) : "";

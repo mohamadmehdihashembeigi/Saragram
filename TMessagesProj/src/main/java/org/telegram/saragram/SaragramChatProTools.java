@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
@@ -217,7 +219,7 @@ public final class SaragramChatProTools {
                     String sender = "";
                     long fid = m.getFromChatId();
                     if (fid > 0) {
-                        TLRPC.User u = mc.getUser(fid);
+                        TLGen_User u = mc.getUser(fid);
                         if (u != null) sender = UserObject.getUserName(u).toLowerCase(Locale.ROOT);
                     }
                     if (!txt.contains(q) && !cap.contains(q) && !sender.contains(q)) continue;
@@ -284,10 +286,10 @@ public final class SaragramChatProTools {
             try {
                 MessagesController mc = MessagesController.getInstance(account);
                 if (dialogId > 0) {
-                    TLRPC.User u = mc.getUser(dialogId);
+                    TLGen_User u = mc.getUser(dialogId);
                     if (u != null) peerName = UserObject.getFirstName(u);
                 } else if (dialogId < 0) {
-                    TLRPC.Chat c = mc.getChat(-dialogId);
+                    TLGen_Chat c = mc.getChat(-dialogId);
                     if (c != null && c.title != null) peerName = c.title;
                 }
             } catch (Throwable ignore) {
@@ -532,7 +534,7 @@ public final class SaragramChatProTools {
                 String sender = m.isOutOwner() ? (fa ? "شما" : "You") : "";
                 if (TextUtils.isEmpty(sender)) {
                     long fid = m.getFromChatId();
-                    TLRPC.User u = fid > 0 ? mc.getUser(fid) : null;
+                    TLGen_User u = fid > 0 ? mc.getUser(fid) : null;
                     sender = u != null ? UserObject.getFirstName(u) : (fa ? "پیام" : "Message");
                 }
                 String txt = !TextUtils.isEmpty(m.messageText) ? m.messageText.toString() : (!TextUtils.isEmpty(m.caption) ? m.caption.toString() : (fa ? "[رسانه]" : "[Media]"));

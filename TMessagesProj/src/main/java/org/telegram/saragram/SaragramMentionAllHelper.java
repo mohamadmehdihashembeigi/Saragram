@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -31,8 +33,8 @@ public final class SaragramMentionAllHelper {
     public static void insertMentionAll(
             BaseFragment fragment,
             int account,
-            TLRPC.Chat chat,
-            TLRPC.ChatFull chatInfo,
+            TLGen_Chat chat,
+            TLGen_ChatFull chatInfo,
             ChatActivityEnterView enterView
     ) {
         if (fragment == null || enterView == null || enterView.getEditField() == null) {
@@ -42,10 +44,10 @@ public final class SaragramMentionAllHelper {
         if (chatInfo != null && chatInfo.participants != null
                 && chatInfo.participants.participants != null
                 && !chatInfo.participants.participants.isEmpty()) {
-            List<TLRPC.User> users = new ArrayList<>();
+            List<TLGen_User> users = new ArrayList<>();
             for (TLRPC.ChatParticipant p : chatInfo.participants.participants) {
                 if (p != null && p.user_id != 0) {
-                    TLRPC.User u = mc.getUser(p.user_id);
+                    TLGen_User u = mc.getUser(p.user_id);
                     if (u != null) {
                         users.add(u);
                     }
@@ -56,9 +58,9 @@ public final class SaragramMentionAllHelper {
         }
 
         if (chat != null && ChatObject.isChannel(chat) && !ChatObject.isChannelAndNotMegaGroup(chat)) {
-            TLRPC.TL_channels_getParticipants req = new TLRPC.TL_channels_getParticipants();
+            TLMethod_channels_getParticipants req = new TLMethod_channels_getParticipants();
             req.channel = MessagesController.getInputChannel(chat);
-            req.filter = new TLRPC.TL_channelParticipantsRecent();
+            req.filter = new TLGen_ChannelParticipantsFilter_channelParticipantsRecent();
             req.offset = 0;
             req.limit = MAX_MENTIONS;
             req.hash = 0;
@@ -66,8 +68,8 @@ public final class SaragramMentionAllHelper {
                 if (fragment.getParentActivity() == null || enterView.getEditField() == null) {
                     return;
                 }
-                if (response instanceof TLRPC.TL_channels_channelParticipants) {
-                    TLRPC.TL_channels_channelParticipants res = (TLRPC.TL_channels_channelParticipants) response;
+                if (response instanceof TLGen_channels_ChannelParticipants_channelParticipants) {
+                    TLGen_channels_ChannelParticipants_channelParticipants res = (TLGen_channels_ChannelParticipants_channelParticipants) response;
                     mc.putUsers(res.users, false);
                     applyMentions(fragment, account, res.users, enterView);
                 } else {
@@ -83,7 +85,7 @@ public final class SaragramMentionAllHelper {
     private static void applyMentions(
             BaseFragment fragment,
             int account,
-            List<TLRPC.User> users,
+            List<TLGen_User> users,
             ChatActivityEnterView enterView
     ) {
         if (users == null || users.isEmpty()) {
@@ -95,7 +97,7 @@ public final class SaragramMentionAllHelper {
         Set<Long> seen = new HashSet<>();
         int count = 0;
 
-        for (TLRPC.User user : users) {
+        for (TLGen_User user : users) {
             if (user == null || user.id == 0 || user.id == selfId || user.bot || UserObject.isDeleted(user) || !seen.add(user.id)) {
                 continue;
             }

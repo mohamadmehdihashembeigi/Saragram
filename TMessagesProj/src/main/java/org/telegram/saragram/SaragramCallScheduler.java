@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -135,7 +137,7 @@ public final class SaragramCallScheduler {
         p.edit().putString(KEY_ITEMS, arr.toString()).apply();
     }
 
-    public static void showScheduleDialog(Context context, BaseFragment fragment, int account, TLRPC.User user) {
+    public static void showScheduleDialog(Context context, BaseFragment fragment, int account, TLGen_User user) {
         if (context == null || user == null) {
             return;
         }
@@ -410,9 +412,9 @@ public final class SaragramCallScheduler {
         }
         AndroidUtilities.runOnUIThread(() -> {
             try {
-                TLRPC.User user = MessagesController.getInstance(account).getUser(userId);
+                TLGen_User user = MessagesController.getInstance(account).getUser(userId);
                 if (user != null) {
-                    TLRPC.UserFull userFull = MessagesController.getInstance(account).getUserFull(userId);
+                    TLGen_UserFull userFull = MessagesController.getInstance(account).getUserFull(userId);
                     boolean canVideo = userFull != null ? userFull.video_calls_available : video;
                     VoIPHelper.startCall(user, video, canVideo, activity, userFull, AccountInstance.getInstance(account));
                 }

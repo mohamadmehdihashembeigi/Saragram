@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
@@ -21,7 +23,6 @@ import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 
@@ -57,7 +58,7 @@ public final class SaragramPrivacyProTools {
     };
     private static final String[] OFFICIAL_SAFE_DOMAINS = new String[]{
             "shaparak.ir", "adliran.ir", "bmi.ir", "bankmellat.ir", "bsi.ir", "tejaratbank.ir",
-            "banksepah.ir", "mci.ir", "irancell.ir", "telegram.org", "t.me", "oxintec.ir", "github.com"
+            "banksepah.ir", "mci.ir", "irancell.ir", "telegram.org", "t.me", "oxintec.ir", "avanacast.ir", "github.com"
     };
 
     private SaragramPrivacyProTools() {
@@ -359,10 +360,10 @@ public final class SaragramPrivacyProTools {
 
     public static void checkActiveSessions(Activity activity, BaseFragment fragment, int account, boolean showAlways) {
         if (!SaragramConfig.isSessionWatchdogEnabled() && !showAlways) return;
-        TL_account.getAuthorizations req = new TL_account.getAuthorizations();
+        TLMethod_account_getAuthorizations req = new TLMethod_account_getAuthorizations();
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> {
-            if (error != null || !(response instanceof TL_account.authorizations)) return;
-            TL_account.authorizations auths = (TL_account.authorizations) response;
+            if (error != null || !(response instanceof TLGen_account_Authorizations)) return;
+            TLGen_account_Authorizations auths = (TLGen_account_Authorizations) response;
             SharedPreferences p = getPrefs();
             Set<String> known = null;
             if (p != null) {
@@ -383,7 +384,7 @@ public final class SaragramPrivacyProTools {
             Set<String> current = new HashSet<>();
             List<String> newOnes = new ArrayList<>();
             StringBuilder allInfo = new StringBuilder();
-            for (TLRPC.TL_authorization a : auths.authorizations) {
+            for (TLGen_Authorization a : auths.authorizations) {
                 if (a == null) continue;
                 String h = String.valueOf(a.hash);
                 current.add(h);

@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
@@ -127,10 +129,10 @@ public final class SaragramDndManager {
         return added;
     }
 
-    public static void onUserStatusUpdated(TLRPC.User user) {
+    public static void onUserStatusUpdated(TLGen_User user) {
         if (!SaragramConfig.isLocalOnlineWatchEnabled() || user == null || user.id <= 0) return;
         if (!isWatchingUser(user.id)) return;
-        boolean nowOnline = user.status instanceof TLRPC.TL_userStatusOnline;
+        boolean nowOnline = user.status instanceof TLGen_UserStatus_userStatusOnline;
         Boolean prev = lastOnlineState.put(user.id, nowOnline);
         if (nowOnline && (prev == null || !prev)) {
             long now = System.currentTimeMillis();

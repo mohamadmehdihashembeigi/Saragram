@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -389,7 +391,7 @@ public final class SaragramA11yUltraTools {
         if (msg.messageOwner != null && msg.messageOwner.from_id != null) {
             long fromUid = MessageObject.getFromChatId(msg.messageOwner);
             if (fromUid > 0) {
-                TLRPC.User u = MessagesController.getInstance(account).getUser(fromUid);
+                TLGen_User u = MessagesController.getInstance(account).getUser(fromUid);
                 if (u != null) {
                     sender = UserObject.getFirstName(u);
                 }
@@ -697,7 +699,7 @@ public final class SaragramA11yUltraTools {
         boolean fa = SaragramStrings.isPersian();
         if (msg.isSticker() || msg.isAnimatedSticker()) {
             String altEmoji = null;
-            TLRPC.InputStickerSet inputSet = null;
+            TLGen_InputStickerSet inputSet = null;
             if (doc.attributes != null) {
                 for (TLRPC.DocumentAttribute attr : doc.attributes) {
                     if (attr instanceof TLRPC.TL_documentAttributeSticker) {
@@ -708,7 +710,7 @@ public final class SaragramA11yUltraTools {
                 }
             }
             String packTitle = null;
-            if (inputSet != null && !(inputSet instanceof TLRPC.TL_inputStickerSetEmpty)) {
+            if (inputSet != null && !(inputSet instanceof TLGen_InputStickerSet_inputStickerSetEmpty)) {
                 try {
                     TLRPC.TL_messages_stickerSet set = MediaDataController.getInstance(msg.currentAccount)
                             .getStickerSet(inputSet, true);

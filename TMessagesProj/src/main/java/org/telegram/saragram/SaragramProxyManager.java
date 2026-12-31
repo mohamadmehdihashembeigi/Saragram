@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -567,30 +569,30 @@ public final class SaragramProxyManager {
         final ConnectionsManager cm = ConnectionsManager.getInstance(account);
 
         for (String username : channels) {
-            TLRPC.TL_contacts_resolveUsername resolveReq = new TLRPC.TL_contacts_resolveUsername();
+            TLMethod_contacts_resolveUsername resolveReq = new TLMethod_contacts_resolveUsername();
             resolveReq.username = username;
             cm.sendRequest(resolveReq, (res, err) -> {
-                if (!(res instanceof TLRPC.TL_contacts_resolvedPeer)) {
+                if (!(res instanceof TLGen_contacts_ResolvedPeer)) {
                     latch.countDown();
                     return;
                 }
-                TLRPC.TL_contacts_resolvedPeer resolved = (TLRPC.TL_contacts_resolvedPeer) res;
+                TLGen_contacts_ResolvedPeer resolved = (TLGen_contacts_ResolvedPeer) res;
                 if (resolved.chats == null || resolved.chats.isEmpty()) {
                     latch.countDown();
                     return;
                 }
-                TLRPC.Chat chat = resolved.chats.get(0);
-                TLRPC.TL_inputPeerChannel peer = new TLRPC.TL_inputPeerChannel();
+                TLGen_Chat chat = resolved.chats.get(0);
+                TLGen_InputPeer_inputPeerChannel peer = new TLGen_InputPeer_inputPeerChannel();
                 peer.channel_id = chat.id;
                 peer.access_hash = chat.access_hash;
 
-                TLRPC.TL_messages_getHistory histReq = new TLRPC.TL_messages_getHistory();
+                TLMethod_messages_getHistory histReq = new TLMethod_messages_getHistory();
                 histReq.peer = peer;
                 histReq.limit = 20;
                 cm.sendRequest(histReq, (hRes, hErr) -> {
                     try {
-                        if (hRes instanceof TLRPC.messages_Messages) {
-                            TLRPC.messages_Messages msgs = (TLRPC.messages_Messages) hRes;
+                        if (hRes instanceof TLGen_messages_Messages) {
+                            TLGen_messages_Messages msgs = (TLGen_messages_Messages) hRes;
                             if (msgs.messages != null) {
                                 for (TLRPC.Message msg : msgs.messages) {
                                     extractProxiesFromTelegramMessage(msg, syncMap);

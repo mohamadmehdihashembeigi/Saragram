@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
@@ -34,7 +36,7 @@ public final class SaragramContactTracker {
         return ctx == null ? null : ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
-    public static String recordSnapshot(TLRPC.User user, String bio) {
+    public static String recordSnapshot(TLGen_User user, String bio) {
         if (!SaragramConfig.isContactChangeTrackerEnabled() || user == null || user.id == 0 || user.self) {
             return null;
         }

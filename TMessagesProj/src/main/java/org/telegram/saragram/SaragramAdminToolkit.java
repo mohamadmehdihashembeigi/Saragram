@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.text.TextUtils;
 
@@ -27,7 +29,7 @@ public final class SaragramAdminToolkit {
     private SaragramAdminToolkit() {
     }
 
-    public static void showToolkitDialog(Context context, BaseFragment fragment, int account, TLRPC.Chat chat, TLRPC.ChatFull chatInfo) {
+    public static void showToolkitDialog(Context context, BaseFragment fragment, int account, TLGen_Chat chat, TLGen_ChatFull chatInfo) {
         if (context == null || chat == null) return;
         boolean fa = SaragramStrings.isPersian();
         CharSequence[] opts = fa ? new CharSequence[]{
@@ -64,7 +66,7 @@ public final class SaragramAdminToolkit {
         if (fragment != null) fragment.showDialog(b.create()); else b.show();
     }
 
-    private static void scanAndCleanDeletedAccounts(Context context, BaseFragment fragment, int account, TLRPC.Chat chat) {
+    private static void scanAndCleanDeletedAccounts(Context context, BaseFragment fragment, int account, TLGen_Chat chat) {
         boolean fa = SaragramStrings.isPersian();
         if (!ChatObject.isChannel(chat)) {
             if (fragment != null) {
@@ -74,9 +76,9 @@ public final class SaragramAdminToolkit {
             }
             return;
         }
-        TLRPC.TL_channels_getParticipants req = new TLRPC.TL_channels_getParticipants();
+        TLMethod_channels_getParticipants req = new TLMethod_channels_getParticipants();
         req.channel = MessagesController.getInstance(account).getInputChannel(chat.id);
-        req.filter = new TLRPC.TL_channelParticipantsRecent();
+        req.filter = new TLGen_ChannelParticipantsFilter_channelParticipantsRecent();
         req.offset = 0;
         req.limit = 200;
 
@@ -84,7 +86,7 @@ public final class SaragramAdminToolkit {
             SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال بررسی لیست اعضا برای اکانت‌های حذف‌شده..." : "Scanning members for deleted accounts...");
         }
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (!(response instanceof TLRPC.TL_channels_channelParticipants)) {
+            if (!(response instanceof TLGen_channels_ChannelParticipants_channelParticipants)) {
                 if (fragment != null) {
                     BulletinFactory.of(fragment).createErrorBulletin(
                             fa ? "دسترسی به لیست اعضا امکان‌پذیر نبود." : "Could not fetch participant list."
@@ -92,11 +94,11 @@ public final class SaragramAdminToolkit {
                 }
                 return;
             }
-            TLRPC.TL_channels_channelParticipants res = (TLRPC.TL_channels_channelParticipants) response;
+            TLGen_channels_ChannelParticipants_channelParticipants res = (TLGen_channels_ChannelParticipants_channelParticipants) response;
             MessagesController.getInstance(account).putUsers(res.users, false);
-            ArrayList<TLRPC.User> deletedUsers = new ArrayList<>();
+            ArrayList<TLGen_User> deletedUsers = new ArrayList<>();
             for (int i = 0; i < res.users.size(); i++) {
-                TLRPC.User u = res.users.get(i);
+                TLGen_User u = res.users.get(i);
                 if (u != null && UserObject.isDeleted(u)) {
                     deletedUsers.add(u);
                 }
@@ -114,7 +116,7 @@ public final class SaragramAdminToolkit {
                     .setTitle(SaragramStrings.get("v2_admin_toolkit"))
                     .setMessage(confirm)
                     .setPositiveButton(fa ? "حذف همه" : "Remove All", (cd, cw) -> {
-                        for (TLRPC.User u : deletedUsers) {
+                        for (TLGen_User u : deletedUsers) {
                             MessagesController.getInstance(account).deleteParticipantFromChat(chat.id, u);
                         }
                         if (fragment != null) {
@@ -128,7 +130,7 @@ public final class SaragramAdminToolkit {
         }));
     }
 
-    private static void exportMembers(Context context, BaseFragment fragment, int account, TLRPC.Chat chat, boolean toFile) {
+    private static void exportMembers(Context context, BaseFragment fragment, int account, TLGen_Chat chat, boolean toFile) {
         boolean fa = SaragramStrings.isPersian();
         if (!ChatObject.isChannel(chat)) {
             if (fragment != null) {
@@ -138,13 +140,13 @@ public final class SaragramAdminToolkit {
             }
             return;
         }
-        TLRPC.TL_channels_getParticipants req = new TLRPC.TL_channels_getParticipants();
+        TLMethod_channels_getParticipants req = new TLMethod_channels_getParticipants();
         req.channel = MessagesController.getInstance(account).getInputChannel(chat.id);
-        req.filter = new TLRPC.TL_channelParticipantsRecent();
+        req.filter = new TLGen_ChannelParticipantsFilter_channelParticipantsRecent();
         req.offset = 0;
         req.limit = 200;
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (!(response instanceof TLRPC.TL_channels_channelParticipants)) {
+            if (!(response instanceof TLGen_channels_ChannelParticipants_channelParticipants)) {
                 if (fragment != null) {
                     BulletinFactory.of(fragment).createErrorBulletin(
                             fa ? "دریافت لیست اعضا ناموفق بود." : "Could not load members."
@@ -152,12 +154,12 @@ public final class SaragramAdminToolkit {
                 }
                 return;
             }
-            TLRPC.TL_channels_channelParticipants res = (TLRPC.TL_channels_channelParticipants) response;
+            TLGen_channels_ChannelParticipants_channelParticipants res = (TLGen_channels_ChannelParticipants_channelParticipants) response;
             StringBuilder sb = new StringBuilder();
             sb.append("# ").append(chat.title).append(" (ID: -100").append(chat.id).append(")\n");
             sb.append("# Count: ").append(res.users.size()).append("\n\n");
             for (int i = 0; i < res.users.size(); i++) {
-                TLRPC.User u = res.users.get(i);
+                TLGen_User u = res.users.get(i);
                 if (u == null) continue;
                 String name = UserObject.getUserName(u);
                 String uname = !TextUtils.isEmpty(u.username) ? ("@" + u.username) : "-";
@@ -186,7 +188,7 @@ public final class SaragramAdminToolkit {
         }));
     }
 
-    private static void showTechnicalSummary(Context context, BaseFragment fragment, TLRPC.Chat chat, TLRPC.ChatFull info) {
+    private static void showTechnicalSummary(Context context, BaseFragment fragment, TLGen_Chat chat, TLGen_ChatFull info) {
         boolean fa = SaragramStrings.isPersian();
         int count = info != null && info.participants_count > 0 ? info.participants_count : chat.participants_count;
         int admins = info != null ? info.admins_count : 0;

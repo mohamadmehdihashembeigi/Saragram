@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -71,12 +73,12 @@ public class SaragramUnreadDigestActivity extends UniversalFragment {
             }
         }
 
-        List<TLRPC.Dialog> priority = new ArrayList<>();
-        List<TLRPC.Dialog> regular = new ArrayList<>();
-        ArrayList<TLRPC.Dialog> allDlgs = mc != null ? mc.getAllDialogs() : null;
+        List<TLGen_Dialog> priority = new ArrayList<>();
+        List<TLGen_Dialog> regular = new ArrayList<>();
+        ArrayList<TLGen_Dialog> allDlgs = mc != null ? mc.getAllDialogs() : null;
         if (allDlgs != null) {
             for (int i = 0; i < allDlgs.size(); i++) {
-                TLRPC.Dialog d = allDlgs.get(i);
+                TLGen_Dialog d = allDlgs.get(i);
                 if (d == null || d.unread_count <= 0 || d.folder_id != 0) continue;
                 ArrayList<MessageObject> dlgMsgs = mc.dialogMessage.get(d.id);
                 MessageObject lastMsg = (dlgMsgs != null && !dlgMsgs.isEmpty()) ? dlgMsgs.get(0) : null;
@@ -99,19 +101,19 @@ public class SaragramUnreadDigestActivity extends UniversalFragment {
 
         if (!priority.isEmpty()) {
             items.add(UItem.asHeader(fa ? "دارای کلمات کلیدی مهم" : "Keyword Matches"));
-            for (TLRPC.Dialog d : priority) {
+            for (TLGen_Dialog d : priority) {
                 addDialogRow(items, mc, d, true);
             }
         }
         if (!regular.isEmpty()) {
             items.add(UItem.asHeader(fa ? "سایر گفتگوهای خوانده‌نشده" : "Other Unread Chats"));
-            for (TLRPC.Dialog d : regular) {
+            for (TLGen_Dialog d : regular) {
                 addDialogRow(items, mc, d, false);
             }
         }
     }
 
-    private void addDialogRow(ArrayList<UItem> items, MessagesController mc, TLRPC.Dialog d, boolean important) {
+    private void addDialogRow(ArrayList<UItem> items, MessagesController mc, TLGen_Dialog d, boolean important) {
         String title = resolveDialogTitle(mc, d.id);
         if (important) title = "★ " + title;
         int idx = rowDialogIds.size();
@@ -121,10 +123,10 @@ public class SaragramUnreadDigestActivity extends UniversalFragment {
 
     private String resolveDialogTitle(MessagesController mc, long did) {
         if (did > 0) {
-            TLRPC.User u = mc.getUser(did);
+            TLGen_User u = mc.getUser(did);
             if (u != null) return UserObject.getUserName(u);
         } else {
-            TLRPC.Chat c = mc.getChat(-did);
+            TLGen_Chat c = mc.getChat(-did);
             if (c != null && !TextUtils.isEmpty(c.title)) return c.title;
         }
         return String.valueOf(did);

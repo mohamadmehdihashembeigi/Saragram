@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
@@ -51,7 +53,7 @@ public final class SaragramAutoReader {
         String sender = "";
         long fromId = msg.getFromChatId();
         if (fromId > 0) {
-            TLRPC.User u = MessagesController.getInstance(account).getUser(fromId);
+            TLGen_User u = MessagesController.getInstance(account).getUser(fromId);
             if (u != null) {
                 sender = UserObject.getFirstName(u);
             }

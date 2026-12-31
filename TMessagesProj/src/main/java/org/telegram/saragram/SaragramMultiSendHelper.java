@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.text.TextUtils;
 import android.widget.EditText;
@@ -65,11 +67,11 @@ public final class SaragramMultiSendHelper {
 
     private static void showChatPicker(Context context, BaseFragment fragment, int account, String messageText) {
         MessagesController mc = MessagesController.getInstance(account);
-        ArrayList<TLRPC.Dialog> allDialogs = mc.getAllDialogs();
+        ArrayList<TLGen_Dialog> allDialogs = mc.getAllDialogs();
         List<Long> ids = new ArrayList<>();
         List<String> names = new ArrayList<>();
         for (int i = 0; i < allDialogs.size() && ids.size() < 40; i++) {
-            TLRPC.Dialog dlg = allDialogs.get(i);
+            TLGen_Dialog dlg = allDialogs.get(i);
             if (dlg == null || dlg.id == 0 || DialogObject.isEncryptedDialog(dlg.id)) {
                 continue;
             }
@@ -141,7 +143,7 @@ public final class SaragramMultiSendHelper {
             if (dialogId >= 0) {
                 return text;
             }
-            TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-dialogId);
+            TLGen_Chat chat = MessagesController.getInstance(account).getChat(-dialogId);
             if (chat == null || !ChatObject.isChannelAndNotMegaGroup(chat)) {
                 return text;
             }
@@ -154,10 +156,10 @@ public final class SaragramMultiSendHelper {
 
     public static String resolveDialogName(MessagesController mc, long dialogId) {
         if (dialogId > 0) {
-            TLRPC.User u = mc.getUser(dialogId);
+            TLGen_User u = mc.getUser(dialogId);
             return u != null ? UserObject.getUserName(u) : "";
         } else {
-            TLRPC.Chat c = mc.getChat(-dialogId);
+            TLGen_Chat c = mc.getChat(-dialogId);
             return c != null && !TextUtils.isEmpty(c.title) ? c.title : "";
         }
     }

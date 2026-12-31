@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
@@ -42,7 +44,7 @@ public final class SaragramScreenshotTracker {
         if (!SaragramConfig.isScreenshotAlertEnabled() || msg == null || msg.messageOwner == null || msg.isOutOwner()) {
             return;
         }
-        if (!(msg.messageOwner.action instanceof TLRPC.TL_messageActionScreenshotTaken)) {
+        if (!(msg.messageOwner.action instanceof TLGen_MessageAction_messageActionScreenshotTaken)) {
             return;
         }
         String who = resolveWho(account, msg);
@@ -60,7 +62,7 @@ public final class SaragramScreenshotTracker {
     private static String resolveWho(int account, MessageObject msg) {
         long uid = msg.getFromChatId();
         if (uid > 0) {
-            TLRPC.User u = MessagesController.getInstance(account).getUser(uid);
+            TLGen_User u = MessagesController.getInstance(account).getUser(uid);
             if (u != null) {
                 return UserObject.getUserName(u);
             }

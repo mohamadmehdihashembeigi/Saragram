@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.text.TextUtils;
 
 import org.telegram.messenger.MessagesController;
@@ -25,7 +27,7 @@ public final class SaragramAutoReplyManager {
         if (!SaragramConfig.isAutoReplyEnabled() || msg == null || msg.out) {
             return;
         }
-        if (msg.peer_id == null || !(msg.peer_id instanceof TLRPC.TL_peerUser)) {
+        if (msg.peer_id == null || !(msg.peer_id instanceof TLGen_Peer_peerUser)) {
             return;
         }
         long userId = msg.peer_id.user_id;
@@ -34,7 +36,7 @@ public final class SaragramAutoReplyManager {
         }
         MessagesController mc = MessagesController.getInstance(account);
         if (mc == null) return;
-        TLRPC.User user = mc.getUser(userId);
+        TLGen_User user = mc.getUser(userId);
         if (user == null || user.bot || user.self || user.support || user.deleted) {
             return;
         }

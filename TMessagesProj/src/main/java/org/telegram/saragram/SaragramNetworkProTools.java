@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -214,7 +216,7 @@ public final class SaragramNetworkProTools {
             if (a == fromAccount) continue;
             UserConfig uc = UserConfig.getInstance(a);
             if (uc.isClientActivated()) {
-                TLRPC.User u = uc.getCurrentUser();
+                TLGen_User u = uc.getCurrentUser();
                 accounts.add(a);
                 labels.add(u != null ? UserObject.getUserName(u) : ("Account #" + (a + 1)));
             }

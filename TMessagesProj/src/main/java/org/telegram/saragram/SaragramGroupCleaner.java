@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -35,7 +37,7 @@ public final class SaragramGroupCleaner {
         if (context == null) {
             return;
         }
-        TLRPC.InputPeer peer = MessagesController.getInstance(account).getInputPeer(dialogId);
+        TLGen_InputPeer peer = MessagesController.getInstance(account).getInputPeer(dialogId);
         if (peer == null) {
             return;
         }
@@ -55,7 +57,7 @@ public final class SaragramGroupCleaner {
             BaseFragment fragment,
             int account,
             long dialogId,
-            TLRPC.InputPeer peer,
+            TLGen_InputPeer peer,
             int offsetId,
             boolean[] cancelled,
             int[] totalDeleted,
@@ -65,20 +67,20 @@ public final class SaragramGroupCleaner {
             finish(fragment, totalDeleted[0], progress);
             return;
         }
-        TLRPC.TL_messages_search req = new TLRPC.TL_messages_search();
+        TLMethod_messages_search req = new TLMethod_messages_search();
         req.peer = peer;
         req.q = "";
-        req.from_id = new TLRPC.TL_inputPeerSelf();
-        req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
+        req.from_id = new TLGen_InputPeer_inputPeerSelf();
+        req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
         req.offset_id = offsetId;
         req.limit = 100;
 
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (cancelled[0] || error != null || !(response instanceof TLRPC.messages_Messages)) {
+            if (cancelled[0] || error != null || !(response instanceof TLGen_messages_Messages)) {
                 finish(fragment, totalDeleted[0], progress);
                 return;
             }
-            TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
+            TLGen_messages_Messages res = (TLGen_messages_Messages) response;
             if (res.messages == null || res.messages.isEmpty()) {
                 finish(fragment, totalDeleted[0], progress);
                 return;

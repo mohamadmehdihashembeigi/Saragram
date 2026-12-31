@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -94,8 +96,8 @@ public final class SaragramA11yHelper {
             return;
         }
         TLRPC.TL_messageMediaPoll pollMedia = (TLRPC.TL_messageMediaPoll) media;
-        TLRPC.Poll poll = pollMedia.poll;
-        TLRPC.PollResults results = pollMedia.results;
+        TLGen_Poll poll = pollMedia.poll;
+        TLGen_PollResults results = pollMedia.results;
         if (poll == null) {
             return;
         }
@@ -108,7 +110,7 @@ public final class SaragramA11yHelper {
                 TLRPC.PollAnswer ans = poll.answers.get(i);
                 if (ans == null) continue;
                 String optText = ans.text != null && ans.text.text != null ? ans.text.text : "";
-                TLRPC.PollAnswerVoters voterInfo = findAnswerVoters(results, ans.option);
+                TLGen_PollAnswerVoters voterInfo = findAnswerVoters(results, ans.option);
                 sb.append(fa ? "؛ گزینه " : "; option ").append(String.valueOf(i + 1)).append(": ").append(optText);
                 if (voterInfo != null) {
                     int pct = totalVoters > 0 ? Math.round((voterInfo.voters * 100f) / totalVoters) : 0;
@@ -145,7 +147,7 @@ public final class SaragramA11yHelper {
         }
         TLRPC.MessageMedia media = msg != null ? MessageObject.getMedia(msg.messageOwner) : null;
         TLRPC.TL_messageMediaPoll pollMedia = media instanceof TLRPC.TL_messageMediaPoll ? (TLRPC.TL_messageMediaPoll) media : null;
-        TLRPC.PollAnswerVoters voterInfo = (pollMedia != null && answer != null)
+        TLGen_PollAnswerVoters voterInfo = (pollMedia != null && answer != null)
                 ? findAnswerVoters(pollMedia.results, answer.option) : null;
         if (voted || voterInfo != null) {
             int votes = voterInfo != null ? voterInfo.voters : -1;
@@ -172,12 +174,12 @@ public final class SaragramA11yHelper {
         return sb.toString();
     }
 
-    private static TLRPC.PollAnswerVoters findAnswerVoters(TLRPC.PollResults results, byte[] option) {
+    private static TLGen_PollAnswerVoters findAnswerVoters(TLGen_PollResults results, byte[] option) {
         if (results == null || results.results == null || option == null) {
             return null;
         }
         for (int i = 0; i < results.results.size(); i++) {
-            TLRPC.PollAnswerVoters v = results.results.get(i);
+            TLGen_PollAnswerVoters v = results.results.get(i);
             if (v != null && v.option != null && Arrays.equals(v.option, option)) {
                 return v;
             }
@@ -623,10 +625,10 @@ public final class SaragramA11yHelper {
         MessagesController mc = MessagesController.getInstance(account);
         int unreadChats = 0;
         int unreadMsgs = 0;
-        java.util.ArrayList<TLRPC.Dialog> dialogsList = mc != null ? mc.getAllDialogs() : null;
+        java.util.ArrayList<TLGen_Dialog> dialogsList = mc != null ? mc.getAllDialogs() : null;
         if (dialogsList != null) {
             for (int i = 0; i < dialogsList.size(); i++) {
-                TLRPC.Dialog d = dialogsList.get(i);
+                TLGen_Dialog d = dialogsList.get(i);
                 if (d != null && d.unread_count > 0 && d.folder_id == 0) {
                     unreadChats++;
                     unreadMsgs += d.unread_count;

@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.text.TextUtils;
 
@@ -111,10 +113,10 @@ public final class SaragramChatExporter {
 
     private static String resolveSender(MessagesController mc, long id) {
         if (id > 0) {
-            TLRPC.User u = mc.getUser(id);
+            TLGen_User u = mc.getUser(id);
             if (u != null) return UserObject.getUserName(u);
         } else if (id < 0) {
-            TLRPC.Chat c = mc.getChat(-id);
+            TLGen_Chat c = mc.getChat(-id);
             if (c != null && !TextUtils.isEmpty(c.title)) return c.title;
         }
         return "";

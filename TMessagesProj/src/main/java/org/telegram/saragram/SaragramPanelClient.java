@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -48,7 +50,9 @@ import java.util.UUID;
  */
 public final class SaragramPanelClient {
 
-    public static final String PANEL_BASE_URL = "https://oxintec.ir/sgpanel";
+    public static final String PANEL_BASE_URL = "https://sg.avanacast.ir";
+    public static final String PANEL_FALLBACK_URL = "https://oxintec.ir/sgpanel";
+    private static volatile String activePanelBaseUrl = PANEL_BASE_URL;
     private static final String PREFS = "saragram_panel_client";
     private static final String KEY_INSTALL_ID = "anon_install_uuid";
     private static final String KEY_LAST_PING = "last_ping_ts";
@@ -544,7 +548,7 @@ public final class SaragramPanelClient {
     public static boolean isCurrentUserAuthorizedAdmin(int account) {
         SharedPreferences p = getPrefs();
         if (p == null) return false;
-        TLRPC.User me = UserConfig.getInstance(account).getCurrentUser();
+        TLGen_User me = UserConfig.getInstance(account).getCurrentUser();
         if (me == null || TextUtils.isEmpty(me.phone)) return false;
         String ph = normalizePhone(me.phone);
         if (!TextUtils.equals(ph, p.getString(KEY_ADMIN_PHONE_CHECKED, ""))) {
@@ -559,7 +563,7 @@ public final class SaragramPanelClient {
     }
 
     public static void checkAdminPhoneAsync(int account, BoolCallback callback) {
-        TLRPC.User me = UserConfig.getInstance(account).getCurrentUser();
+        TLGen_User me = UserConfig.getInstance(account).getCurrentUser();
         if (me == null || TextUtils.isEmpty(me.phone)) {
             if (callback != null) AndroidUtilities.runOnUIThread(() -> callback.onResult(false));
             return;
@@ -597,7 +601,7 @@ public final class SaragramPanelClient {
 
     public static void openInAppAdminPanel(Activity activity, int account) {
         if (activity == null) return;
-        TLRPC.User me = UserConfig.getInstance(account).getCurrentUser();
+        TLGen_User me = UserConfig.getInstance(account).getCurrentUser();
         String phone = (me != null && !TextUtils.isEmpty(me.phone)) ? normalizePhone(me.phone) : "";
         String url = TextUtils.isEmpty(phone) ? PANEL_BASE_URL : (PANEL_BASE_URL + "/login?phone=" + android.net.Uri.encode(phone));
         Browser.openUrl(activity, url);
@@ -927,52 +931,126 @@ public final class SaragramPanelClient {
         else b.show();
     }
 
+    public static String getActiveBaseUrl() {
+        return TextUtils.isEmpty(activePanelBaseUrl) ? PANEL_BASE_URL : activePanelBaseUrl;
+    }
+
+    public static List<String> getCandidateBaseUrls() {
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
+        set.add(getActiveBaseUrl());
+        set.add(PANEL_BASE_URL);
+        JSONObject cached = getCachedBootstrap();
+        if (cached != null) {
+            JSONArray eps = cached.optJSONArray("endpoints");
+            if (eps != null) {
+                for (int i = 0; i < eps.length(); i++) {
+                    String ep = eps.optString(i, "").trim().replaceAll("/+$", "");
+                    if (ep.startsWith("https://")) {
+                        set.add(ep);
+                    }
+                }
+            }
+        }
+        set.add(PANEL_FALLBACK_URL);
+        return new ArrayList<>(set);
+    }
+
+    private static List<String> expandFailoverUrls(String urlStr) {
+        List<String> urls = new ArrayList<>();
+        if (TextUtils.isEmpty(urlStr)) return urls;
+        String suffix = null;
+        if (urlStr.startsWith(PANEL_BASE_URL)) {
+            suffix = urlStr.substring(PANEL_BASE_URL.length());
+        } else if (urlStr.startsWith(PANEL_FALLBACK_URL)) {
+            suffix = urlStr.substring(PANEL_FALLBACK_URL.length());
+        }
+        if (suffix != null) {
+            for (String base : getCandidateBaseUrls()) {
+                urls.add(base + suffix);
+            }
+        } else {
+            urls.add(urlStr);
+        }
+        return urls;
+    }
+
     private static String httpGet(String urlStr, int timeoutMs) throws Exception {
         byte[] b = httpGetBytes(urlStr, timeoutMs);
         return b == null ? "" : new String(b, StandardCharsets.UTF_8);
     }
 
     private static byte[] httpGetBytes(String urlStr, int timeoutMs) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-        conn.setConnectTimeout(timeoutMs);
-        conn.setReadTimeout(timeoutMs);
-        conn.setRequestMethod("GET");
-        conn.setRequestProperty("User-Agent", "Saragram/" + BuildConfig.SARAGRAM_VERSION);
-        try {
-            if (conn.getResponseCode() != 200) return null;
-            try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-                return out.toByteArray();
+        Exception lastEx = null;
+        for (String candidate : expandFailoverUrls(urlStr)) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(candidate).openConnection();
+                conn.setConnectTimeout(timeoutMs);
+                conn.setReadTimeout(timeoutMs);
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("User-Agent", "Saragram/" + BuildConfig.SARAGRAM_VERSION);
+                if (conn.getResponseCode() == 200) {
+                    try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                        for (String base : getCandidateBaseUrls()) {
+                            if (candidate.startsWith(base)) {
+                                activePanelBaseUrl = base;
+                                break;
+                            }
+                        }
+                        return out.toByteArray();
+                    }
+                }
+            } catch (Exception e) {
+                lastEx = e;
+            } finally {
+                if (conn != null) conn.disconnect();
             }
-        } finally {
-            conn.disconnect();
         }
+        if (lastEx != null) throw lastEx;
+        return null;
     }
 
     private static String httpPostJson(String urlStr, String jsonBody, int timeoutMs) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-        conn.setConnectTimeout(timeoutMs);
-        conn.setReadTimeout(timeoutMs);
-        conn.setRequestMethod("POST");
-        conn.setDoOutput(true);
-        conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        conn.setRequestProperty("User-Agent", "Saragram/" + BuildConfig.SARAGRAM_VERSION);
-        try {
-            byte[] payload = jsonBody.getBytes(StandardCharsets.UTF_8);
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(payload);
+        Exception lastEx = null;
+        byte[] payload = jsonBody.getBytes(StandardCharsets.UTF_8);
+        for (String candidate : expandFailoverUrls(urlStr)) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(candidate).openConnection();
+                conn.setConnectTimeout(timeoutMs);
+                conn.setReadTimeout(timeoutMs);
+                conn.setRequestMethod("POST");
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                conn.setRequestProperty("User-Agent", "Saragram/" + BuildConfig.SARAGRAM_VERSION);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(payload);
+                }
+                int code = conn.getResponseCode();
+                if (code >= 200 && code < 300) {
+                    try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                        byte[] buf = new byte[4096];
+                        int n;
+                        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                        for (String base : getCandidateBaseUrls()) {
+                            if (candidate.startsWith(base)) {
+                                activePanelBaseUrl = base;
+                                break;
+                            }
+                        }
+                        return out.toString("UTF-8");
+                    }
+                }
+            } catch (Exception e) {
+                lastEx = e;
+            } finally {
+                if (conn != null) conn.disconnect();
             }
-            if (conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) return "";
-            try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                byte[] buf = new byte[4096];
-                int n;
-                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-                return out.toString("UTF-8");
-            }
-        } finally {
-            conn.disconnect();
         }
+        if (lastEx != null) throw lastEx;
+        return "";
     }
 }

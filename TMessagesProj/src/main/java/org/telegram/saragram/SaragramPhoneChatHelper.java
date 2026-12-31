@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.text.InputType;
@@ -96,15 +98,15 @@ public final class SaragramPhoneChatHelper {
         }
         AlertDialog progress = new AlertDialog(context, AlertDialog.ALERT_TYPE_SPINNER);
         progress.setCanCancel(true);
-        TLRPC.TL_contacts_resolvePhone req = new TLRPC.TL_contacts_resolvePhone();
+        TLMethod_contacts_resolvePhone req = new TLMethod_contacts_resolvePhone();
         req.phone = phone;
         int reqId = ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             try {
                 progress.dismiss();
             } catch (Exception ignore) {
             }
-            if (response instanceof TLRPC.TL_contacts_resolvedPeer) {
-                TLRPC.TL_contacts_resolvedPeer res = (TLRPC.TL_contacts_resolvedPeer) response;
+            if (response instanceof TLGen_contacts_ResolvedPeer) {
+                TLGen_contacts_ResolvedPeer res = (TLGen_contacts_ResolvedPeer) response;
                 MessagesController mc = MessagesController.getInstance(account);
                 mc.putUsers(res.users, false);
                 mc.putChats(res.chats, false);

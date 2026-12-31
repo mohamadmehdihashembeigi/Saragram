@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.text.TextUtils;
 
 import org.telegram.messenger.LocaleController;
@@ -17,10 +19,10 @@ public final class SaragramSmartStatusAnnouncer {
     private SaragramSmartStatusAnnouncer() {
     }
 
-    public static void announceChatStatus(BaseFragment fragment, int account, long dialogId, TLRPC.User user, TLRPC.Chat chat, TLRPC.ChatFull chatInfo, boolean showBulletin) {
+    public static void announceChatStatus(BaseFragment fragment, int account, long dialogId, TLGen_User user, TLGen_Chat chat, TLGen_ChatFull chatInfo, boolean showBulletin) {
         boolean fa = SaragramStrings.isPersian();
         MessagesController mc = MessagesController.getInstance(account);
-        TLRPC.Dialog dlg = mc.dialogs_dict.get(dialogId);
+        TLGen_Dialog dlg = mc.dialogs_dict.get(dialogId);
 
         StringBuilder sb = new StringBuilder();
         if (user != null) {

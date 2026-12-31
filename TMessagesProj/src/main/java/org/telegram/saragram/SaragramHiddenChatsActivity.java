@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -177,7 +179,7 @@ public class SaragramHiddenChatsActivity extends BaseFragment {
             long did = hiddenIds.get(position);
             cell.useSeparator = position < hiddenIds.size() - 1;
             MessagesController mc = getMessagesController();
-            TLRPC.Dialog dlg = mc != null ? mc.dialogs_dict.get(did) : null;
+            TLGen_Dialog dlg = mc != null ? mc.dialogs_dict.get(did) : null;
             if (dlg != null) {
                 cell.setDialog(dlg, 0, 0);
             } else {

@@ -55,7 +55,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class SaragramSocialDownloader {
 
-    private static final String BASE_URL = "https://oxintec.ir/sgpanel/api/v1/social";
+    private static String getSocialBaseUrl() {
+        return SaragramPanelClient.getActiveBaseUrl() + "/api/v1/social";
+    }
     private static final String CHANNEL_PROGRESS = "saragram_social_dl_progress";
     private static final String CHANNEL_DONE = "saragram_social_dl_done";
 
@@ -169,7 +171,7 @@ public final class SaragramSocialDownloader {
             try {
                 JSONObject reqBody = new JSONObject();
                 reqBody.put("url", url);
-                HttpURLConnection conn = (HttpURLConnection) new URL(BASE_URL + "/inspect").openConnection();
+                HttpURLConnection conn = (HttpURLConnection) new URL(getSocialBaseUrl() + "/inspect").openConnection();
                 conn.setRequestMethod("POST");
                 conn.setConnectTimeout(15000);
                 conn.setReadTimeout(45000);
@@ -417,7 +419,7 @@ public final class SaragramSocialDownloader {
             File cacheFile = null;
             HttpURLConnection conn = null;
             try {
-                String dlUrl = BASE_URL + "/download?url=" + Uri.encode(url) + "&fmt=" + Uri.encode(fmt);
+                String dlUrl = getSocialBaseUrl() + "/download?url=" + Uri.encode(url) + "&fmt=" + Uri.encode(fmt);
                 conn = (HttpURLConnection) new URL(dlUrl).openConnection();
                 task.connection = conn;
                 conn.setRequestMethod("GET");
@@ -676,7 +678,7 @@ public final class SaragramSocialDownloader {
         if (TextUtils.isEmpty(token)) return "";
         HttpURLConnection lrcConn = null;
         try {
-            lrcConn = (HttpURLConnection) new URL(BASE_URL + "/lyrics/" + Uri.encode(token)).openConnection();
+            lrcConn = (HttpURLConnection) new URL(getSocialBaseUrl() + "/lyrics/" + Uri.encode(token)).openConnection();
             lrcConn.setRequestMethod("GET");
             lrcConn.setConnectTimeout(10000);
             lrcConn.setReadTimeout(15000);

@@ -1,5 +1,7 @@
 package org.telegram.saragram;
 
+import org.telegram.tlgen.*;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -49,8 +51,8 @@ public class SaragramMyCreatedChatsActivity extends BaseFragment {
     private static final int TAB_GROUPS = 1;
     private static final int TAB_CHANNELS = 2;
 
-    private final ArrayList<TLRPC.Chat> allCreatedChats = new ArrayList<>();
-    private final ArrayList<TLRPC.Chat> visibleChats = new ArrayList<>();
+    private final ArrayList<TLGen_Chat> allCreatedChats = new ArrayList<>();
+    private final ArrayList<TLGen_Chat> visibleChats = new ArrayList<>();
     private int currentTab = TAB_ALL;
     private String searchQuery = "";
     private boolean loadingFromServer = false;
@@ -128,7 +130,7 @@ public class SaragramMyCreatedChatsActivity extends BaseFragment {
         listView.setAdapter(adapter);
         listView.setOnItemClickListener((view, position) -> {
             if (position < 0 || position >= visibleChats.size()) return;
-            TLRPC.Chat chat = visibleChats.get(position);
+            TLGen_Chat chat = visibleChats.get(position);
             if (chat == null) return;
             Bundle args = new Bundle();
             args.putLong("chat_id", chat.id);
@@ -179,7 +181,7 @@ public class SaragramMyCreatedChatsActivity extends BaseFragment {
         boolean fa = SaragramStrings.isPersian();
         int groupsCount = 0;
         int channelsCount = 0;
-        for (TLRPC.Chat c : allCreatedChats) {
+        for (TLGen_Chat c : allCreatedChats) {
             if (ChatObject.isChannelAndNotMegaGroup(c)) {
                 channelsCount++;
             } else {
@@ -209,15 +211,15 @@ public class SaragramMyCreatedChatsActivity extends BaseFragment {
     }
 
     private void loadFromLocalCache() {
-        LinkedHashMap<Long, TLRPC.Chat> map = new LinkedHashMap<>();
+        LinkedHashMap<Long, TLGen_Chat> map = new LinkedHashMap<>();
         MessagesController mc = getMessagesController();
         if (mc != null) {
-            ArrayList<TLRPC.Dialog> dialogs = mc.getAllDialogs();
+            ArrayList<TLGen_Dialog> dialogs = mc.getAllDialogs();
             if (dialogs != null) {
                 for (int i = 0; i < dialogs.size(); i++) {
-                    TLRPC.Dialog d = dialogs.get(i);
+                    TLGen_Dialog d = dialogs.get(i);
                     if (d == null || d.id >= 0) continue;
-                    TLRPC.Chat chat = mc.getChat(-d.id);
+                    TLGen_Chat chat = mc.getChat(-d.id);
                     if (isOwnedGroupOrChannel(chat)) {
                         map.put(chat.id, chat);
                     }
@@ -231,57 +233,42 @@ public class SaragramMyCreatedChatsActivity extends BaseFragment {
         if (loadingFromServer) return;
         loadingFromServer = true;
 
-        final LinkedHashMap<Long, TLRPC.Chat> collected = new LinkedHashMap<>();
-        for (TLRPC.Chat c : allCreatedChats) {
+        final LinkedHashMap<Long, TLGen_Chat> collected = new LinkedHashMap<>();
+        for (TLGen_Chat c : allCreatedChats) {
             collected.put(c.id, c);
         }
 
-        // Request 1: All basic groups + supergroups + private/public channels from server
-        TLRPC.TL_messages_getAllChats reqAll = new TLRPC.TL_messages_getAllChats();
-        getConnectionsManager().sendRequest(reqAll, (res, err) -> {
-            if (res instanceof TLRPC.messages_Chats) {
-                TLRPC.messages_Chats chatsRes = (TLRPC.messages_Chats) res;
-                getMessagesController().putChats(chatsRes.chats, false);
+        // Refresh local dialogs + admined/owned public channels from server
+        TLMethod_channels_getAdminedPublicChannels reqPub = new TLMethod_channels_getAdminedPublicChannels();
+        getConnectionsManager().sendRequest(reqPub, (res2, err2) -> {
+            if (res2 instanceof TLGen_messages_Chats) {
+                TLGen_messages_Chats pubRes = (TLGen_messages_Chats) res2;
+                getMessagesController().putChats(pubRes.chats, false);
                 synchronized (collected) {
-                    for (TLRPC.Chat c : chatsRes.chats) {
+                    for (TLGen_Chat c : pubRes.chats) {
                         if (isOwnedGroupOrChannel(c)) {
                             collected.put(c.id, c);
                         }
                     }
                 }
             }
-            // Request 2: Admined/owned public channels (catches public channels not returned in basic list)
-            TLRPC.TL_channels_getAdminedPublicChannels reqPub = new TLRPC.TL_channels_getAdminedPublicChannels();
-            getConnectionsManager().sendRequest(reqPub, (res2, err2) -> {
-                if (res2 instanceof TLRPC.messages_Chats) {
-                    TLRPC.messages_Chats pubRes = (TLRPC.messages_Chats) res2;
-                    getMessagesController().putChats(pubRes.chats, false);
-                    synchronized (collected) {
-                        for (TLRPC.Chat c : pubRes.chats) {
-                            if (isOwnedGroupOrChannel(c)) {
-                                collected.put(c.id, c);
-                            }
-                        }
-                    }
+            AndroidUtilities.runOnUIThread(() -> {
+                loadingFromServer = false;
+                synchronized (collected) {
+                    mergeChats(collected);
                 }
-                AndroidUtilities.runOnUIThread(() -> {
-                    loadingFromServer = false;
-                    synchronized (collected) {
-                        mergeChats(collected);
-                    }
-                });
-            }, ConnectionsManager.RequestFlagFailOnServerErrors);
+            });
         }, ConnectionsManager.RequestFlagFailOnServerErrors);
     }
 
-    private static boolean isOwnedGroupOrChannel(TLRPC.Chat chat) {
+    private static boolean isOwnedGroupOrChannel(TLGen_Chat chat) {
         if (chat == null || chat.deactivated || chat.left || chat.kicked || chat.migrated_to != null) {
             return false;
         }
         return chat.creator;
     }
 
-    private void mergeChats(LinkedHashMap<Long, TLRPC.Chat> map) {
+    private void mergeChats(LinkedHashMap<Long, TLGen_Chat> map) {
         allCreatedChats.clear();
         allCreatedChats.addAll(map.values());
         Collections.sort(allCreatedChats, (a, b) -> {
@@ -296,7 +283,7 @@ public class SaragramMyCreatedChatsActivity extends BaseFragment {
     private void applyFilterAndRefresh() {
         visibleChats.clear();
         String q = searchQuery == null ? "" : searchQuery.toLowerCase(Locale.ROOT);
-        for (TLRPC.Chat c : allCreatedChats) {
+        for (TLGen_Chat c : allCreatedChats) {
             boolean isChannel = ChatObject.isChannelAndNotMegaGroup(c);
             if (currentTab == TAB_GROUPS && isChannel) continue;
             if (currentTab == TAB_CHANNELS && !isChannel) continue;
@@ -359,7 +346,7 @@ public class SaragramMyCreatedChatsActivity extends BaseFragment {
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             ProfileSearchCell cell = (ProfileSearchCell) holder.itemView;
-            TLRPC.Chat chat = visibleChats.get(position);
+            TLGen_Chat chat = visibleChats.get(position);
             boolean fa = SaragramStrings.isPersian();
             boolean isChannel = ChatObject.isChannelAndNotMegaGroup(chat);
             String typeStr = isChannel
