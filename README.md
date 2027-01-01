@@ -1,8 +1,8 @@
 # ساراگرام (Saragram)
 
-ساراگرام یک کلاینت متن‌باز و مستقل اندروید مبتنی بر آخرین سورس رسمی تلگرام (`13.4.6`) است که با تمرکز بر سرعت اتصال، کیفیت صدای استودیویی، شخصی‌سازی کامل، تقویم شمسی و دسترس‌پذیری عمیق طراحی شده است.
+ساراگرام یک کلاینت متن‌باز و مستقل اندروید مبتنی بر آخرین سورس رسمی تلگرام (`13.5.0`) است که با تمرکز بر سرعت اتصال ضدقطعی، کیفیت صدای استودیویی و استریو، شخصی‌سازی کامل، تقویم شمسی و دسترس‌پذیری عمیق طراحی شده است.
 
-Saragram is an independent, open-source Android client built on the official Telegram for Android (`13.4.6`) codebase, focused on reliable connectivity, studio-grade audio, deep customization, native Persian (Jalali) calendar support, and first-class accessibility.
+Saragram is an independent, open-source Android client built on the official Telegram for Android (`13.5.0`) codebase, focused on resilient connectivity, studio-grade stereo audio, deep customization, native Persian (Jalali) calendar support, and first-class accessibility.
 
 - **شناسه بسته (Package ID):** `ir.avanet.saragram` (قابل نصب کنار تلگرام رسمی بدون تداخل)
 - **حداقل نسخه اندروید:** Android 6.0 (API 23) به بالا
@@ -51,7 +51,7 @@ Saragram is an independent, open-source Android client built on the official Tel
 
 ## ساخت از سورس (Build from Source)
 
-ساراگرام از Gradle و Android NDK 27.2.12479018 (Android SDK 36 و JDK 17) استفاده می‌کند:
+ساراگرام از Gradle 9.9، AGP 9.5، Android NDK 27.2.12479018 (Android SDK 36) و JDK 21 استفاده می‌کند:
 
 ```bash
 git clone --recursive --shallow-submodules https://github.com/mohamadmehdihashembeigi/Saragram.git

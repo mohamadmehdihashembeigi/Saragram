@@ -1069,7 +1069,7 @@ public final class SaragramStrings {
         // v2.1.1 User Requests & 50 Ultra Features (strictly opt-in, default OFF)
         put("sec_v211_ultra", "امکانات جدید نسخه ۲.۱.۱ (اختیاری)", "New in Saragram 2.1.1 (Opt-In)");
         put("close", "بستن", "Close");
-        put("v211_my_created_chats", "گروه‌ها و کانال‌های من", "My Groups & Channels");
+        put("v211_my_created_chats", "کانال‌ها، گروه‌ها و تاپیک‌های من", "My Channels, Groups & Topics");
         put("v211_fingerprint_unlock", "باز کردن قفل ساراگرام با اثر انگشت", "Unlock Saragram Lock with Fingerprint");
         put("v211_hide_chat_type_prefix", "حذف پیشوند «کانال» و «گروه» از خوانش صفحه‌خوان", "Hide 'Channel' & 'Group' Prefix in Screen Reader");
         put("v211_swipe_link_nodes", "جداسازی لینک‌ها و هشتگ‌ها با سوایپ مستقل (دو ضربه = باز کردن)", "Swipeable Virtual Nodes for Links & Hashtags");
@@ -1131,6 +1131,61 @@ public final class SaragramStrings {
         put("v211_dialog_font_delta", "اندازه فونت مستقل لیست چت‌ها نسبت به داخل چت", "Independent Chat List Font Size");
         put("v211_composer_buttons", "شخصی‌سازی دکمه‌های نوار پایین چت (هدیه/استیکر/ربات)", "Customize Bottom Chat Composer Buttons");
         put("v211_ultra_lite", "حالت فوق‌سبک صرفه‌جویی اینترنت و باتری", "Ultra-Lite Data & Battery Saver Mode");
+
+        // v3.0.0 Pro Suite (Telegram 13.5.0 + 50 Flagship Features + Custom Upgrades)
+        put("cat_v3_suite", "ابزارها و قابلیت‌های نسخه ۳", "Saragram v3.0 Pro Suite");
+        put("v3_gemini_key", "کلید شخصی هوش مصنوعی (Gemini API)", "Personal Gemini AI API Key");
+        put("v3_free_ch_translate", "ترجمه خودکار رایگان کل کانال و چت", "Free Channel & Chat Auto-Translate");
+        put("v3_slash_reactions", "جستجوی ریاکشن‌های روی من با «/»", "Search Reactions on Me with '/'");
+        put("v3_ai_vision", "توصیف هوشمند عکس و ویدیو (AI Vision)", "AI Image & Video Captioning");
+        put("v3_voice_ai_digest", "خلاصه‌ساز هوشمند ویس‌های طولانی", "Voice AI Digest");
+        put("v3_continuous_reader", "حالت مطالعه پیوسته کانال با TTS", "Continuous Channel TTS Reader");
+        put("v3_per_chat_audio", "پروفایل سرعت و اکولایزر اختصاصی هر چت", "Per-Chat Speed & EQ Profile");
+        put("v3_md_code_a11y", "خوانش ساختاری کد، جدول و Markdown", "Structural Code, Table & Markdown Reader");
+        put("v3_hw_keyboard", "کلیدهای میانبر کیبورد فیزیکی و بلوتوث", "Hardware & Bluetooth Keyboard Shortcuts");
+        put("v3_receipt_parser", "تحلیلگر صوتی رسید بانکی فارسی", "Persian Bank Receipt Voice Parser");
+        put("v3_spatial_cues", "نشانه‌های صوتی استریو چپ و راست", "Spatial Stereo Audio Cues");
+        put("v3_bot_grid", "اسکنر دکمه‌های شیشه‌ای ربات‌ها", "Inline Bot Grid Scanner");
+        put("v3_daily_briefing", "پادکست خلاصه پیام‌های نخوانده امروز", "Daily Audio Briefing");
+        put("v3_stereolab_mic", "موتور میکروفون استریو واقعی StereoLab", "Built-in StereoLab Stereo Mic Engine");
+        put("v3_studio_mastering", "حذف نویز باد و مسترینگ استودیویی ویس", "Studio Voice Mastering DSP");
+        put("v3_audio_to_voice", "تبدیل فایل صوتی به ویس تلگرامی", "Audio-to-Voice Converter");
+        put("v3_videonote_shape", "شکل پیام ویدیویی ۱۳.۵ و تبدیل ویدیو", "VideoNote Shapes (13.5) & Converter");
+        put("v3_voice_stitcher", "چسباندن چند ویس به یک پادکست", "Multi-Voice Podcast Stitcher");
+        put("v3_video_srt", "ترجمه خودکار زیرنویس SRT/VTT به فارسی", "Video SRT/VTT Persian Translator");
+        put("v3_photo_censor", "سانسور و شطرنجی سریع بخش‌های حساس عکس", "Quick Photo Censor & Pixelate");
+        put("v3_target_compress", "فشرده‌ساز هوشمند با حجم هدف", "Target-Size Smart Compressor");
+        put("v3_pro_dl_mgr", "مدیریت دانلود حرفه‌ای شبیه IDM", "Pro Download Manager & Speed Cap");
+        put("v3_ringtone_studio", "استودیوی برش موزیک و ساخت زنگ گوشی", "Ringtone Studio & Cutter");
+        put("v3_ai_composer", "دستیار نگارش هوشمند در کادر چت", "AI Composer & Persian Polish");
+        put("v3_catch_me_up", "خلاصه‌ساز بحث‌های گروه (Catch-Me-Up)", "Group Catch-Me-Up Summary");
+        put("v3_live_bilingual", "ترجمه دوطرفه زنده و خودکار در چت", "Live Bilingual Auto-Translate");
+        put("v3_automation_rules", "موتور قوانین خودکار چت (IFTTT)", "Automation Rules (IFTTT)");
+        put("v3_inchat_tasks", "چک‌لیست کارهای درون‌چتی با تاریخ شمسی", "In-Chat Checklist & Tasks");
+        put("v3_contacts_analyzer", "آنالیز مخاطبین دوطرفه و یک‌طرفه", "Mutual vs One-Way Contacts Analyzer");
+        put("v3_smart_folders", "پوشه‌های هوشمند پویا", "Smart Dynamic Folders");
+        put("v3_workspace_switch", "تغییر محیط کاری (کار / شخصی / درس)", "Workspace Switcher");
+        put("v3_pro_search", "جستجوی فوق‌پیشرفته با Regex و پسوند فایل", "Pro Regex & File Size Search");
+        put("v3_kw_autoresponder", "پاسخ‌گوی خودکار مبتنی بر کلیدواژه", "Keyword Auto-Responder");
+        put("v3_rich_post", "ادیتور حرفه‌ای پست کانال", "Rich Channel Post Builder");
+        put("v3_smart_fwd", "کپی و فوروارد هوشمند با جایگزینی آیدی", "Smart Auto-Forwarder & Replacer");
+        put("v3_ch_insights", "داشبورد آمار رشد و بهترین ساعت انتشار کانال", "Channel Growth Insights");
+        put("v3_group_mod", "ابزار سریع ضدلینک و ضداسپم ادمین گروه", "Group Mod Anti-Spam Helper");
+        put("v3_account_tag", "برچسب اکانت فعال (۱۰ اکانت رایگان)", "Active Account Tag (10 Free Accounts)");
+        put("v3_poll_templates", "قالب‌های آماده نظرسنجی و آزمون", "Poll & Quiz Templates");
+        put("v3_html_archive", "آرشیو آفلاین قابل جستجوی HTML و JSON", "Offline Searchable HTML/JSON Archive");
+        put("v3_gift_watchlist", "لیست پیگیری هدایا و کلکسیون‌ها (۱۳.۵)", "Gift & Collectible Watchlist");
+        put("v3_safe_broadcast", "صف ارسال امن همگانی با تاخیر ضدبن", "Safe Anti-Flood Broadcast Queue");
+        put("v3_audit_timeline", "تاریخچه محلی تغییرات گروه و کانال", "Local Group/Channel Audit Timeline");
+        put("v3_cf_diag", "تست اتصال چنددامنه‌ای کلادفلر و DoH", "Cloudflare Multi-Endpoint & DoH Test");
+        put("v3_carrier_proxy", "فیلتر پروکسی بر اساس اپراتور", "Carrier-Specific Proxy Filter");
+        put("v3_panic_wipe", "قفل و پاک‌سازی اضطراری (۳ بار ولوم پایین)", "Panic Wipe Trigger (3x Volume Down)");
+        put("v3_layer2_aes", "رمزگذاری لایه دوم AES-256 گفتگو", "Layer-2 AES-256 Chat Encryption");
+        put("v3_sandbox_browser", "مرورگر ایزوله ضدکوکی و ضدردیابی", "Privacy Sandbox Zero-Cookie Browser");
+        put("v3_media_firewall", "فایروال رسانه‌ای دیتای همراه (چت VIP)", "Mobile Data VIP Media Firewall");
+        put("v3_sgpack", "خروجی و بازیابی پکیج کامل ظاهر (.sgpack)", "Appearance Bundle (.sgpack)");
+        put("v3_noblocks_style", "شخصی‌سازی حالت بدون حباب (تلگرام ۱۳.۵)", "No-Blocks Bubble-Free Styling");
+        put("v3_resource_monitor", "مانیتور زنده رم، کش و ویجت هوم‌اسکرین", "Live Resource Monitor & Widget");
     }
 
     private SaragramStrings() {

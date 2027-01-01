@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sg_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF111827"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:gravity="center_vertical">
+
+    <TextView
+        android:id="@+id/sg_widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ساراگرام"
+        android:textColor="#FF38BDF8"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/sg_widget_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="اتصال سریع و وضعیت پروکسی"
+        android:textColor="#FFE2E8F0"
+        android:textSize="12sp"
+        android:maxLines="2" />
+</LinearLayout>

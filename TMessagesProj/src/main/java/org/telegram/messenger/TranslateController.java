@@ -91,7 +91,7 @@ public class TranslateController extends BaseController {
     }
 
     public boolean isFeatureAvailable() {
-        return isChatTranslateEnabled() && UserConfig.getInstance(currentAccount).isPremium();
+        return isChatTranslateEnabled() && (UserConfig.getInstance(currentAccount).isPremium() || org.telegram.saragram.SaragramV3Config.isFreeChannelAutoTranslateEnabled());
     }
 
     public boolean isFeatureAvailable(long dialogId) {
@@ -106,7 +106,7 @@ public class TranslateController extends BaseController {
      * from News translated (feed_translations_neighbors_nopremium).
      */
     public boolean hasDialogAccess(long dialogId) {
-        if (getUserConfig().isPremium()) return true;
+        if (getUserConfig().isPremium() || org.telegram.saragram.SaragramV3Config.isFreeChannelAutoTranslateEnabled()) return true;
         final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
         if (chat != null && chat.autotranslation) return true;
         return newsDialogs.contains(dialogId) && getMessagesController().newsNeighborsTranslationAllowed();
@@ -1222,22 +1222,37 @@ public class TranslateController extends BaseController {
                 }
 
                 final String method = getMessagesController().config.translationsAutoEnabled.get();
-                if ("alternative".equals(method) || "system".equals(method)) {
-                    final String toLanguage = pendingTranslation1.language;
+                final boolean useSaragramFreeTranslate = !getUserConfig().isPremium()
+                        && org.telegram.saragram.SaragramV3Config.isFreeChannelAutoTranslateEnabled();
+                if (useSaragramFreeTranslate || "alternative".equals(method) || "system".equals(method)) {
+                    final String toLanguage = !TextUtils.isEmpty(pendingTranslation1.language)
+                            ? pendingTranslation1.language
+                            : org.telegram.saragram.SaragramV3Config.getAutoTranslateTargetLang();
                     for (int i = 0; i < pendingTranslation1.messageIds.size(); ++i) {
                         final int id = pendingTranslation1.messageIds.get(i);
                         final Utilities.Callback4<Boolean, Integer, TLRPC.TL_textWithEntities, String> _callback = pendingTranslation1.callbacks.get(i);
                         final String _text = pendingTranslation1.messageTexts.get(i).text;
-                        TranslateAlert2.alternativeTranslate(_text, null, toLanguage, (result, rateLimit) -> {
-                            if (result != null) {
-                                final TLRPC.TL_textWithEntities resultWithEntities = new TLRPC.TL_textWithEntities();
-                                resultWithEntities.text = result;
-                                _callback.run(isTranscription, id, resultWithEntities, toLanguage);
-                            } else {
-                                toggleTranslatingDialog(dialogId, false);
-                                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_ERROR, getString(rateLimit ? R.string.TranslationFailedAlert1 : R.string.TranslationFailedAlert2));
-                            }
-                        });
+                        if (useSaragramFreeTranslate) {
+                            org.telegram.saragram.SaragramTranslator.translateAsyncFree(_text, toLanguage, result -> {
+                                loadingTranslations.remove(id);
+                                if (result != null) {
+                                    final TLRPC.TL_textWithEntities resultWithEntities = new TLRPC.TL_textWithEntities();
+                                    resultWithEntities.text = result;
+                                    _callback.run(isTranscription, id, resultWithEntities, toLanguage);
+                                }
+                            });
+                        } else {
+                            TranslateAlert2.alternativeTranslate(_text, null, toLanguage, (result, rateLimit) -> {
+                                if (result != null) {
+                                    final TLRPC.TL_textWithEntities resultWithEntities = new TLRPC.TL_textWithEntities();
+                                    resultWithEntities.text = result;
+                                    _callback.run(isTranscription, id, resultWithEntities, toLanguage);
+                                } else {
+                                    toggleTranslatingDialog(dialogId, false);
+                                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_ERROR, getString(rateLimit ? R.string.TranslationFailedAlert1 : R.string.TranslationFailedAlert2));
+                                }
+                            });
+                        }
                     }
                     return;
                 }/* else if ("system".equals(method)) {

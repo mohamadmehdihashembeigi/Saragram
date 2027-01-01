@@ -713,6 +713,14 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name="org.telegram.saragram.SaragramHomeWidgetProvider" android:exported="true">
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/saragram_home_widget_info" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".ContactsWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS"

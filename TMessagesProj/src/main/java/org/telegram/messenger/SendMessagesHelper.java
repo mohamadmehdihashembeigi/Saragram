@@ -4514,6 +4514,28 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     sendMessageParams.message = signed;
                 }
             }
+            if (org.telegram.saragram.SaragramProductivityV3.isLiveBilingualForDialog(peer)
+                    && !message.startsWith("[SG-ENC:")
+                    && !org.telegram.saragram.SaragramProductivityV3.consumeBilingualBypass(peer, message)) {
+                final String targetLang = org.telegram.saragram.SaragramProductivityV3.getLiveBilingualPeerLang(peer);
+                final String origText = message;
+                final long targetPeer = peer;
+                org.telegram.saragram.SaragramTranslator.translateAsyncFree(origText, targetLang, translated -> {
+                    String finalMsg = !android.text.TextUtils.isEmpty(translated) ? translated : origText;
+                    org.telegram.saragram.SaragramProductivityV3.markBilingualBypass(targetPeer, finalMsg);
+                    sendMessageParams.message = finalMsg;
+                    sendMessage(sendMessageParams);
+                });
+                return;
+            }
+            if (org.telegram.saragram.SaragramV3Config.isLayer2AesChatEnabled()) {
+                String encrypted = org.telegram.saragram.SaragramPrivacyNetworkV3.encryptIfEnabled(peer, message);
+                if (encrypted != null && !encrypted.equals(message)) {
+                    message = encrypted;
+                    sendMessageParams.message = encrypted;
+                }
+            }
+            org.telegram.saragram.SaragramA11yV3Engine.playSpatialCue(org.telegram.saragram.SaragramA11yV3Engine.CUE_OUTGOING_RIGHT);
             if (org.telegram.saragram.SaragramConfig.isAutoSplitLongMessages() && message.length() > 4096) {
                 java.util.List<String> parts = org.telegram.saragram.SaragramTextTools.splitMessage(message, 4000);
                 if (parts.size() > 1) {

@@ -3707,6 +3707,14 @@ public class MessageObject {
 
         if (messageText == null) {
             messageText = "";
+        } else if (org.telegram.saragram.SaragramV3Config.isLayer2AesChatEnabled()) {
+            String rawTxt = messageText.toString();
+            if (rawTxt.startsWith("[SG-ENC:v1:")) {
+                String decrypted = org.telegram.saragram.SaragramPrivacyNetworkV3.decryptIfEncrypted(getDialogId(), rawTxt);
+                if (decrypted != null && !decrypted.equals(rawTxt)) {
+                    messageText = decrypted;
+                }
+            }
         }
 
         TextPaint paint;
@@ -6379,6 +6387,14 @@ public class MessageObject {
 
         if (messageText == null) {
             messageText = "";
+        } else if (org.telegram.saragram.SaragramV3Config.isLayer2AesChatEnabled()) {
+            String rawTxt = messageText.toString();
+            if (rawTxt.startsWith("[SG-ENC:v1:")) {
+                String decrypted = org.telegram.saragram.SaragramPrivacyNetworkV3.decryptIfEncrypted(getDialogId(), rawTxt);
+                if (decrypted != null && !decrypted.equals(rawTxt)) {
+                    messageText = decrypted;
+                }
+            }
         }
 
         isEmbedVideoCached = null;

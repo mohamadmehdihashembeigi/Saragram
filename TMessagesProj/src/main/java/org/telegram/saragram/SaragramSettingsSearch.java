@@ -357,6 +357,62 @@ public final class SaragramSettingsSearch {
         addNav(list, id++, "v211_composer_buttons", "cat_general", "شخصی سازی دکمه پایین چت هدیه استیکر composer buttons", f -> SaragramPowerUltraTools.showComposerButtonsDialog(f.getParentActivity(), null));
         addToggle(list, id++, "v211_ultra_lite", "cat_general", "حالت فوق سبک اینترنت باتری ultra lite data saver", SaragramConfig::isUltraLiteDataSaverEnabled, SaragramPowerUltraTools::applyUltraLitePreset);
 
+        // v3.0.0 Pro Suite (50 Flagship Features + Custom Upgrades)
+        addNav(list, id++, "cat_v3_suite", "sec_categories", "ابزارهای نسخه 3 ساراگرام پنجاه قابلیت v3.0 pro suite telegram 13.5", f -> f.presentFragment(new SaragramV3SettingsActivity()));
+        addNav(list, id++, "v211_my_created_chats", "sec_categories", "کانال ها گروه ها و تاپیک های من my channels groups topics", f -> f.presentFragment(new SaragramMyCreatedChatsActivity()));
+        addNav(list, id++, "v3_gemini_key", "cat_v3_suite", "کلید شخصی جمینای هوش مصنوعی api key gemini ai", f -> SaragramA11yV3Engine.showUserGeminiKeyDialog(f.getParentActivity(), f));
+        addToggle(list, id++, "v3_free_ch_translate", "cat_v3_suite", "ترجمه خودکار رایگان کانال چت تشخیص زبان free channel auto translate", SaragramV3Config::isFreeChannelAutoTranslateEnabled, SaragramV3Config::setFreeChannelAutoTranslateEnabled);
+        addToggle(list, id++, "v3_slash_reactions", "cat_v3_suite", "جستجوی ریاکشن اسلش گروه پیام های من slash reaction search /", SaragramV3Config::isSlashReactionSearchEnabled, SaragramV3Config::setSlashReactionSearchEnabled);
+        addToggle(list, id++, "v3_ai_vision", "cat_v3_suite", "توصیف هوشمند عکس ویدیو نابینا ai vision captioning", SaragramV3Config::isAiVisionEnabled, SaragramV3Config::setAiVisionEnabled);
+        addToggle(list, id++, "v3_voice_ai_digest", "cat_v3_suite", "خلاصه ساز هوشمند ویس voice ai digest summary", SaragramV3Config::isVoiceAiDigestEnabled, SaragramV3Config::setVoiceAiDigestEnabled);
+        addToggle(list, id++, "v3_continuous_reader", "cat_v3_suite", "مطالعه پیوسته کانال tts continuous channel reader", SaragramV3Config::isContinuousChannelReaderEnabled, SaragramV3Config::setContinuousChannelReaderEnabled);
+        addToggle(list, id++, "v3_per_chat_audio", "cat_v3_suite", "پروفایل سرعت اکولایزر اختصاصی هر چت per chat speed eq", SaragramV3Config::isPerChatAudioProfileEnabled, SaragramV3Config::setPerChatAudioProfileEnabled);
+        addToggle(list, id++, "v3_md_code_a11y", "cat_v3_suite", "خوانش ساختاری کد جدول مارکداون markdown code table screen reader", SaragramV3Config::isMarkdownCodeA11yEnabled, SaragramV3Config::setMarkdownCodeA11yEnabled);
+        addToggle(list, id++, "v3_hw_keyboard", "cat_v3_suite", "میانبر کیبورد فیزیکی بلوتوث alt ctrl hardware keyboard shortcuts", SaragramV3Config::isHardwareKeyboardShortcutsEnabled, SaragramV3Config::setHardwareKeyboardShortcutsEnabled);
+        addToggle(list, id++, "v3_receipt_parser", "cat_v3_suite", "رسید بانکی فارسی شاپرک مبلغ حروف receipt invoice parser", SaragramV3Config::isReceiptParserEnabled, SaragramV3Config::setReceiptParserEnabled);
+        addToggle(list, id++, "v3_spatial_cues", "cat_v3_suite", "نشانه صوتی استریو چپ راست spatial stereo audio cues", SaragramV3Config::isSpatialAudioCuesEnabled, SaragramV3Config::setSpatialAudioCuesEnabled);
+        addToggle(list, id++, "v3_bot_grid", "cat_v3_suite", "اسکنر دکمه شیشه ای ربات ردیف ستون inline bot grid scanner", SaragramV3Config::isBotGridScannerEnabled, SaragramV3Config::setBotGridScannerEnabled);
+        addNav(list, id++, "v3_daily_briefing", "cat_v3_suite", "پادکست خلاصه پیام نخوانده امروز daily audio briefing", f -> SaragramA11yV3Engine.playDailyAudioBriefing(f.getParentActivity(), f, f.getCurrentAccount()));
+        addToggle(list, id++, "v3_stereolab_mic", "cat_v3_suite", "میکروفون استریو واقعی استریو لب سوییچ 5 stereolab stereo mic switch 5", SaragramV3Config::isStereoLabEngineEnabled, SaragramV3Config::setStereoLabEngineEnabled);
+        addToggle(list, id++, "v3_studio_mastering", "cat_v3_suite", "حذف نویز باد مسترینگ استودیویی ویس studio voice mastering dsp", SaragramV3Config::isStudioVoiceMasteringEnabled, SaragramV3Config::setStudioVoiceMasteringEnabled);
+        addToggle(list, id++, "v3_audio_to_voice", "cat_v3_suite", "تبدیل فایل صوتی mp3 به ویس تلگرام audio to voice", SaragramV3Config::isAudioToVoiceEnabled, SaragramV3Config::setAudioToVoiceEnabled);
+        addNav(list, id++, "v3_videonote_shape", "cat_v3_suite", "شکل پیام ویدیویی ویدیومسیج 13.5 videonote shape converter", f -> SaragramStudioAudioV3.showVideoNoteShapeAndConvertDialog(f.getParentActivity(), f, f.getCurrentAccount(), 0L, null));
+        addToggle(list, id++, "v3_voice_stitcher", "cat_v3_suite", "چسباندن ویس ادغام پادکست voice stitcher podcast", SaragramV3Config::isVoiceStitcherEnabled, SaragramV3Config::setVoiceStitcherEnabled);
+        addToggle(list, id++, "v3_video_srt", "cat_v3_suite", "زیرنویس فارسی srt vtt subtitle translator", SaragramV3Config::isVideoSrtSubtitlesEnabled, SaragramV3Config::setVideoSrtSubtitlesEnabled);
+        addToggle(list, id++, "v3_photo_censor", "cat_v3_suite", "سانسور شطرنجی سریع عکس photo censor pixelate", SaragramV3Config::isPhotoCensorEditorEnabled, SaragramV3Config::setPhotoCensorEditorEnabled);
+        addToggle(list, id++, "v3_target_compress", "cat_v3_suite", "فشرده ساز حجم هدف مگابایت target size compressor", SaragramV3Config::isTargetSizeCompressorEnabled, SaragramV3Config::setTargetSizeCompressorEnabled);
+        addNav(list, id++, "v3_pro_dl_mgr", "cat_v3_suite", "مدیریت دانلود idm محدودیت سرعت pro download manager", f -> SaragramStudioAudioV3.showProDownloadManagerDialog(f.getParentActivity(), f));
+        addToggle(list, id++, "v3_ringtone_studio", "cat_v3_suite", "برش آهنگ زنگ گوشی ringtone studio cutter", SaragramV3Config::isRingtoneStudioEnabled, SaragramV3Config::setRingtoneStudioEnabled);
+        addToggle(list, id++, "v3_ai_composer", "cat_v3_suite", "دستیار نگارش هوشمند بازنویسی ai composer rewrite", SaragramV3Config::isAiComposerEnabled, SaragramV3Config::setAiComposerEnabled);
+        addToggle(list, id++, "v3_catch_me_up", "cat_v3_suite", "خلاصه گروه catch me up summary", SaragramV3Config::isCatchMeUpEnabled, SaragramV3Config::setCatchMeUpEnabled);
+        addToggle(list, id++, "v3_live_bilingual", "cat_v3_suite", "ترجمه دوطرفه زنده چت live bilingual translate", SaragramV3Config::isLiveBilingualEnabled, SaragramV3Config::setLiveBilingualEnabled);
+        addNav(list, id++, "v3_automation_rules", "cat_v3_suite", "قوانین خودکار چت ifttt automation rules", f -> SaragramProductivityV3.showAutomationRulesDialog(f.getParentActivity(), f));
+        addToggle(list, id++, "v3_inchat_tasks", "cat_v3_suite", "چک لیست کارهای چت تاریخ شمسی in chat tasks checklist", SaragramV3Config::isInChatTasksEnabled, SaragramV3Config::setInChatTasksEnabled);
+        addNav(list, id++, "v3_contacts_analyzer", "cat_v3_suite", "آنالیز مخاطبین دوطرفه یک طرفه mutual contacts analyzer", f -> SaragramProductivityV3.showContactsAnalyzerDialog(f.getParentActivity(), f, f.getCurrentAccount()));
+        addNav(list, id++, "v3_smart_folders", "cat_v3_suite", "پوشه هوشمند پویا بی پاسخ smart dynamic folders", f -> SaragramProductivityV3.showSmartDynamicFoldersDialog(f.getParentActivity(), f, f.getCurrentAccount()));
+        addNav(list, id++, "v3_workspace_switch", "cat_v3_suite", "محیط کاری شخصی درس workspace switcher", f -> SaragramProductivityV3.showWorkspaceSwitcherDialog(f.getParentActivity(), f));
+        addToggle(list, id++, "v3_pro_search", "cat_v3_suite", "جستجو regex پسوند حجم فایل pro chat search", SaragramV3Config::isProChatSearchEnabled, SaragramV3Config::setProChatSearchEnabled);
+        addNav(list, id++, "v3_kw_autoresponder", "cat_v3_suite", "پاسخگو خودکار کلیدواژه keyword auto responder", f -> SaragramProductivityV3.showKeywordAutoResponderDialog(f.getParentActivity(), f));
+        addToggle(list, id++, "v3_rich_post", "cat_v3_suite", "ادیتور پست کانال لینک مخفی rich post builder", SaragramV3Config::isRichPostBuilderEnabled, SaragramV3Config::setRichPostBuilderEnabled);
+        addToggle(list, id++, "v3_smart_fwd", "cat_v3_suite", "فوروارد هوشمند جایگزینی آیدی smart auto forwarder", SaragramV3Config::isSmartAutoForwarderEnabled, SaragramV3Config::setSmartAutoForwarderEnabled);
+        addToggle(list, id++, "v3_ch_insights", "cat_v3_suite", "آمار رشد بهترین ساعت کانال channel insights", SaragramV3Config::isChannelInsightsEnabled, SaragramV3Config::setChannelInsightsEnabled);
+        addToggle(list, id++, "v3_group_mod", "cat_v3_suite", "ضدلینک ضداسپم ادمین گروه group mod helper", SaragramV3Config::isGroupModHelperEnabled, SaragramV3Config::setGroupModHelperEnabled);
+        addNav(list, id++, "v3_account_tag", "cat_v3_suite", "برچسب اکانت ده اکانت رایگان account color tag", f -> SaragramChannelAdminV3.showAccountColorTagDialog(f.getParentActivity(), f, f.getCurrentAccount()));
+        addNav(list, id++, "v3_poll_templates", "cat_v3_suite", "قالب نظرسنجی آزمون poll quiz templates", f -> SaragramChannelAdminV3.showPollTemplatesDialog(f.getParentActivity(), f, null));
+        addToggle(list, id++, "v3_html_archive", "cat_v3_suite", "آرشیو آفلاین html json searchable archive", SaragramV3Config::isOfflineHtmlArchiveEnabled, SaragramV3Config::setOfflineHtmlArchiveEnabled);
+        addNav(list, id++, "v3_gift_watchlist", "cat_v3_suite", "واچ لیست هدیه کلکسیون gift collectible watchlist", f -> SaragramChannelAdminV3.showGiftWatchlistDialog(f.getParentActivity(), f));
+        addNav(list, id++, "v3_safe_broadcast", "cat_v3_suite", "ارسال همگانی ضدبن تاخیر safe broadcast queue", f -> SaragramChannelAdminV3.showSafeBroadcastDialog(f.getParentActivity(), f, f.getCurrentAccount()));
+        addToggle(list, id++, "v3_audit_timeline", "cat_v3_suite", "لاگ تغییرات گروه کانال audit timeline", SaragramV3Config::isAuditTimelineEnabled, SaragramV3Config::setAuditTimelineEnabled);
+        addNav(list, id++, "v3_cf_diag", "cat_v3_suite", "کلادفلر چنددامنه تست doh cloudflare diagnostics", f -> SaragramPrivacyNetworkV3.showCloudflareNetworkDiagnostics(f.getParentActivity(), f));
+        addNav(list, id++, "v3_carrier_proxy", "cat_v3_suite", "پروکسی اپراتور همراه اول ایرانسل مخابرات carrier proxy filter", f -> SaragramPrivacyNetworkV3.showCarrierProxyFilterDialog(f.getParentActivity(), f));
+        addToggle(list, id++, "v3_panic_wipe", "cat_v3_suite", "قفل پاکسازی اضطراری ولوم پایین panic wipe volume down", SaragramV3Config::isPanicWipeTriggerEnabled, SaragramV3Config::setPanicWipeTriggerEnabled);
+        addToggle(list, id++, "v3_layer2_aes", "cat_v3_suite", "رمزگذاری لایه دوم aes 256 چت layer2 aes encryption", SaragramV3Config::isLayer2AesChatEnabled, SaragramV3Config::setLayer2AesChatEnabled);
+        addToggle(list, id++, "v3_sandbox_browser", "cat_v3_suite", "مرورگر ایزوله ضدکوکی privacy sandbox browser", SaragramV3Config::isPrivacySandboxBrowserEnabled, SaragramV3Config::setPrivacySandboxBrowserEnabled);
+        addToggle(list, id++, "v3_media_firewall", "cat_v3_suite", "فایروال دیتای همراه چت vip media firewall", SaragramV3Config::isMediaFirewallEnabled, SaragramV3Config::setMediaFirewallEnabled);
+        addNav(list, id++, "v3_sgpack", "cat_v3_suite", "پکیج ظاهر تم اشتراک گذاری sgpack bundle", f -> SaragramPrivacyNetworkV3.showSgPackDialog(f.getParentActivity(), f));
+        addNav(list, id++, "v3_noblocks_style", "cat_v3_suite", "بدون حباب استایل 13.5 no blocks styling", f -> SaragramPrivacyNetworkV3.showNoBlocksStyleDialog(f.getParentActivity(), f));
+        addNav(list, id++, "v3_resource_monitor", "cat_v3_suite", "مانیتور رم باتری کش ویجت resource monitor widget", f -> SaragramPrivacyNetworkV3.showResourceMonitorDialog(f.getParentActivity(), f));
+
         entries = list;
         return entries;
     }
@@ -442,6 +498,9 @@ public final class SaragramSettingsSearch {
                 break;
             case "cat_tools":
                 host.presentFragment(new SaragramToolsSettingsActivity());
+                break;
+            case "cat_v3_suite":
+                host.presentFragment(new SaragramV3SettingsActivity());
                 break;
             case "cat_about_panel":
             case "cat_about_updates":

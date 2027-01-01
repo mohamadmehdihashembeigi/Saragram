@@ -1349,6 +1349,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SARAGRAM_ROUND_TO_VOICE = 237;
     public final static int OPTION_SARAGRAM_PHOTO_WEBP = 238;
     public final static int OPTION_SARAGRAM_EXTRACT_AUDIO_V2 = 239;
+    public final static int OPTION_SARAGRAM_V3_MSG_HUB = 240;
 
     private int saragramVolMsgIndex = -1;
 
@@ -1840,6 +1841,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_channel_post_queue = 123;
     private final static int chat_menu_saved_tabs = 124;
     private final static int chat_menu_ch_music_player = 125;
+    private final static int chat_menu_slash_reactions = 126;
+    private final static int chat_menu_v3_tools_hub = 127;
     private ActionBarMenuItem.Item saragramVoiceChangerItem;
     private ActionBarMenuItem saragramQuickActionItem;
     private int saragramSavedReadPosId = 0;
@@ -2047,6 +2050,258 @@ public class ChatActivity extends BaseFragment implements
             }
         }
         return false;
+    }
+
+    public void saragramFocusMessageList() {
+        if (chatListView != null) {
+            chatListView.requestFocus();
+            org.telegram.saragram.SaragramAccessibility.announce(
+                    org.telegram.saragram.SaragramStrings.isPersian() ? "لیست پیام‌ها" : "Messages list");
+        }
+    }
+
+    public void saragramTriggerOpenSearch() {
+        if (searchItem != null && actionBar != null) {
+            actionBar.openSearchField("", false);
+        }
+    }
+
+    public void saragramTriggerSlashReactions() {
+        if (getParentActivity() != null && dialog_id != 0) {
+            org.telegram.saragram.SaragramChannelAdminV3.showReactionsOnMyMessagesDialog(
+                    getParentActivity(), ChatActivity.this, currentAccount, dialog_id, messages,
+                    msgId -> scrollToMessageId(msgId, 0, true, 0, true, 0)
+            );
+        }
+    }
+
+    public void saragramTriggerTogglePlayback() {
+        MediaController mc = MediaController.getInstance();
+        MessageObject playing = mc.getPlayingMessageObject();
+        if (playing != null) {
+            if (mc.isMessagePaused()) {
+                mc.playMessage(playing);
+            } else {
+                mc.pauseMessage(playing);
+            }
+        }
+    }
+
+    private void saragramShowV3ChatToolsHub() {
+        if (getParentActivity() == null) return;
+        boolean fa = org.telegram.saragram.SaragramStrings.isPersian();
+        boolean vipFw = org.telegram.saragram.SaragramPrivacyNetworkV3.isVipFirewallDialog(dialog_id);
+        CharSequence[] items = fa ? new CharSequence[]{
+                "ریاکشن‌های روی پیام‌های من (جستجوی /)",
+                "حالت مطالعه پیوسته کانال با TTS",
+                "خلاصه‌ساز بحث گروه (Catch-Me-Up)",
+                "دستیار نگارش هوشمند در کادر چت (AI Composer)",
+                "پروفایل سرعت و اکولایزر اختصاصی این گفتگو",
+                "جستجوی فوق‌پیشرفته (Regex / پسوند / حجم فایل)",
+                "چک‌لیست و کارهای این گفتگو با تاریخ شمسی",
+                "ترجمه دوطرفه زنده برای این گفتگو",
+                "ادیتور حرفه‌ای پست کانال (لینک مخفی و امضا)",
+                "قالب‌های آماده نظرسنجی و آزمون (۱۳.۵)",
+                "داشبورد آمار و بهترین ساعت انتشار کانال",
+                "مدیریت سریع ضدلینک و ضداسپم گروه",
+                "چسباندن ویس‌های گفتگو به یک پادکست واحد",
+                "آرشیو آفلاین قابل جستجوی HTML و JSON",
+                "رمزگذاری لایه دوم AES-256 برای این گفتگو",
+                "تاریخچه محلی تغییرات گفتگو (Audit Timeline)",
+                vipFw ? "حذف از چت‌های VIP فایروال دیتای همراه" : "افزودن به چت‌های VIP فایروال دیتای همراه",
+                "تنظیمات کامل نسخه ۳ ساراگرام (۵۰+ قابلیت)"
+        } : new CharSequence[]{
+                "Reactions on My Messages ('/' Search)",
+                "Continuous Channel TTS Reader",
+                "Group Catch-Me-Up Summary",
+                "AI Composer & Persian Polish",
+                "Per-Chat Speed & EQ Profile",
+                "Pro Regex & File Size Search",
+                "In-Chat Checklist & Tasks",
+                "Live Bilingual Auto-Translate",
+                "Rich Channel Post Builder",
+                "Poll & Quiz Templates (13.5)",
+                "Channel Growth Insights",
+                "Group Mod Anti-Spam Helper",
+                "Stitch Voices to Single Podcast",
+                "Offline Searchable HTML & JSON Archive",
+                "Layer-2 AES-256 Chat Encryption Key",
+                "Local Audit Timeline",
+                vipFw ? "Remove from Mobile Firewall VIP" : "Add to Mobile Firewall VIP",
+                "Full Saragram v3.0 Pro Settings"
+        };
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), resourceProvider);
+        b.setTitle(fa ? "ابزارهای نسخه ۳ ساراگرام" : "Saragram v3.0 Tools");
+        b.setItems(items, (d, which) -> {
+            switch (which) {
+                case 0:
+                    saragramTriggerSlashReactions();
+                    break;
+                case 1:
+                    org.telegram.saragram.SaragramA11yV3Engine.startContinuousChannelReader(getParentActivity(), ChatActivity.this, dialog_id, messages, 0);
+                    break;
+                case 2:
+                    org.telegram.saragram.SaragramProductivityV3.showCatchMeUpDialog(getParentActivity(), ChatActivity.this, currentAccount, messages);
+                    break;
+                case 3:
+                    org.telegram.saragram.SaragramProductivityV3.showAiComposerDialog(getParentActivity(), ChatActivity.this, chatActivityEnterView);
+                    break;
+                case 4:
+                    org.telegram.saragram.SaragramA11yV3Engine.showPerChatAudioProfileDialog(getParentActivity(), ChatActivity.this, dialog_id);
+                    break;
+                case 5:
+                    org.telegram.saragram.SaragramProductivityV3.showProChatSearchDialog(getParentActivity(), ChatActivity.this, messages,
+                            msgId -> scrollToMessageId(msgId, 0, true, 0, true, 0));
+                    break;
+                case 6:
+                    org.telegram.saragram.SaragramProductivityV3.showChatTasksDialog(getParentActivity(), ChatActivity.this, dialog_id, null);
+                    break;
+                case 7:
+                    org.telegram.saragram.SaragramProductivityV3.showLiveBilingualSetupDialog(getParentActivity(), ChatActivity.this, dialog_id);
+                    break;
+                case 8:
+                    org.telegram.saragram.SaragramChannelAdminV3.showRichPostBuilderDialog(getParentActivity(), ChatActivity.this, chatActivityEnterView);
+                    break;
+                case 9:
+                    org.telegram.saragram.SaragramChannelAdminV3.showPollTemplatesDialog(getParentActivity(), ChatActivity.this, chatActivityEnterView);
+                    break;
+                case 10:
+                    org.telegram.saragram.SaragramChannelAdminV3.showChannelInsightsDialog(getParentActivity(), ChatActivity.this, messages);
+                    break;
+                case 11:
+                    org.telegram.saragram.SaragramChannelAdminV3.showGroupModHelperDialog(getParentActivity(), ChatActivity.this, currentAccount, dialog_id, messages);
+                    break;
+                case 12:
+                    org.telegram.saragram.SaragramStudioAudioV3.stitchVoicesToPodcast(getParentActivity(), ChatActivity.this, currentAccount, saragramBuildChatTitle(), messages);
+                    break;
+                case 13:
+                    org.telegram.saragram.SaragramChannelAdminV3.exportSearchableHtmlArchive(getParentActivity(), ChatActivity.this, currentAccount, saragramBuildChatTitle(), messages);
+                    break;
+                case 14:
+                    org.telegram.saragram.SaragramPrivacyNetworkV3.showAesChatKeyDialog(getParentActivity(), ChatActivity.this, dialog_id);
+                    break;
+                case 15:
+                    org.telegram.saragram.SaragramChannelAdminV3.showAuditTimelineDialog(getParentActivity(), ChatActivity.this, dialog_id);
+                    break;
+                case 16: {
+                    boolean nowVip = org.telegram.saragram.SaragramPrivacyNetworkV3.toggleVipFirewallDialog(dialog_id);
+                    BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check,
+                            nowVip ? (fa ? "به لیست VIP فایروال دیتای همراه اضافه شد." : "Added to Mobile Firewall VIP.")
+                                   : (fa ? "از لیست VIP فایروال حذف شد." : "Removed from Mobile Firewall VIP.")).show();
+                    break;
+                }
+                case 17:
+                    presentFragment(new org.telegram.saragram.SaragramV3SettingsActivity());
+                    break;
+                default:
+                    break;
+            }
+        });
+        b.setNegativeButton(org.telegram.saragram.SaragramStrings.get("cancel"), null);
+        showDialog(b.create());
+    }
+
+    private void saragramShowV3MessageToolsHub(final MessageObject msgObj) {
+        if (getParentActivity() == null || msgObj == null || msgObj.messageOwner == null) return;
+        boolean fa = org.telegram.saragram.SaragramStrings.isPersian();
+        final ArrayList<CharSequence> labels = new ArrayList<>();
+        final ArrayList<Runnable> actions = new ArrayList<>();
+
+        if (msgObj.isPhoto() || msgObj.isVideo() || msgObj.isRoundVideo() || msgObj.isGif()) {
+            labels.add(fa ? "توصیف هوشمند تصویر/ویدیو (AI Vision)" : "AI Vision Describe Media");
+            actions.add(() -> org.telegram.saragram.SaragramA11yV3Engine.describeMediaWithAi(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+        }
+        if (msgObj.isPhoto()) {
+            labels.add(fa ? "تحلیل صوتی رسید بانکی فارسی" : "Parse Persian Bank Receipt");
+            actions.add(() -> org.telegram.saragram.SaragramA11yV3Engine.parseAndAnnounceReceipt(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+            labels.add(fa ? "سانسور و شطرنجی سریع عکس" : "Quick Photo Censor & Pixelate");
+            actions.add(() -> org.telegram.saragram.SaragramStudioAudioV3.showQuickPhotoCensorDialog(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+        }
+        if (msgObj.isPhoto() || msgObj.isVideo()) {
+            labels.add(fa ? "فشرده‌ساز هوشمند با حجم هدف" : "Target-Size Smart Compressor");
+            actions.add(() -> org.telegram.saragram.SaragramStudioAudioV3.showTargetSizeCompressorDialog(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+        }
+        if (msgObj.isVideo()) {
+            labels.add(fa ? "تبدیل ویدیو به ویدیومسیج (شکل‌های ۱۳.۵)" : "Convert Video to VideoNote (13.5 Shapes)");
+            actions.add(() -> org.telegram.saragram.SaragramStudioAudioV3.showVideoNoteShapeAndConvertDialog(getParentActivity(), ChatActivity.this, currentAccount, dialog_id, msgObj));
+        }
+        if (msgObj.isVoice()) {
+            labels.add(fa ? "خلاصه‌ساز هوشمند ویس (Voice AI Digest)" : "Voice AI Digest");
+            actions.add(() -> org.telegram.saragram.SaragramA11yV3Engine.summarizeVoiceWithAi(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+        }
+        if (msgObj.isMusic()) {
+            labels.add(fa ? "ارسال فایل صوتی به شکل ویس تلگرام" : "Send Audio as Voice Note");
+            actions.add(() -> org.telegram.saragram.SaragramStudioAudioV3.sendAudioMessageAsVoice(getParentActivity(), ChatActivity.this, currentAccount, dialog_id, msgObj));
+            labels.add(fa ? "برش آهنگ و ساخت زنگ گوشی" : "Cut Track & Make Ringtone");
+            actions.add(() -> org.telegram.saragram.SaragramStudioAudioV3.showRingtoneCutterDialog(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+        }
+        String docName = msgObj.getDocumentName();
+        if (!TextUtils.isEmpty(docName) && (docName.toLowerCase(Locale.US).endsWith(".srt") || docName.toLowerCase(Locale.US).endsWith(".vtt"))) {
+            labels.add(fa ? "ترجمه خودکار زیرنویس به فارسی" : "Auto-Translate Subtitle to Persian");
+            actions.add(() -> org.telegram.saragram.SaragramStudioAudioV3.translateSrtFileToPersian(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+        }
+        if (msgObj.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
+            labels.add(fa ? "اسکنر ردیف و ستون دکمه‌های شیشه‌ای ربات" : "Inline Bot Grid Scanner");
+            actions.add(() -> org.telegram.saragram.SaragramA11yV3Engine.showAccessibleBotGridDialog(
+                    getParentActivity(), ChatActivity.this, msgObj, btn -> {
+                        if (chatActivityEnterView != null) {
+                            chatActivityEnterView.didPressedBotButton(btn, msgObj, msgObj);
+                        }
+                    }));
+        }
+        final String rawTxt = !TextUtils.isEmpty(msgObj.messageOwner.message)
+                ? msgObj.messageOwner.message
+                : (msgObj.caption != null ? msgObj.caption.toString() : "");
+        if (!TextUtils.isEmpty(rawTxt)) {
+            labels.add(fa ? "خوانش ساختاری کد، جدول و Markdown" : "Structured Code / Markdown Readout");
+            actions.add(() -> {
+                String structured = org.telegram.saragram.SaragramA11yV3Engine.formatAccessibleMarkdownAndCode(rawTxt);
+                org.telegram.saragram.SaragramAccessibility.announce(structured);
+                new AlertDialog.Builder(getParentActivity(), resourceProvider)
+                        .setTitle(fa ? "خوانش ساختاری پیام" : "Structured Message View")
+                        .setMessage(structured)
+                        .setPositiveButton(org.telegram.saragram.SaragramStrings.get("copy_action"), (d2, w2) -> AndroidUtilities.addToClipboard(structured))
+                        .setNegativeButton(org.telegram.saragram.SaragramStrings.get("ok"), null)
+                        .show();
+            });
+            labels.add(fa ? "کپی هوشمند با جایگزینی آیدی (ارسال به Saved)" : "Smart Copy & @Replace to Saved");
+            actions.add(() -> org.telegram.saragram.SaragramChannelAdminV3.showSmartForwarderDialog(getParentActivity(), ChatActivity.this, currentAccount, msgObj));
+            labels.add(fa ? "افزودن به چک‌لیست کارهای این گفتگو" : "Add to Chat Checklist");
+            actions.add(() -> org.telegram.saragram.SaragramProductivityV3.showChatTasksDialog(getParentActivity(), ChatActivity.this, dialog_id, rawTxt));
+            if (rawTxt.contains("http://") || rawTxt.contains("https://")) {
+                java.util.regex.Matcher lm = java.util.regex.Pattern.compile("https?://[^\\s]+").matcher(rawTxt);
+                if (lm.find()) {
+                    final String firstUrl = lm.group();
+                    labels.add(fa ? "باز کردن لینک در مرورگر ایزوله ضدردیابی" : "Open Link in Privacy Sandbox");
+                    actions.add(() -> org.telegram.saragram.SaragramPrivacyNetworkV3.openInPrivacySandbox(getParentActivity(), ChatActivity.this, firstUrl));
+                }
+            }
+            if (rawTxt.startsWith("[SG-ENC:v1:")) {
+                labels.add(fa ? "رمزگشایی لایه دوم AES-256" : "Decrypt Layer-2 AES-256");
+                actions.add(() -> {
+                    String dec = org.telegram.saragram.SaragramPrivacyNetworkV3.decryptIfEncrypted(dialog_id, rawTxt);
+                    new AlertDialog.Builder(getParentActivity(), resourceProvider)
+                            .setTitle(fa ? "متن رمزگشایی‌شده" : "Decrypted Message")
+                            .setMessage(dec)
+                            .setPositiveButton(org.telegram.saragram.SaragramStrings.get("copy_action"), (d2, w2) -> AndroidUtilities.addToClipboard(dec))
+                            .setNegativeButton(org.telegram.saragram.SaragramStrings.get("ok"), null)
+                            .show();
+                });
+            }
+        }
+        if (labels.isEmpty()) {
+            labels.add(fa ? "باز کردن ابزارهای نسخه ۳ گفتگو" : "Open Saragram v3 Chat Tools");
+            actions.add(this::saragramShowV3ChatToolsHub);
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), resourceProvider);
+        b.setTitle(fa ? "ابزارهای هوشمند نسخه ۳ پیام" : "Saragram v3 Message Tools");
+        b.setItems(labels.toArray(new CharSequence[0]), (d, which) -> {
+            if (which >= 0 && which < actions.size()) {
+                actions.get(which).run();
+            }
+        });
+        b.setNegativeButton(org.telegram.saragram.SaragramStrings.get("cancel"), null);
+        showDialog(b.create());
     }
 
     private static boolean isSaragramHiddenJoinLeave(TLGen_MessageAction action) {
@@ -4727,6 +4982,10 @@ public class ChatActivity extends BaseFragment implements
                     saragramShowRecentChatsSwitcher();
                 } else if (id == chat_menu_quick_jump) {
                     saragramShowQuickJumpDialog();
+                } else if (id == chat_menu_slash_reactions) {
+                    saragramTriggerSlashReactions();
+                } else if (id == chat_menu_v3_tools_hub) {
+                    saragramShowV3ChatToolsHub();
                 } else if (id == translate) {
                     getMessagesController().getTranslateController().setHideTranslateDialog(getDialogId(), false, true);
                     if (!getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId(), true)) {
@@ -5320,6 +5579,12 @@ public class ChatActivity extends BaseFragment implements
                 if (org.telegram.saragram.SaragramConfig.isQuickJumpFabEnabled()) {
                     headerItem.lazilyAddSubItem(chat_menu_quick_jump, R.drawable.msg_go_up, org.telegram.saragram.SaragramStrings.get("v2_quick_jump_fab"));
                 }
+                if (currentChat != null && org.telegram.saragram.SaragramV3Config.isSlashReactionSearchEnabled()) {
+                    headerItem.lazilyAddSubItem(chat_menu_slash_reactions, R.drawable.msg_reactions2,
+                            org.telegram.saragram.SaragramStrings.isPersian() ? "ریاکشن‌های روی پیام‌های من (/)" : "Reactions on My Messages (/)");
+                }
+                headerItem.lazilyAddSubItem(chat_menu_v3_tools_hub, R.drawable.msg_settings,
+                        org.telegram.saragram.SaragramStrings.isPersian() ? "ابزارهای نسخه ۳ ساراگرام" : "Saragram v3.0 Tools");
             }
             if (org.telegram.saragram.SaragramConfig.isShowVoiceChangerInMenu()
                     && (currentChat == null || ChatObject.canWriteToChat(currentChat))) {
@@ -32749,6 +33014,7 @@ public class ChatActivity extends BaseFragment implements
         saragramApplyPerChatAccent();
         if (dialog_id != 0) {
             org.telegram.saragram.SaragramVisualExtras.recordOpenedChat(dialog_id, saragramBuildChatTitle());
+            org.telegram.saragram.SaragramA11yV3Engine.applyPerChatAudioProfile(dialog_id);
         }
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -36714,6 +36980,12 @@ public class ChatActivity extends BaseFragment implements
                 if (selectedObject != null && selectedObject.messageOwner != null) {
                     java.io.File f = getFileLoader().getPathToMessage(selectedObject.messageOwner);
                     org.telegram.saragram.SaragramMediaUltraTools.extractAudioFromVideo(getParentActivity(), f, "Saragram_Audio_" + selectedObject.getId());
+                }
+                break;
+            }
+            case OPTION_SARAGRAM_V3_MSG_HUB: {
+                if (selectedObject != null) {
+                    saragramShowV3MessageToolsHub(selectedObject);
                 }
                 break;
             }
@@ -42289,6 +42561,11 @@ public class ChatActivity extends BaseFragment implements
             boolean hashtags = false;
             boolean channelHashtags = false;
             searchingQuery = editText != null ? editText.getText().toString() : searchingQuery;
+            if (org.telegram.saragram.SaragramV3Config.isSlashReactionSearchEnabled()
+                    && searchingQuery != null && "/".equals(searchingQuery.trim())) {
+                saragramTriggerSlashReactions();
+                return;
+            }
             if (!TextUtils.isEmpty(searchingQuery) && (searchingQuery.startsWith("$") || searchingQuery.startsWith("#"))) {
                 hashtags = true;
                 createSearchHashtagViewsIfNeeded();
@@ -42351,6 +42628,11 @@ public class ChatActivity extends BaseFragment implements
             createSearchContainer();
             if (searchingForUser) {
                 mentionContainer.getAdapter().searchUsernameOrHashtag("@" + editText.getText().toString(), 0, messages, true, true);
+            } else if (org.telegram.saragram.SaragramV3Config.isSlashReactionSearchEnabled()
+                    && editText != null && editText.getText() != null && "/".equals(editText.getText().toString().trim())) {
+                editText.setText("");
+                saragramTriggerSlashReactions();
+                return;
             } else if (searchingUserMessages == null && searchingChatMessages == null && searchUserButton != null && TextUtils.equals(editText.getText(), LocaleController.getString(R.string.SearchFrom))) {
                 searchUserButton.callOnClick();
             }
@@ -49898,6 +50180,11 @@ public class ChatActivity extends BaseFragment implements
                     items.add(org.telegram.saragram.SaragramStrings.isPersian() ? "استخراج سریع صدا به M4A" : "Extract Audio Track (M4A)");
                     options.add(OPTION_SARAGRAM_EXTRACT_AUDIO_V2);
                     icons.add(R.drawable.msg_voice_unmuted);
+                }
+                if (selectedObject != null) {
+                    items.add(org.telegram.saragram.SaragramStrings.isPersian() ? "ابزارهای هوشمند نسخه ۳ پیام" : "Saragram v3 Message Tools");
+                    options.add(OPTION_SARAGRAM_V3_MSG_HUB);
+                    icons.add(R.drawable.msg_settings);
                 }
                 if (allowUnpin) {
                     items.add(LocaleController.getString(R.string.UnpinMessage));

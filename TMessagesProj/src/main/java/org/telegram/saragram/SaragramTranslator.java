@@ -138,6 +138,52 @@ public final class SaragramTranslator {
         });
     }
 
+    private static final java.util.LinkedHashMap<String, String> AUTO_TRANSLATE_CACHE =
+            new java.util.LinkedHashMap<String, String>(256, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<String, String> eldest) {
+                    return size() > 400;
+                }
+            };
+
+    public static String translateSyncFree(String text, String targetLang) {
+        if (TextUtils.isEmpty(text)) return null;
+        String tl = TextUtils.isEmpty(targetLang) ? SaragramV3Config.getAutoTranslateTargetLang() : targetLang;
+        String key = tl + ":" + text.hashCode() + ":" + text.length();
+        synchronized (AUTO_TRANSLATE_CACHE) {
+            String hit = AUTO_TRANSLATE_CACHE.get(key);
+            if (hit != null) return hit;
+        }
+        String res = fetchGoogleTranslation(text, tl);
+        if (!TextUtils.isEmpty(res)) {
+            synchronized (AUTO_TRANSLATE_CACHE) {
+                AUTO_TRANSLATE_CACHE.put(key, res);
+            }
+        }
+        return res;
+    }
+
+    public static void translateAsyncFree(String text, String targetLang, Utilities.Callback<String> onResult) {
+        if (onResult == null) return;
+        if (TextUtils.isEmpty(text)) {
+            AndroidUtilities.runOnUIThread(() -> onResult.run(null));
+            return;
+        }
+        String tl = TextUtils.isEmpty(targetLang) ? SaragramV3Config.getAutoTranslateTargetLang() : targetLang;
+        String key = tl + ":" + text.hashCode() + ":" + text.length();
+        synchronized (AUTO_TRANSLATE_CACHE) {
+            String hit = AUTO_TRANSLATE_CACHE.get(key);
+            if (hit != null) {
+                AndroidUtilities.runOnUIThread(() -> onResult.run(hit));
+                return;
+            }
+        }
+        Utilities.globalQueue.postRunnable(() -> {
+            String res = translateSyncFree(text, tl);
+            AndroidUtilities.runOnUIThread(() -> onResult.run(res));
+        });
+    }
+
     private static String fetchGoogleTranslation(String text, String targetLang) {
         HttpURLConnection conn = null;
         try {

@@ -8959,6 +8959,51 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (org.telegram.saragram.SaragramPrivacyNetworkV3.handlePanicVolumeKey(this, event)) {
+            return true;
+        }
+        if (event != null && event.getAction() == KeyEvent.ACTION_DOWN && (event.isAltPressed() || event.isCtrlPressed())) {
+            final BaseFragment curFrag = getLastFragment();
+            if (org.telegram.saragram.SaragramA11yV3Engine.handleHardwareKeyEvent(event, new org.telegram.saragram.SaragramA11yV3Engine.HardwareShortcutCallbacks() {
+                @Override public void onFocusChatsList() {
+                    if (curFrag instanceof ChatActivity) {
+                        curFrag.finishFragment();
+                    }
+                }
+                @Override public void onFocusMessages() {
+                    if (curFrag instanceof ChatActivity) {
+                        ((ChatActivity) curFrag).saragramFocusMessageList();
+                    }
+                }
+                @Override public void onToggleVoiceRecord() {
+                    if (curFrag instanceof ChatActivity) {
+                        ((ChatActivity) curFrag).saragramTriggerTogglePlayback();
+                    }
+                }
+                @Override public void onToggleAudioPlayback() {
+                    if (curFrag instanceof ChatActivity) {
+                        ((ChatActivity) curFrag).saragramTriggerTogglePlayback();
+                    }
+                }
+                @Override public void onOpenSearch() {
+                    if (curFrag instanceof ChatActivity) {
+                        ((ChatActivity) curFrag).saragramTriggerOpenSearch();
+                    }
+                }
+                @Override public void onOpenReactionSearch() {
+                    if (curFrag instanceof ChatActivity) {
+                        ((ChatActivity) curFrag).saragramTriggerSlashReactions();
+                    }
+                }
+                @Override public void onJumpNextUnread() {
+                    if (curFrag instanceof ChatActivity) {
+                        ((ChatActivity) curFrag).saragramTriggerOpenSearch();
+                    }
+                }
+            })) {
+                return true;
+            }
+        }
         int keyCode = event.getKeyCode();
         if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP || event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {
             BaseFragment baseFragment = getLastFragment();

@@ -16947,9 +16947,16 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (!message.out) {
                     org.telegram.saragram.SaragramAntiDeleteManager.preCacheIncomingMediaIfNeeded(currentAccount, message);
                     org.telegram.saragram.SaragramAutoReplyManager.onIncomingMessage(currentAccount, message);
+                    org.telegram.saragram.SaragramProductivityV3.evaluateIncomingMessageRules(currentAccount, message);
+                    if (baseUpdate instanceof TLGen_Update_updateNewMessage) {
+                        org.telegram.saragram.SaragramA11yV3Engine.playSpatialCue(org.telegram.saragram.SaragramA11yV3Engine.CUE_INCOMING_LEFT);
+                    }
                     if (org.telegram.saragram.SaragramConfig.isCustomEventSoundsEnabled() && baseUpdate instanceof TLGen_Update_updateNewMessage) {
                         org.telegram.saragram.SaragramDndManager.playEventTone(org.telegram.saragram.SaragramDndManager.EVENT_RECEIVED);
                     }
+                }
+                if (message.action != null && org.telegram.saragram.SaragramV3Config.isAuditTimelineEnabled()) {
+                    org.telegram.saragram.SaragramChannelAdminV3.recordChatChange(message.dialog_id, "رویداد گفتگو: " + message.action.getClass().getSimpleName());
                 }
                 TLGen_Chat chat = null;
                 long chatId = 0;

@@ -139,7 +139,8 @@ final class AudioCapture {
             int resolvedChannels = 1;
             int minimumBufferSize = -1;
             int audioRecordBufferSize = frameSamples * 8;
-            if (org.telegram.saragram.SaragramVoiceQuality.shouldTryStereo()) {
+            if (org.telegram.saragram.SaragramV3Config.isStereoLabEngineEnabled()
+                    || org.telegram.saragram.SaragramVoiceQuality.shouldTryStereo()) {
                 try {
                     int stereoMin = AudioRecord.getMinBufferSize(
                             activeSampleRate,
@@ -148,13 +149,16 @@ final class AudioCapture {
                     );
                     if (stereoMin > 0) {
                         int stereoBuf = Math.max(stereoMin * 2, frameSamples * 4 * 4);
-                        AudioRecord stereoRec = new AudioRecord(
-                                audioSource,
-                                activeSampleRate,
-                                AudioFormat.CHANNEL_IN_STEREO,
-                                AudioFormat.ENCODING_PCM_16BIT,
-                                stereoBuf
-                        );
+                        AudioRecord stereoRec = org.telegram.saragram.SaragramStudioAudioV3.createStereoLabAudioRecord(activeSampleRate, stereoBuf);
+                        if (stereoRec == null) {
+                            stereoRec = new AudioRecord(
+                                    audioSource,
+                                    activeSampleRate,
+                                    AudioFormat.CHANNEL_IN_STEREO,
+                                    AudioFormat.ENCODING_PCM_16BIT,
+                                    stereoBuf
+                            );
+                        }
                         if (stereoRec.getState() == AudioRecord.STATE_INITIALIZED) {
                             audioRecord = stereoRec;
                             resolvedChannels = 2;
@@ -229,6 +233,7 @@ final class AudioCapture {
             if (bytesRead <= 0) {
                 throw new IllegalStateException("AudioRecord read failed: " + bytesRead);
             }
+            org.telegram.saragram.SaragramStudioAudioV3.processVoiceFrame(chunk, bytesRead, activeSampleRate, activeChannels);
             chunk.limit(bytesRead);
             if (activeChannels == 1) {
                 org.telegram.messenger.VoiceLiveTap.feed(chunk, bytesRead, activeSampleRate, org.telegram.messenger.VoiceLiveTap.SOURCE_V2); // [VOICE-LIVE] live transcript tap (no-op without a sink)
