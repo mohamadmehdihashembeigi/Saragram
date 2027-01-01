@@ -135,12 +135,14 @@ public final class SaragramPrivacyNetworkV3 {
         String cur = SaragramV3Config.getPreferredCarrier();
         int sel = 0;
         for (int i = 0; i < keys.length; i++) if (keys[i].equals(cur)) sel = i;
+        for (int i = 0; i < labels.length; i++) {
+            if (i == sel) labels[i] = "* " + labels[i];
+        }
 
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "تفکیک و بهینه‌سازی پروکسی بر اساس اپراتور" : "Carrier-Specific Proxy Filter");
-        b.setSingleChoiceItems(labels, sel, (d, which) -> {
+        b.setItems(labels, (d, which) -> {
             SaragramV3Config.setPreferredCarrier(keys[which]);
-            d.dismiss();
             SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, fa ? ("فیلتر اپراتور روی " + labels[which] + " تنظیم شد.") : ("Carrier filter set: " + labels[which]));
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
@@ -456,11 +458,14 @@ public final class SaragramPrivacyNetworkV3 {
         CharSequence[] styles = fa
                 ? new String[]{"پیش‌فرض تلگرام ۱۳.۵", "خط جداکننده ظریف بین پیام‌ها", "کنتراست بالا (مناسب مطالعه طولانی و کم‌بینایان)", "فشرده و جمع‌وجور (مناسب کانال‌های خبری)"}
                 : new String[]{"Telegram 13.5 Default", "Subtle Message Dividers", "High-Contrast Accessibility", "Compact News Feed"};
+        int curStyle = SaragramV3Config.getNoBlocksStyleMode();
+        for (int i = 0; i < styles.length; i++) {
+            if (i == curStyle) styles[i] = "* " + styles[i];
+        }
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "شخصی‌سازی حالت «بدون حباب» (تلگرام ۱۳.۵)" : "No-Blocks Styling (13.5)");
-        b.setSingleChoiceItems(styles, SaragramV3Config.getNoBlocksStyleMode(), (d, which) -> {
+        b.setItems(styles, (d, which) -> {
             SaragramV3Config.setNoBlocksStyleMode(which);
-            d.dismiss();
             SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, fa ? "استایل بدون حباب ذخیره شد." : "No-Blocks style saved.");
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);

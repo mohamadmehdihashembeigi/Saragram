@@ -614,9 +614,19 @@ public final class SaragramChannelAdminV3 {
             return;
         }
         final boolean[] checked = new boolean[targetIds.size()];
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        LinearLayout checkBoxList = SaragramUi.createDialogContainer(activity);
+        for (int i = 0; i < names.size(); i++) {
+            final int idx = i;
+            android.widget.CheckBox cb = new android.widget.CheckBox(activity);
+            cb.setText(names.get(i));
+            cb.setOnCheckedChangeListener((btn, isChecked) -> checked[idx] = isChecked);
+            checkBoxList.addView(cb);
+        }
+        scroll.addView(checkBoxList);
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "انتخاب مقصدها برای ارسال امن ضدبن (تاخیر تصادفی)" : "Select Targets for Safe Broadcast");
-        b.setMultiChoiceItems(names.toArray(new CharSequence[0]), checked, (d, which, isChecked) -> checked[which] = isChecked);
+        b.setView(scroll);
         b.setPositiveButton(fa ? "ادامه و نوشتن متن" : "Next: Compose", (d, w) -> {
             final ArrayList<Long> chosen = new ArrayList<>();
             for (int i = 0; i < checked.length; i++) if (checked[i]) chosen.add(targetIds.get(i));

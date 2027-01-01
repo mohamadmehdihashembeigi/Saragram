@@ -277,12 +277,14 @@ public final class SaragramStudioAudioV3 {
         CharSequence[] shapes = fa
                 ? new String[]{"دایره کلاسیک", "مربع گرد (تلگرام ۱۳.۵)", "شش‌ضلعی (تلگرام ۱۳.۵)", "قلب (تلگرام ۱۳.۵)"}
                 : new String[]{"Classic Circle", "Rounded Square (13.5)", "Hexagon (13.5)", "Heart (13.5)"};
+        int curShape = SaragramV3Config.getVideoNoteShapeMode();
+        for (int i = 0; i < shapes.length; i++) {
+            if (i == curShape) shapes[i] = "* " + shapes[i];
+        }
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "شکل پیام ویدیویی و تبدیل ویدیو" : "VideoNote Shape & Convert");
-        b.setSingleChoiceItems(shapes, SaragramV3Config.getVideoNoteShapeMode(), (d, which) -> {
+        b.setItems(shapes, (d, which) -> {
             SaragramV3Config.setVideoNoteShapeMode(which);
-        });
-        b.setPositiveButton(msg != null && msg.isVideo() ? (fa ? "ارسال به صورت ویدیومسیج" : "Send as VideoNote") : SaragramStrings.get("ok"), (d, w) -> {
             if (msg != null && msg.isVideo() && dialogId != 0L) {
                 sendVideoAsRoundNote(activity, fragment, account, dialogId, msg);
             } else {

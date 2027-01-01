@@ -558,11 +558,14 @@ public final class SaragramProductivityV3 {
         CharSequence[] modes = fa
                 ? new String[]{"حالت کامل (همه محیط‌ها)", "محیط کار (فوکوس و بی‌صدا کردن چت‌های متفرقه)", "محیط شخصی (آرامش و دوستان)", "محیط درس و مطالعه (حالت تمرکز بالا)"}
                 : new String[]{"All Workspaces", "Work Mode (Focus)", "Personal Mode", "Study Mode (Deep Focus)"};
+        int curMode = SaragramV3Config.getActiveWorkspaceMode();
+        for (int i = 0; i < modes.length; i++) {
+            if (i == curMode) modes[i] = "* " + modes[i];
+        }
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "تغییر محیط کاری (Workspaces)" : "Workspace Switcher");
-        b.setSingleChoiceItems(modes, SaragramV3Config.getActiveWorkspaceMode(), (d, which) -> {
+        b.setItems(modes, (d, which) -> {
             SaragramV3Config.setActiveWorkspaceMode(which);
-            d.dismiss();
             String msg = fa ? ("محیط فعال تغییر کرد به: " + modes[which]) : ("Switched to: " + modes[which]);
             SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, msg);
             SaragramAccessibility.announce(msg);
